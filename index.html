@@ -1,35 +1,92 @@
-Edit
-چشم بلوچ جان ❤️ این کد را یک‌جا آماده کردم؛ فقط روی «کپی» بزن و داخل کادر سفید GitHub بچسبان.
+
+چشم خالو ❤️ این هم کد کامل صفحه اصلی خدمات بلوچ. روی علامت کپی بالای کادر بزن.
 
 ```html
 
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>خدمات بلوچ</title><style>*{box-sizing:border-box}body{margin:0;font-family:Tahoma;background:#f2f5f2;color:#222}header{background:#075b3c;color:white;text-align:center;padding:35px 12px}header h1{font-size:30px}main{max-width:600px;margin:auto;padding:15px}.card{background:white;border-radius:15px;padding:20px;margin:15px 0;box-shadow:0 2px 8px #ccc}.card h2{color:#075b3c;font-size:19px}footer{background:#075b3c;color:white;text-align:center;padding:20px}a{color:#075b3c}</style></head><body><header><h1>خدمات بلوچ</h1><p>اعتماد شما، اعتبار ماست</p><p>۲۴ ساعت در خدمت شما</p></header><main><div class="card"><h2>💸 صرافی و حواله پول</h2><p>انتقال پول ایران، افغانستان و سایر کشورها</p></div><div class="card"><h2>✈️ خدمات سفر و ویزا</h2><p>مشاوره و خدمات مسافرتی</p></div><div class="card"><h2>📱 شارژ و بسته اینترنت</h2><p>افغانستان، ایران، پاکستان و ترکیه</p></div><div class="card"><h2>🎮 یوسی پابجی</h2><p>خدمات شارژ بازی</p></div><div class="card"><h2>🚚 باربری و حمل‌ونقل</h2><p>خدمات ارسال بار و مسافر</p></div><div class="card"><h2>☎️ تماس با ما</h2><p>09139098226</p><p>09136278440</p><p>09907438551</p></div></main><footer>خدمات بلوچ ❤️</footer></body></html>
-```
-
-بعد از کپی، داخل کادر GitHub بچسبان.
-
-فعلاً Commit نزن؛ اول به من خبر بده. ❤️
-آفرین خالو ❤️
-
-حالا این کد را کامل کپی کن و درست بالای `</body>` بچسبان:
-
-```html
-<section style="background:#eaf4ff;padding:22px;border-radius:16px;text-align:center;direction:rtl;font-family:Arial;margin:20px 0;">
-  <h2 style="color:#0756a5;">پشتیبانی خدمات بلوچ</h2>
-  <p>برای ثبت‌نام و دریافت خدمات، لطفاً با پشتیبانی تماس بگیرید.</p>
-
-  <a href="tel:09139098226" style="display:block;background:#0875d1;color:white;padding:15px;border-radius:12px;text-decoration:none;font-weight:bold;margin:12px 0;">
-    📞 تماس فوری با پشتیبانی
-  </a>
-
-  <p><a href="tel:09139098226">09139098226</a></p>
-  <p><a href="tel:09136278440">09136278440</a></p>
-  <p><a href="tel:09907438551">09907438551</a></p>
-
-  <small style="color:#555;">اعتماد شما، اعتبار ماست</small>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0756a5">
+<title>خدمات بلوچ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#f1f6fc;color:#17324d}
+header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;text-align:center;padding:28px 15px}
+.logo{font-size:30px;font-weight:bold}
+header p{margin:10px}
+select{padding:10px;border:0;border-radius:9px;margin-top:12px}
+main{max-width:650px;margin:auto;padding:16px}
+.welcome,.support{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
+h2{font-size:19px;color:#0756a5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{background:white;border-radius:15px;padding:18px 10px;text-align:center;box-shadow:0 3px 12px #0001}
+.emoji{font-size:30px}
+.service h3{font-size:15px}
+.service p{font-size:12px;color:#64748b}
+.call{display:block;background:#07965c;color:white;text-decoration:none;text-align:center;padding:15px;border-radius:11px;font-weight:bold;margin:12px 0}
+.numbers a{display:block;text-align:center;color:#0756a5;text-decoration:none;padding:10px;border-bottom:1px solid #eee;direction:ltr}
+footer{text-align:center;color:#718096;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">خدمات بلوچ</div>
+<p id="slogan">اعتماد شما، اعتبار ماست</p>
+<p id="welcome">به خدمات بلوچ خوش آمدید</p>
+<select id="language" onchange="changeLanguage()">
+<option value="fa">فارسی</option>
+<option value="ps">پښتو</option>
+<option value="bc">بلوچی</option>
+<option value="en">English</option>
+</select>
+</header>
+<main>
+<section class="welcome">
+<h2 id="servicesTitle">خدمات ما</h2>
+<p id="intro">تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.</p>
 </section>
+<div class="grid">
+<div class="service"><div class="emoji">💱</div><h3 id="money">صرافی و حواله پول</h3><p id="moneyDesc">انتقال پول و نرخ ارز</p></div>
+<div class="service"><div class="emoji">✈️</div><h3 id="travel">خدمات سفر و ویزا</h3><p id="travelDesc">خدمات مسافرتی و ویزا</p></div>
+<div class="service"><div class="emoji">📱</div><h3 id="topup">شارژ و بسته اینترنت</h3><p id="topupDesc">شارژ کشورهای مختلف</p></div>
+<div class="service"><div class="emoji">🎮</div><h3 id="pubg">خرید PUBG UC</h3><p id="pubgDesc">خرید آسان یوسی</p></div>
+<div class="service"><div class="emoji">🚚</div><h3 id="cargo">باربری و حمل‌ونقل</h3><p id="cargoDesc">ارسال بار و خدمات مسافر</p></div>
+<div class="service"><div class="emoji">☎️</div><h3 id="supportTitle">پشتیبانی</h3><p id="supportDesc">ارتباط مستقیم با ما</p></div>
+</div>
+<section class="support">
+<h2 id="registerTitle">ثبت‌نام و دریافت خدمات</h2>
+<p id="registerText">برای ثبت‌نام و دریافت خدمات، لطفاً با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+<a class="call" href="tel:09139098226" id="callButton">☎ تماس فوری با پشتیبانی</a>
+<div class="numbers">
+<a href="tel:09139098226">09139098226</a>
+<a href="tel:09136278440">09136278440</a>
+<a href="tel:09907438551">09907438551</a>
+</div>
+</section>
+</main>
+<footer>خدمات بلوچ © 2026<br>اعتماد شما، اعتبار ماست<br>خدمات ۲۴ ساعته</footer>
+<script>
+const translations={
+fa:{slogan:"اعتماد شما، اعتبار ماست",welcome:"به خدمات بلوچ خوش آمدید",servicesTitle:"خدمات ما",intro:"تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.",money:"صرافی و حواله پول",moneyDesc:"انتقال پول و نرخ ارز",travel:"خدمات سفر و ویزا",travelDesc:"خدمات مسافرتی و ویزا",topup:"شارژ و بسته اینترنت",topupDesc:"شارژ کشورهای مختلف",pubg:"خرید PUBG UC",pubgDesc:"خرید آسان یوسی",cargo:"باربری و حمل‌ونقل",cargoDesc:"ارسال بار و خدمات مسافر",supportTitle:"پشتیبانی",supportDesc:"ارتباط مستقیم با ما",registerTitle:"ثبت‌نام و دریافت خدمات",registerText:"برای ثبت‌نام و دریافت خدمات، لطفاً با پشتیبانی خدمات بلوچ تماس بگیرید.",callButton:"☎ تماس فوری با پشتیبانی"},
+ps:{slogan:"ستاسو باور، زموږ اعتبار دی",welcome:"خدمات بلوچ ته ښه راغلاست",servicesTitle:"زموږ خدمات",intro:"ستاسو ټول اړین خدمات په یوه ځای کې.",money:"صرافي او د پیسو لېږد",moneyDesc:"د پیسو لېږد او د اسعارو نرخ",travel:"د سفر او ویزې خدمات",travelDesc:"د سفر او ویزې چارې",topup:"موبایل چارج او انټرنېټ",topupDesc:"د بېلابېلو هېوادونو چارج",pubg:"د PUBG UC پېرود",pubgDesc:"په اسانه یوسي واخلئ",cargo:"بار وړل او ترانسپورټ",cargoDesc:"د مالونو او مسافرو لېږد",supportTitle:"ملاتړ",supportDesc:"له موږ سره مستقیم اړیکه",registerTitle:"نوم‌لیکنه او خدمات",registerText:"د نوم‌لیکنې لپاره له ملاتړ سره اړیکه ونیسئ.",callButton:"☎ له ملاتړ سره اړیکه"},
+bc:{slogan:"شما اعتماد، ما اعتبار",welcome:"خدمات بلوچءَ وش آتک",servicesTitle:"ماں خدمات",intro:"شماں ھمے ضرورتیں خدمات یک جا.",money:"صرافی و حوالہ پول",moneyDesc:"پولءَ منتقلی و نرخ ارز",travel:"سفر و ویزا خدمات",travelDesc:"سفر و ویزا",topup:"موبایل چارج و انٹرنیٹ",topupDesc:"مختلف ملکاں چارج",pubg:"PUBG UC خرید",pubgDesc:"آسان یوسی خرید",cargo:"باربری و حمل و نقل",cargoDesc:"بار و مسافر خدمات",supportTitle:"پشتیبانی",supportDesc:"ماں گوں رابطہ کن",registerTitle:"رجسٹریشن و خدمات",registerText:"رجسٹریشنءَ پشتیبانیءَ گوں رابطہ کن۔",callButton:"☎ پشتیبانیءَ گوں رابطہ کن"},
+en:{slogan:"Your Trust, Our Reputation",welcome:"Welcome to Khadamat Baloch",servicesTitle:"Our Services",intro:"All the services you need, easily in one place.",money:"Money Exchange",moneyDesc:"Money transfer and exchange rates",travel:"Travel & Visa",travelDesc:"Travel and visa services",topup:"Mobile Top-up & Internet",topupDesc:"Top-ups for different countries",pubg:"PUBG UC Purchase",pubgDesc:"Easy UC purchase",cargo:"Cargo & Transport",cargoDesc:"Cargo and passenger services",supportTitle:"Support",supportDesc:"Contact us directly",registerTitle:"Registration & Services",registerText:"Please contact Khadamat Baloch support to register.",callButton:"☎ Contact Support Now"}
+};
+function changeLanguage(){
+const lang=document.getElementById("language").value;
+const t=translations[lang];
+for(const key in t){
+const el=document.getElementById(key);
+if(el)el.textContent=t[key];
+}
+document.documentElement.lang=lang;
+document.documentElement.dir=lang==="en"?"ltr":"rtl";
+}
+</script>
+</body>
+</html>
 ```
 
-مهم: کد را بعد از کدهای قبلی و قبل از `</body>` بگذار.
-
-وقتی چسباندی، بنویس «چسباندم».
+بعد از کپی، داخل فایل `index.html` کد قبلی را انتخاب و جایگزین کن. هنوز ذخیره نکن؛ اول بگو «جای‌گذاری شد». ❤️
