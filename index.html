@@ -1,6 +1,45 @@
-آفرین خالو! ❤️ حالا کد جدید را جایگزین می‌کنیم.
+چشم خالو ❤️ این نسخه کامل صفحه خدمات بلوچ است؛ از اول تا آخر. کارت صرافی هم مستقیماً به فرم حواله وصل است.
 
-این نسخه شامل صفحه اصلی خدمات بلوچ، چهار زبان، کارت‌های خدمات و فرم حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان 
+تمام کد قبلی را انتخاب و حذف کن و این کد را کامل جایش بگذار. فعلاً Commit نزن تا بررسی کنیم.
+
+```html
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0756a5">
+<title>خدمات بلوچ</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Tahoma,Arial;background:#f1f6fc;color:#17324d}
+header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;text-align:center;padding:25px 15px}
+.logo{font-size:30px;font-weight:bold}
+header p{margin:10px}
+header select{padding:10px;border:0;border-radius:9px}
+main{max-width:680px;margin:auto;padding:16px}
+section{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
+h2{font-size:19px;color:#0756a5;margin-top:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.service{display:block;background:white;border-radius:15px;padding:17px 9px;text-align:center;box-shadow:0 3px 12px #0001;color:#17324d;text-decoration:none}
+.service .emoji{font-size:29px}
+.service h3{font-size:14px;margin:9px 0}
+.service p{font-size:12px;color:#64748b;margin:0}
+.field{margin:13px 0}
+label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
+input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid #ccd8e5;border-radius:9px;background:white}
+input[type=file]{padding:9px}
+button,.call{display:block;width:100%;border:0;border-radius:11px;padding:14px;background:#0878cf;color:white;text-decoration:none;text-align:center;font-size:15px;font-weight:bold;margin-top:12px;cursor:pointer}
+.call{background:#07965c}
+.numbers a{display:block;text-align:center;color:#0756a5;text-decoration:none;padding:10px;border-bottom:1px solid #eee;direction:ltr}
+.note{font-size:12px;color:#64748b;line-height:1.8}
+#receiptPreview{max-width:100%;max-height:220px;display:none;margin-top:12px;border-radius:10px}
+footer{text-align:center;color:#718096;padding:22px;font-size:12px}
+</style>
+</head>
+<body>
 
 <header>
 <div class="logo">خدمات بلوچ</div>
@@ -59,7 +98,7 @@
 
 <form id="remitForm">
 <div class="field">
-<label for="country" id="countryLabel">کشور مبدأ</label>
+<label for="country">کشور مبدأ</label>
 <select id="country" required>
 <option value="">انتخاب کشور</option>
 <option>ایران</option>
@@ -69,12 +108,12 @@
 </div>
 
 <div class="field">
-<label for="amount" id="amountLabel">مبلغ حواله</label>
+<label for="amount">مبلغ حواله</label>
 <input id="amount" type="number" min="1" placeholder="مبلغ را وارد کنید" required>
 </div>
 
 <div class="field">
-<label for="currency" id="currencyLabel">واحد پول</label>
+<label for="currency">واحد پول</label>
 <select id="currency" required>
 <option value="">انتخاب واحد پول</option>
 <option>تومان</option>
@@ -86,7 +125,7 @@
 </div>
 
 <div class="field">
-<label for="province" id="provinceLabel">ولایت مقصد در افغانستان</label>
+<label for="province">ولایت مقصد در افغانستان</label>
 <select id="province" required>
 <option value="">انتخاب ولایت</option>
 <option>کابل</option><option>هرات</option>
@@ -109,52 +148,51 @@
 </div>
 
 <div class="field">
-<label for="city" id="cityLabel">شهر یا منطقه مقصد</label>
+<label for="city">شهر یا منطقه مقصد</label>
 <input id="city" placeholder="نام شهر یا منطقه">
 </div>
 
 <div class="field">
-<label for="sender" id="senderLabel">نام فرستنده</label>
+<label for="sender">نام فرستنده</label>
 <input id="sender" placeholder="نام کامل فرستنده" required>
 </div>
 
 <div class="field">
-<label for="senderPhone" id="senderPhoneLabel">شماره تماس فرستنده</label>
+<label for="senderPhone">شماره تماس فرستنده</label>
 <input id="senderPhone" type="tel" placeholder="شماره تماس" required>
 </div>
 
 <div class="field">
-<label for="receiver" id="receiverLabel">نام گیرنده در افغانستان</label>
+<label for="receiver">نام گیرنده در افغانستان</label>
 <input id="receiver" placeholder="نام کامل گیرنده" required>
 </div>
 
 <div class="field">
-<label for="receiverPhone" id="receiverPhoneLabel">شماره تماس گیرنده</label>
+<label for="receiverPhone">شماره تماس گیرنده</label>
 <input id="receiverPhone" type="tel" placeholder="شماره تماس گیرنده" required>
 </div>
 
 <div class="field">
-<label for="receipt" id="receiptLabel">عکس رسید پرداخت (اختیاری)</label>
+<label for="receipt">عکس رسید پرداخت (اختیاری)</label>
 <input id="receipt" type="file" accept="image/*">
 <img id="receiptPreview" alt="پیش‌نمایش رسید">
 </div>
 
 <div class="field">
-<label for="description" id="descriptionLabel">توضیحات (اختیاری)</label>
+<label for="description">توضیحات (اختیاری)</label>
 <textarea id="description" rows="3" placeholder="توضیحات بیشتر"></textarea>
 </div>
 
-<p class="note" id="notice">پس از ارسال فرم، اطلاعات برای اتصال به سیستم پشتیبانی آماده می‌شود. فعلاً درخواست به سرور ارسال نمی‌شود و انتقال پول خودکار انجام نمی‌گیرد.</p>
-
-<button type="submit" id="submitButton">ثبت درخواست حواله</button>
+<p class="note">این فرم فعلاً آزمایشی است و اطلاعات یا عکس رسید را به سرور ارسال نمی‌کند. برای ثبت واقعی باید اتصال امن به Supabase انجام شود.</p>
+<button type="submit">ثبت درخواست حواله</button>
 <p id="formMessage" class="note" aria-live="polite"></p>
 </form>
 </section>
 
 <section id="support">
-<h2 id="registerTitle">ثبت‌نام و پشتیبانی</h2>
-<p id="registerText">برای ثبت‌نام و دریافت خدمات، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
-<a class="call" href="tel:09139098226" id="callButton">☎ تماس فوری با پشتیبانی</a>
+<h2>ثبت‌نام و پشتیبانی</h2>
+<p>برای ثبت‌نام و دریافت خدمات، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+<a class="call" href="tel:09139098226">☎ تماس فوری با پشتیبانی</a>
 <div class="numbers">
 <a href="tel:09139098226">09139098226</a>
 <a href="tel:09136278440">09136278440</a>
@@ -177,16 +215,7 @@ pubg:"خرید PUBG UC",pubgDesc:"خرید آسان یوسی",
 cargo:"باربری و حمل‌ونقل",cargoDesc:"ارسال بار و خدمات مسافر",
 supportTitle:"پشتیبانی",supportDesc:"ارتباط مستقیم با ما",
 remitTitle:"💱 درخواست حواله به افغانستان",
-remitIntro:"ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان.",
-countryLabel:"کشور مبدأ",amountLabel:"مبلغ حواله",currencyLabel:"واحد پول",
-provinceLabel:"ولایت مقصد در افغانستان",cityLabel:"شهر یا منطقه مقصد",
-senderLabel:"نام فرستنده",senderPhoneLabel:"شماره تماس فرستنده",
-receiverLabel:"نام گیرنده در افغانستان",receiverPhoneLabel:"شماره تماس گیرنده",
-receiptLabel:"عکس رسید پرداخت (اختیاری)",descriptionLabel:"توضیحات (اختیاری)",
-notice:"پس از ارسال فرم، اطلاعات برای اتصال به سیستم پشتیبانی آماده می‌شود. فعلاً درخواست به سرور ارسال نمی‌شود و انتقال پول خودکار انجام نمی‌گیرد.",
-submitButton:"ثبت درخواست حواله",registerTitle:"ثبت‌نام و پشتیبانی",
-registerText:"برای ثبت‌نام و دریافت خدمات، با پشتیبانی خدمات بلوچ تماس بگیرید.",
-callButton:"☎ تماس فوری با پشتیبانی"
+remitIntro:"ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان."
 },
 ps:{
 slogan:"ستاسو باور، زموږ اعتبار دی",welcome:"خدمات بلوچ ته ښه راغلاست",
@@ -198,18 +227,7 @@ pubg:"د PUBG UC پېرود",pubgDesc:"په اسانه یوسي واخلئ",
 cargo:"بار وړل او ترانسپورټ",cargoDesc:"د مالونو او مسافرو لېږد",
 supportTitle:"ملاتړ",supportDesc:"له موږ سره مستقیم اړیکه",
 remitTitle:"افغانستان ته د پیسو لېږد",
-remitIntro:"له ایران، ترکیې او نورو هېوادونو څخه د افغانستان ټولو سیمو ته حواله.",
-countryLabel:"د پیسو د لېږلو هېواد",amountLabel:"د حوالې اندازه",
-currencyLabel:"د پیسو واحد",provinceLabel:"په افغانستان کې ولایت",
-cityLabel:"ښار یا سیمه",senderLabel:"د لېږونکي نوم",
-senderPhoneLabel:"د لېږونکي د اړیکې شمېره",
-receiverLabel:"په افغانستان کې د ترلاسه کوونکي نوم",
-receiverPhoneLabel:"د ترلاسه کوونکي شمېره",
-receiptLabel:"د پیسو رسید عکس (اختیاري)",descriptionLabel:"نور معلومات (اختیاري)",
-notice:"دا فورمه اوس سرور ته نه لېږل کېږي؛ د ملاتړ سیستم سره نښلول به وروسته ترسره شي.",
-submitButton:"د حوالې غوښتنه ثبت کړئ",registerTitle:"نوم‌لیکنه او ملاتړ",
-registerText:"د نوم‌لیکنې لپاره له ملاتړ سره اړیکه ونیسئ.",
-callButton:"☎ له ملاتړ سره اړیکه"
+remitIntro:"له ایران، ترکیې او نورو هېوادونو څخه د افغانستان ټولو سیمو ته حواله."
 },
 bc:{
 slogan:"شما اعتماد، ما اعتبار",welcome:"خدمات بلوچءَ وش آتک",
@@ -221,17 +239,7 @@ pubg:"PUBG UC خرید",pubgDesc:"آسان یوسی خرید",
 cargo:"باربری و حمل و نقل",cargoDesc:"بار و مسافر خدمات",
 supportTitle:"پشتیبانی",supportDesc:"ماں گوں رابطہ کن",
 remitTitle:"افغانستانءَ حوالہ درخواست",
-remitIntro:"ایران، ترکیہ و دگہ ملکاں گوں افغانستانءَ تمام جاہاں حوالہ.",
-countryLabel:"مبدأ ملک",amountLabel:"حوالہ مبلغ",
-currencyLabel:"پول واحد",provinceLabel:"افغانستانءَ ولایت",
-cityLabel:"شہر یا علاقہ",senderLabel:"فرستندہ نام",
-senderPhoneLabel:"فرستندہ رابطہ نمبر",receiverLabel:"گیرندہ نام",
-receiverPhoneLabel:"گیرندہ رابطہ نمبر",receiptLabel:"رسید عکس (اختیاری)",
-descriptionLabel:"دگہ وضاحت (اختیاری)",
-notice:"اے فارم ھنوک سرورءَ نہ رسیت۔ پشتیبانی نظامءَ گوں بعدءَ پیوند کنگ بیت.",
-submitButton:"حوالہ درخواست ثبت کن",registerTitle:"رجسٹریشن و پشتیبانی",
-registerText:"رجسٹریشنءَ پشتیبانیءَ گوں رابطہ کن۔",
-callButton:"☎ پشتیبانیءَ گوں رابطہ کن"
+remitIntro:"ایران، ترکیہ و دگہ ملکاں گوں افغانستانءَ تمام جاہاں حوالہ."
 },
 en:{
 slogan:"Your Trust, Our Reputation",welcome:"Welcome to Khadamat Baloch",
@@ -243,17 +251,7 @@ pubg:"PUBG UC Purchase",pubgDesc:"Easy UC purchase",
 cargo:"Cargo & Transport",cargoDesc:"Cargo and passenger services",
 supportTitle:"Support",supportDesc:"Contact us directly",
 remitTitle:"💱 Remittance Request to Afghanistan",
-remitIntro:"Send money from Iran, Turkey and other countries to all parts of Afghanistan.",
-countryLabel:"Sending country",amountLabel:"Transfer amount",
-currencyLabel:"Currency",provinceLabel:"Destination province in Afghanistan",
-cityLabel:"Destination city or area",senderLabel:"Sender name",
-senderPhoneLabel:"Sender phone number",receiverLabel:"Recipient name in Afghanistan",
-receiverPhoneLabel:"Recipient phone number",receiptLabel:"Payment receipt image (optional)",
-descriptionLabel:"Additional details (optional)",
-notice:"This form is not connected to a server yet. Support system integration is required before requests can be received.",
-submitButton:"Submit remittance request",registerTitle:"Registration & Support",
-registerText:"Please contact Khadamat Baloch support to register.",
-callButton:"☎ Contact Support Now"
+remitIntro:"Send money from Iran, Turkey and other countries to all parts of Afghanistan."
 }
 };
 
@@ -283,13 +281,11 @@ preview.style.display="none";
 document.getElementById("remitForm").addEventListener("submit",function(event){
 event.preventDefault();
 document.getElementById("formMessage").textContent=
-"فرم آزمایشی تکمیل شد؛ برای ارسال واقعی درخواست و رسید، ابتدا باید به Supabase متصل شود. لطفاً فعلاً اطلاعات واقعی یا رسید حساس وارد نکنید.";
+"فرم آزمایشی است؛ برای ارسال واقعی درخواست باید به Supabase متصل شود. فعلاً اطلاعات واقعی وارد نکنید.";
 });
 </script>
 </body>
 </html>
 ```
 
-بعد از جای‌گذاری: فقط بگو «جای‌گذاری شد».
-
-توجه: فرم فعلاً نمایشی و آزمایشی است؛ اطلاعات و عکس رسید هنوز جایی ارسال یا ذخیره نمی‌شوند. بعداً اتصال امن به Supabase را انجام می‌دهیم. ❤️
+فعلاً فقط کد را جایگزین کن. وقتی تمام شد، بگو «جای‌گذاری شد». ❤️
