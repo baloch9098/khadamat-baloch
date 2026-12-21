@@ -1,100 +1,8 @@
+چشم خالو ❤️ این نسخه را برایت تمیز کردم. کد اضافی ابتدای فایل حذف شده و ساختار صفحه درست شده است.
 
-document.getElementById("receipt").addEventListener("change", function () {
-  const file = this.files[0];
-  const preview = document.getElementById("receiptPreview");
+تمام کد قبلی `index.html` را پاک کن و این کد را کامل جایگزین کن.
 
-  if (!file) {
-    preview.style.display = "none";
-    return;
-  }
-
-  if (!file.type.startsWith("image/")) {
-    alert("لطفاً فقط عکس انتخاب کنید.");
-    this.value = "";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    alert("حجم عکس باید کمتر از ۵ مگابایت باشد.");
-    this.value = "";
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-});
-
-document.getElementById("remitForm").addEventListener("submit", async function (e) {
-  e.preventDefault();
-
-  const message = document.getElementById("formMessage");
-  const button = this.querySelector('button[type="submit"]');
-  const file = document.getElementById("receipt").files[0];
-
-  button.disabled = true;
-  message.textContent = "در حال ارسال درخواست...";
-
-  try {
-    const { createClient } = await import(
-      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
-    );
-
-    const supabase = createClient(
-      "https://hxzwauvcxwktdnystejn.supabase.co",
-      "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
-    );
-
-    let receiptPath = null;
-
-    if (file) {
-      const extension = file.name.split(".").pop().toLowerCase();
-      const filePath = "receipts/" + crypto.randomUUID() + "." + extension;
-
-      const { data, error } = await supabase.storage
-        .from("remittance-receipts")
-        .upload(filePath, file, {
-          contentType: file.type,
-          upsert: false
-        });
-
-      if (error) throw error;
-      receiptPath = data.path;
-    }
-
-    const requestData = {
-      source_country: document.getElementById("country").value,
-      amount: Number(document.getElementById("amount").value),
-      currency: document.getElementById("currency").value,
-      destination_province: document.getElementById("province").value,
-      destination_city: document.getElementById("city").value,
-      sender_name: document.getElementById("sender").value.trim(),
-      sender_phone: document.getElementById("senderPhone").value.trim(),
-      receiver_name: document.getElementById("receiver").value.trim(),
-      receiver_phone: document.getElementById("receiverPhone").value.trim(),
-      receipt_url: receiptPath,
-      description: document.getElementById("description").value.trim()
-    };
-
-    const { error } = await supabase
-      .from("remittance_requests")
-      .insert([requestData]);
-
-    if (error) throw error;
-
-    message.textContent = "درخواست حواله با موفقیت ثبت شد.";
-    this.reset();
-    document.getElementById("receiptPreview").style.display = "none";
-
-  } catch (error) {
-    console.error(error);
-    message.textContent = "خطا در ارسال: " + error.message;
-  } finally {
-    button.disabled = false;
-  }
-});
-</script>
-</body>
-</html>
+```html
 
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
@@ -132,7 +40,6 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">خدمات بلوچ</div>
 <p id="slogan">اعتماد شما، اعتبار ماست</p>
@@ -198,12 +105,10 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <option>سایر کشورها</option>
 </select>
 </div>
-
 <div class="field">
 <label for="amount">مبلغ حواله</label>
 <input id="amount" type="number" min="1" placeholder="مبلغ را وارد کنید" required>
 </div>
-
 <div class="field">
 <label for="currency">واحد پول</label>
 <select id="currency" required>
@@ -215,7 +120,6 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <option>سایر</option>
 </select>
 </div>
-
 <div class="field">
 <label for="province">ولایت مقصد در افغانستان</label>
 <select id="province" required>
@@ -238,44 +142,36 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <option>لغمان</option><option>نورستان</option>
 </select>
 </div>
-
 <div class="field">
 <label for="city">شهر یا منطقه مقصد</label>
-<input id="city" placeholder="نام شهر یا منطقه">
+<input id="city" placeholder="نام شهر یا منطقه" required>
 </div>
-
 <div class="field">
 <label for="sender">نام فرستنده</label>
 <input id="sender" placeholder="نام کامل فرستنده" required>
 </div>
-
 <div class="field">
 <label for="senderPhone">شماره تماس فرستنده</label>
 <input id="senderPhone" type="tel" placeholder="شماره تماس" required>
 </div>
-
 <div class="field">
 <label for="receiver">نام گیرنده در افغانستان</label>
 <input id="receiver" placeholder="نام کامل گیرنده" required>
 </div>
-
 <div class="field">
 <label for="receiverPhone">شماره تماس گیرنده</label>
 <input id="receiverPhone" type="tel" placeholder="شماره تماس گیرنده" required>
 </div>
-
 <div class="field">
 <label for="receipt">عکس رسید پرداخت (اختیاری)</label>
 <input id="receipt" type="file" accept="image/*">
 <img id="receiptPreview" alt="پیش‌نمایش رسید">
 </div>
-
 <div class="field">
 <label for="description">توضیحات (اختیاری)</label>
 <textarea id="description" rows="3" placeholder="توضیحات بیشتر"></textarea>
 </div>
-
-<p class="note">این فرم فعلاً آزمایشی است و اطلاعات یا عکس رسید را به سرور ارسال نمی‌کند. برای ثبت واقعی باید اتصال امن به Supabase انجام شود.</p>
+<p class="note">این فرم فعلاً آزمایشی است. تا اتصال و آزمایش Supabase، درخواست واقعی ارسال نکنید.</p>
 <button type="submit">ثبت درخواست حواله</button>
 <p id="formMessage" class="note" aria-live="polite"></p>
 </form>
@@ -361,23 +257,36 @@ document.documentElement.dir=lang==="en"?"ltr":"rtl";
 document.getElementById("receipt").addEventListener("change",function(){
 const file=this.files[0];
 const preview=document.getElementById("receiptPreview");
-if(file && file.type.startsWith("image/")){
+if(!file){
+preview.style.display="none";
+return;
+}
+if(!file.type.startsWith("image/")){
+alert("لطفاً فقط عکس انتخاب کنید.");
+this.value="";
+preview.style.display="none";
+return;
+}
+if(file.size>5*1024*1024){
+alert("حجم عکس باید کمتر از ۵ مگابایت باشد.");
+this.value="";
+preview.style.display="none";
+return;
+}
 preview.src=URL.createObjectURL(file);
 preview.style.display="block";
-}else{
-preview.removeAttribute("src");
-preview.style.display="none";
-}
 });
 
 document.getElementById("remitForm").addEventListener("submit",function(event){
 event.preventDefault();
 document.getElementById("formMessage").textContent=
-"فرم آزمایشی است؛ برای ارسال واقعی درخواست باید به Supabase متصل شود. فعلاً اطلاعات واقعی وارد نکنید.";
+"فرم آزمایشی است؛ اتصال امن به Supabase هنوز انجام نشده است.";
 });
 </script>
 </body>
 </html>
 ```
 
-فعلاً فقط کد را جایگزین کن. وقتی تمام شد، بگو «جای‌گذاری شد». ❤️
+مهم: این نسخه صفحه را مرتب می‌کند، اما هنوز ثبت واقعی حواله و بارگذاری رسید به Supabase وصل نیست. برای اتصال باید ساختار جدول موجود را بررسی کنیم تا اطلاعات اشتباهی ذخیره نشود.
+
+وقتی کد را جایگزین کردی، بگو «جای‌گذاری شد».
