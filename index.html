@@ -1,266 +1,97 @@
 
+document.getElementById("receipt").addEventListener("change", function () {
+  const file = this.files[0];
+  const preview = document.getElementById("receiptPreview");
 
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0756a5">
-<title>خدمات بلوچ</title>
-<style>
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;font-family:Tahoma,Arial;background:#f1f6fc;color:#17324d}
-header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;text-align:center;padding:25px 15px}
-.logo{font-size:30px;font-weight:bold}
-header p{margin:10px}
-header select{padding:10px;border:0;border-radius:9px}
-main{max-width:680px;margin:auto;padding:16px}
-section{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
-h2{font-size:19px;color:#0756a5;margin-top:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.service{display:block;background:white;border-radius:15px;padding:17px 9px;text-align:center;box-shadow:0 3px 12px #0001;color:#17324d;text-decoration:none}
-.service .emoji{font-size:29px}
-.service h3{font-size:14px;margin:9px 0}
-.service p{font-size:12px;color:#64748b;margin:0}
-.field{margin:13px 0}
-label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
-input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid #ccd8e5;border-radius:9px;background:white}
-input[type=file]{padding:9px}
-button,.call{display:block;width:100%;border:0;border-radius:11px;padding:14px;background:#0878cf;color:white;text-decoration:none;text-align:center;font-size:15px;font-weight:bold;margin-top:12px;cursor:pointer}
-.call{background:#07965c}
-.numbers a{display:block;text-align:center;color:#0756a5;text-decoration:none;padding:10px;border-bottom:1px solid #eee;direction:ltr}
-.note{font-size:12px;color:#64748b;line-height:1.8}
-#receiptPreview{max-width:100%;max-height:220px;display:none;margin-top:12px;border-radius:10px}
-footer{text-align:center;color:#718096;padding:22px;font-size:12px}
-</style>
-</head>
-<body>
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
 
-<header>
-<div class="logo">خدمات بلوچ</div>
-<p id="slogan">اعتماد شما، اعتبار ماست</p>
-<p id="welcome">به خدمات بلوچ خوش آمدید</p>
-<select id="language" onchange="changeLanguage()">
-<option value="fa">فارسی</option>
-<option value="ps">پښتو</option>
-<option value="bc">بلوچی</option>
-<option value="en">English</option>
-</select>
-</header>
+  if (!file.type.startsWith("image/")) {
+    alert("لطفاً فقط عکس انتخاب کنید.");
+    this.value = "";
+    return;
+  }
 
-<main>
-<section>
-<h2 id="servicesTitle">خدمات ما</h2>
-<p id="intro">تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.</p>
-</section>
+  if (file.size > 5 * 1024 * 1024) {
+    alert("حجم عکس باید کمتر از ۵ مگابایت باشد.");
+    this.value = "";
+    return;
+  }
 
-<div class="grid">
-<a class="service" href="#remittance">
-<div class="emoji">💱</div>
-<h3 id="money">صرافی و حواله پول</h3>
-<p id="moneyDesc">حواله به تمام نقاط افغانستان</p>
-</a>
-<a class="service" href="#support">
-<div class="emoji">✈️</div>
-<h3 id="travel">خدمات سفر و ویزا</h3>
-<p id="travelDesc">خدمات مسافرتی و ویزا</p>
-</a>
-<a class="service" href="#support">
-<div class="emoji">📱</div>
-<h3 id="topup">شارژ و بسته اینترنت</h3>
-<p id="topupDesc">شارژ کشورهای مختلف</p>
-</a>
-<a class="service" href="#support">
-<div class="emoji">🎮</div>
-<h3 id="pubg">خرید PUBG UC</h3>
-<p id="pubgDesc">خرید آسان یوسی</p>
-</a>
-<a class="service" href="#support">
-<div class="emoji">🚚</div>
-<h3 id="cargo">باربری و حمل‌ونقل</h3>
-<p id="cargoDesc">ارسال بار و خدمات مسافر</p>
-</a>
-<a class="service" href="#support">
-<div class="emoji">☎️</div>
-<h3 id="supportTitle">پشتیبانی</h3>
-<p id="supportDesc">ارتباط مستقیم با ما</p>
-</a>
-</div>
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
 
-<section id="remittance" style="margin-top:18px">
-<h2 id="remitTitle">💱 درخواست حواله به افغانستان</h2>
-<p id="remitIntro">ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان.</p>
+document.getElementById("remitForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
 
-<form id="remitForm">
-<div class="field">
-<label for="country">کشور مبدأ</label>
-<select id="country" required>
-<option value="">انتخاب کشور</option>
-<option>ایران</option>
-<option>ترکیه</option>
-<option>سایر کشورها</option>
-</select>
-</div>
+  const message = document.getElementById("formMessage");
+  const button = this.querySelector('button[type="submit"]');
+  const file = document.getElementById("receipt").files[0];
 
-<div class="field">
-<label for="amount">مبلغ حواله</label>
-<input id="amount" type="number" min="1" placeholder="مبلغ را وارد کنید" required>
-</div>
+  button.disabled = true;
+  message.textContent = "در حال ارسال درخواست...";
 
-<div class="field">
-<label for="currency">واحد پول</label>
-<select id="currency" required>
-<option value="">انتخاب واحد پول</option>
-<option>تومان</option>
-<option>لیر ترکیه</option>
-<option>دلار آمریکا</option>
-<option>یورو</option>
-<option>سایر</option>
-</select>
-</div>
+  try {
+    const { createClient } = await import(
+      "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+    );
 
-<div class="field">
-<label for="province">ولایت مقصد در افغانستان</label>
-<select id="province" required>
-<option value="">انتخاب ولایت</option>
-<option>کابل</option><option>هرات</option>
-<option>قندهار</option><option>بلخ</option>
-<option>غزنی</option><option>ننگرهار</option>
-<option>فراه</option><option>نیمروز</option>
-<option>هلمند</option><option>فاریاب</option>
-<option>بدخشان</option><option>تخار</option>
-<option>کندز</option><option>بغلان</option>
-<option>پروان</option><option>کاپیسا</option>
-<option>پکتیا</option><option>پکتیکا</option>
-<option>خوست</option><option>لوگر</option>
-<option>وردک</option><option>دایکندی</option>
-<option>بامیان</option><option>سمنگان</option>
-<option>جوزجان</option><option>سرپل</option>
-<option>غور</option><option>بادغیس</option>
-<option>ارزگان</option><option>کنر</option>
-<option>لغمان</option><option>نورستان</option>
-</select>
-</div>
+    const supabase = createClient(
+      "https://hxzwauvcxwktdnystejn.supabase.co",
+      "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
+    );
 
-<div class="field">
-<label for="city">شهر یا منطقه مقصد</label>
-<input id="city" placeholder="نام شهر یا منطقه">
-</div>
+    let receiptPath = null;
 
-<div class="field">
-<label for="sender">نام فرستنده</label>
-<input id="sender" placeholder="نام کامل فرستنده" required>
-</div>
+    if (file) {
+      const extension = file.name.split(".").pop().toLowerCase();
+      const filePath = "receipts/" + crypto.randomUUID() + "." + extension;
 
-<div class="field">
-<label for="senderPhone">شماره تماس فرستنده</label>
-<input id="senderPhone" type="tel" placeholder="شماره تماس" required>
-</div>
+      const { data, error } = await supabase.storage
+        .from("remittance-receipts")
+        .upload(filePath, file, {
+          contentType: file.type,
+          upsert: false
+        });
 
-<div class="field">
-<label for="receiver">نام گیرنده در افغانستان</label>
-<input id="receiver" placeholder="نام کامل گیرنده" required>
-</div>
+      if (error) throw error;
+      receiptPath = data.path;
+    }
 
-<div class="field">
-<label for="receiverPhone">شماره تماس گیرنده</label>
-<input id="receiverPhone" type="tel" placeholder="شماره تماس گیرنده" required>
-</div>
+    const requestData = {
+      source_country: document.getElementById("country").value,
+      amount: Number(document.getElementById("amount").value),
+      currency: document.getElementById("currency").value,
+      destination_province: document.getElementById("province").value,
+      destination_city: document.getElementById("city").value,
+      sender_name: document.getElementById("sender").value.trim(),
+      sender_phone: document.getElementById("senderPhone").value.trim(),
+      receiver_name: document.getElementById("receiver").value.trim(),
+      receiver_phone: document.getElementById("receiverPhone").value.trim(),
+      receipt_url: receiptPath,
+      description: document.getElementById("description").value.trim()
+    };
 
-<div class="field">
-<label for="receipt">عکس رسید پرداخت (اختیاری)</label>
-<input id="receipt" type="file" accept="image/*">
-<img id="receiptPreview" alt="پیش‌نمایش رسید">
-</div>
+    const { error } = await supabase
+      .from("remittance_requests")
+      .insert([requestData]);
 
-<div class="field">
-<label for="description">توضیحات (اختیاری)</label>
-<textarea id="description" rows="3" placeholder="توضیحات بیشتر"></textarea>
-</div>
+    if (error) throw error;
 
-<p class="note">این فرم فعلاً آزمایشی است و اطلاعات یا عکس رسید را به سرور ارسال نمی‌کند. برای ثبت واقعی باید اتصال امن به Supabase انجام شود.</p>
-<button type="submit">ثبت درخواست حواله</button>
-<p id="formMessage" class="note" aria-live="polite"></p>
-</form>
-</section>
+    message.textContent = "درخواست حواله با موفقیت ثبت شد.";
+    this.reset();
+    document.getElementById("receiptPreview").style.display = "none";
 
-<section id="support">
-<h2>ثبت‌نام و پشتیبانی</h2>
-<p>برای ثبت‌نام و دریافت خدمات، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
-<a class="call" href="tel:09139098226">☎ تماس فوری با پشتیبانی</a>
-<div class="numbers">
-<a href="tel:09139098226">09139098226</a>
-<a href="tel:09136278440">09136278440</a>
-<a href="tel:09907438551">09907438551</a>
-</div>
-</section>
-</main>
-
-<footer>خدمات بلوچ © 2026<br>اعتماد شما، اعتبار ماست<br>خدمات ۲۴ ساعته</footer>
-
-<script>
-const translations={
-fa:{
-slogan:"اعتماد شما، اعتبار ماست",welcome:"به خدمات بلوچ خوش آمدید",
-servicesTitle:"خدمات ما",intro:"تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.",
-money:"صرافی و حواله پول",moneyDesc:"حواله به تمام نقاط افغانستان",
-travel:"خدمات سفر و ویزا",travelDesc:"خدمات مسافرتی و ویزا",
-topup:"شارژ و بسته اینترنت",topupDesc:"شارژ کشورهای مختلف",
-pubg:"خرید PUBG UC",pubgDesc:"خرید آسان یوسی",
-cargo:"باربری و حمل‌ونقل",cargoDesc:"ارسال بار و خدمات مسافر",
-supportTitle:"پشتیبانی",supportDesc:"ارتباط مستقیم با ما",
-remitTitle:"💱 درخواست حواله به افغانستان",
-remitIntro:"ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان."
-},
-ps:{
-slogan:"ستاسو باور، زموږ اعتبار دی",welcome:"خدمات بلوچ ته ښه راغلاست",
-servicesTitle:"زموږ خدمات",intro:"ستاسو ټول اړین خدمات په یوه ځای کې.",
-money:"صرافي او د پیسو لېږد",moneyDesc:"افغانستان ټولو سیمو ته حواله",
-travel:"د سفر او ویزې خدمات",travelDesc:"د سفر او ویزې چارې",
-topup:"موبایل چارج او انټرنېټ",topupDesc:"د بېلابېلو هېوادونو چارج",
-pubg:"د PUBG UC پېرود",pubgDesc:"په اسانه یوسي واخلئ",
-cargo:"بار وړل او ترانسپورټ",cargoDesc:"د مالونو او مسافرو لېږد",
-supportTitle:"ملاتړ",supportDesc:"له موږ سره مستقیم اړیکه",
-remitTitle:"افغانستان ته د پیسو لېږد",
-remitIntro:"له ایران، ترکیې او نورو هېوادونو څخه د افغانستان ټولو سیمو ته حواله."
-},
-bc:{
-slogan:"شما اعتماد، ما اعتبار",welcome:"خدمات بلوچءَ وش آتک",
-servicesTitle:"ماں خدمات",intro:"شماں ھمے ضرورتیں خدمات یک جا.",
-money:"صرافی و حوالہ پول",moneyDesc:"افغانستانءَ تمام جاہاں حوالہ",
-travel:"سفر و ویزا خدمات",travelDesc:"سفر و ویزا",
-topup:"موبایل چارج و انٹرنیٹ",topupDesc:"مختلف ملکاں چارج",
-pubg:"PUBG UC خرید",pubgDesc:"آسان یوسی خرید",
-cargo:"باربری و حمل و نقل",cargoDesc:"بار و مسافر خدمات",
-supportTitle:"پشتیبانی",supportDesc:"ماں گوں رابطہ کن",
-remitTitle:"افغانستانءَ حوالہ درخواست",
-remitIntro:"ایران، ترکیہ و دگہ ملکاں گوں افغانستانءَ تمام جاہاں حوالہ."
-},
-en:{
-slogan:"Your Trust, Our Reputation",welcome:"Welcome to Khadamat Baloch",
-servicesTitle:"Our Services",intro:"All the services you need, easily in one place.",
-money:"Money Transfer",moneyDesc:"Remittance to all parts of Afghanistan",
-travel:"Travel & Visa",travelDesc:"Travel and visa services",
-topup:"Mobile Top-up & Internet",topupDesc:"Top-ups for different countries",
-pubg:"PUBG UC Purchase",pubgDesc:"Easy UC purchase",
-cargo:"Cargo & Transport",cargoDesc:"Cargo and passenger services",
-supportTitle:"Support",supportDesc:"Contact us directly",
-remitTitle:"💱 Remittance Request to Afghanistan",
-remitIntro:"Send money from Iran, Turkey and other countries to all parts of Afghanistan."
-}
-};
-
-function changeLanguage(){
-const lang=document.getElementById("language").value;
-const t=translations[lang];
-for(const key in t){
-const el=document.getElementById(key);
-if(el)el.textContent=t[key];
-}
-document.documentElement.lang=lang;
-document.documentElement.dir=lang==="en"?"ltr":"rtl";
-}
-
-document.getElementById("receipt").addEventListener("change",function(){
-const 
+  } catch (error) {
+    console.error(error);
+    message.textContent = "خطا در ارسال: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
