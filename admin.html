@@ -1,0 +1,102 @@
+چشم خالو ❤️ این کد کامل پنل مدیریت خدمات بلوچ است. تمامش را کپی کن و در کادر بزرگ GitHub بچسبان.
+
+```html
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت خدمات بلوچ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Tahoma;background:#edf4fc;margin:0;padding:18px}
+.box{max-width:700px;margin:25px auto;background:white;padding:20px;border-radius:15px}
+h2{color:#0756a5;text-align:center}
+input,button,select{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+button{background:#0756a5;color:white;border:0;font-weight:bold}
+.order{border:1px solid #ddd;padding:13px;border-radius:10px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>خدمات بلوچ</h2>
+<p>پنل مدیریت سفارش‌های حواله</p>
+<div id="login">
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود مدیر</button>
+</div>
+<div id="panel" hidden>
+<button onclick="loadOrders()">تازه‌سازی سفارش‌ها</button>
+<div id="orders">در حال بارگذاری...</div>
+<button onclick="logout()">خروج</button>
+</div>
+</div>
+<script>
+const SB_URL="https://hxzwauvcxwktdnystejn.supabase.co";
+const SB_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const db=supabase.createClient(SB_URL,SB_KEY);
+
+async function login(){
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById('email').value,
+  password:document.getElementById('password').value
+ });
+ if(error){alert(error.message);return;}
+ const {data:user}=await db.auth.getUser();
+ const {data:admin,error:e}=await db.from('admin_users')
+ .select('user_id').eq('user_id',user.user.id).maybeSingle();
+ if(e||!admin){await db.auth.signOut();alert('این حساب مدیر نیست');return;}
+ document.getElementById('login').hidden=true;
+ document.getElementById('panel').hidden=false;
+ loadOrders();
+}
+
+async function loadOrders(){
+ const area=document.getElementById('orders');
+ area.innerHTML='در حال دریافت سفارش‌ها...';
+ const {data,error}=await db.from('remittance_requests')
+ .select('*').order('created_at',{ascending:false});
+ if(error){area.textContent='خطا: '+error.message;return;}
+ if(!data.length){area.textContent='هنوز سفارشی ثبت نشده است.';return;}
+ area.innerHTML='';
+ data.forEach(o=>{
+  const div=document.createElement('div');
+  div.className='order';
+  const title=document.createElement('b');
+  title.textContent='فرستنده: '+(o.sender_name||'-');
+  div.appendChild(title);
+  const info=document.createElement('p');
+  info.textContent='مبلغ: '+(o.amount||'-')+' '+(o.currency||'')+
+  ' | مقصد: '+(o.destination_province||'-')+
+  ' | گیرنده: '+(o.receiver_name||'-')+
+  ' | تلفن: '+(o.sender_phone||'-');
+  div.appendChild(info);
+  const status=document.createElement('select');
+  ['pending','processing','approved','rejected','completed'].forEach(s=>{
+   const op=document.createElement('option');
+   op.value=s;op.textContent=s;status.appendChild(op);
+  });
+  status.value=o.status||'pending';
+  const btn=document.createElement('button');
+  btn.textContent='ذخیره وضعیت';
+  btn.onclick=async()=>{
+   const {error}=await db.from('remittance_requests')
+   .update({status:status.value}).eq('id',o.id);
+   alert(error?'خطا: '+error.message:'وضعیت ذخیره شد');
+  };
+  div.appendChild(status);div.appendChild(btn);
+  area.appendChild(div);
+ });
+}
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+</script>
+</body>
+</html>
+```
+
+بعد از وارد کردن کد، روی Commit changes بزن و بگو «ذخیره شد». ❤️
