@@ -282,7 +282,17 @@ event.preventDefault();
 document.getElementById("formMessage").textContent=
 "فرم آزمایشی است؛ اتصال امن به Supabase هنوز انجام نشده است.";
 });
-</script>
+</script>ALTER TABLE public.remittance_requests
+ADD COLUMN IF NOT EXISTS sender_name text,
+ADD COLUMN IF NOT EXISTS sender_phone text,
+ADD COLUMN IF NOT EXISTS receiver_name text,
+ADD COLUMN IF NOT EXISTS receiver_phone text,
+ADD COLUMN IF NOT EXISTS province text,
+ADD COLUMN IF NOT EXISTS city text,
+ADD COLUMN IF NOT EXISTS description text,
+ADD COLUMN IF NOT EXISTS receipt_url text,
+ADD COLUMN IF NOT EXISTS status text DEFAULT 'pending',
+ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
 </body>
 </html>
 ```
