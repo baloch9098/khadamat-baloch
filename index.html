@@ -4,7 +4,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0756a5">
 <title>خدمات بلوچ</title>
 <style>
 *{box-sizing:border-box}
@@ -33,7 +32,6 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
 <div class="logo">خدمات بلوچ</div>
 <p>اعتماد شما، اعتبار ماست</p>
@@ -45,13 +43,11 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <option value="en">English</option>
 </select>
 </header>
-
 <main>
 <section>
 <h2>خدمات ما</h2>
 <p>تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.</p>
 </section>
-
 <div class="grid">
 <div class="service"><div class="emoji">💱</div><h3>صرافی و حواله پول</h3><p>حواله به تمام نقاط افغانستان</p></div>
 <div class="service"><div class="emoji">✈️</div><h3>خدمات سفر و ویزا</h3><p>خدمات مسافرتی</p></div>
@@ -64,7 +60,6 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <section id="remittance" style="margin-top:18px">
 <h2>💱 درخواست حواله به افغانستان</h2>
 <p>ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان.</p>
-
 <form id="remitForm">
 <div class="field"><label>نام فرستنده</label><input id="sender_name" required></div>
 <div class="field"><label>شماره تماس فرستنده</label><input id="sender_phone" type="tel" required></div>
@@ -98,7 +93,7 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 <div class="field"><label>شهر یا ولسوالی</label><input id="city"></div>
 <div class="field"><label>توضیحات</label><textarea id="description" rows="3"></textarea></div>
 <div class="field">
-<label>تصویر رسید حواله</label>
+<label>تصویر رسید حواله (اختیاری)</label>
 <input id="receipt" type="file" accept="image/*">
 <img id="receiptPreview" alt="پیش‌نمایش رسید">
 </div>
@@ -117,90 +112,110 @@ footer{text-align:center;color:#718096;padding:22px;font-size:12px}
 </div>
 </section>
 </main>
-
 <footer>خدمات بلوچ | اعتماد شما، اعتبار ماست</footer>
 
 <script type="module">
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const supabase = createClient(
-  "https://hxzwauvcxwktdnystejn.supabase.co",
-  "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
+ "https://hxzwauvcxwktdnystejn.supabase.co",
+ "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
 );
 
 window.changeLanguage = function(){
-  const lang = document.getElementById("language").value;
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
-  alert("ترجمه کامل زبان‌ها در مرحله بعد فعال می‌شود.");
+ const lang=document.getElementById("language").value;
+ document.documentElement.lang=lang;
+ document.documentElement.dir=lang==="en"?"ltr":"rtl";
+ alert("ترجمه کامل زبان‌ها در مرحله بعد فعال می‌شود.");
 };
 
-const receipt = document.getElementById("receipt");
-const preview = document.getElementById("receiptPreview");
+const form=document.getElementById("remitForm");
+const receipt=document.getElementById("receipt");
+const preview=document.getElementById("receiptPreview");
+const message=document.getElementById("formMessage");
 
-receipt.addEventListener("change", function(){
-  const file = this.files[0];
-  if(!file){
-    preview.style.display = "none";
-    return;
-  }
-  if(!file.type.startsWith("image/") || file.size > 5*1024*1024){
-    alert("فقط تصویر تا ۵ مگابایت انتخاب کنید.");
-    this.value = "";
-    preview.style.display = "none";
-    return;
-  }
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
+receipt.addEventListener("change",function(){
+ const file=this.files[0];
+ if(!file){preview.style.display="none";return;}
+ if(!file.type.startsWith("image/") || file.size>5*1024*1024){
+  alert("فقط تصویر تا ۵ مگابایت انتخاب کنید.");
+  this.value="";
+  preview.style.display="none";
+  return;
+ }
+ preview.src=URL.createObjectURL(file);
+ preview.style.display="block";
 });
 
-document.getElementById("remitForm").addEventListener("submit", async function(e){
-  e.preventDefault();
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  const form = this;
-  const button = form.querySelector('button[type="submit"]');
-  const message = document.getElementById("formMessage");
+ const button=form.querySelector('button[type="submit"]');
+ button.disabled=true;
+ button.textContent="در حال ثبت درخواست...";
+ message.textContent="";
 
-  button.disabled = true;
-  button.textContent = "در حال ثبت درخواست...";
-  message.textContent = "";
+ try{
+  let receiptPath=null;
+  const file=receipt.files[0];
 
-  try {
-    const request = {
-      sender_name: document.getElementById("sender_name").value.trim(),
-      sender_phone: document.getElementById("sender_phone").value.trim(),
-      source_country: document.getElementById("source_country").value,
-      amount: Number(document.getElementById("amount").value),
-      currency: document.getElementById("currency").value,
-      receiver_name: document.getElementById("receiver_name").value.trim(),
-      receiver_phone: document.getElementById("receiver_phone").value.trim(),
-      province: document.getElementById("province").value,
-      city: document.getElementById("city").value.trim(),
-      description: document.getElementById("description").value.trim(),
-      status: "pending"
-    };
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const filePath=Date.now()+"_"+crypto.randomUUID()+"_"+safeName;
 
-    const { error } = await supabase
-      .from("remittance_requests")
-      .insert([request]);
+   const {data:uploadData,error:uploadError}=await supabase
+    .storage
+    .from("remittance-receipts")
+    .upload(filePath,file,{
+     cacheControl:"3600",
+     contentType:file.type,
+     upsert:false
+    });
 
-    if(error) throw error;
-
-    message.textContent = "درخواست حواله با موفقیت ثبت شد.";
-    message.style.color = "green";
-    form.reset();
-    preview.style.display = "none";
-
-  } catch(error) {
-    console.error(error);
-    message.textContent = "خطا در ثبت درخواست: " + error.message;
-    message.style.color = "red";
-  } finally {
-    button.disabled = false;
-    button.textContent = "ثبت درخواست حواله";
+   if(uploadError) throw uploadError;
+   receiptPath=uploadData.path;
   }
+
+  const request={
+   sender_name:document.getElementById("sender_name").value.trim(),
+   sender_phone:document.getElementById("sender_phone").value.trim(),
+   source_country:document.getElementById("source_country").value,
+   amount:Number(document.getElementById("amount").value),
+   currency:document.getElementById("currency").value,
+   receiver_name:document.getElementById("receiver_name").value.trim(),
+   receiver_phone:document.getElementById("receiver_phone").value.trim(),
+   province:document.getElementById("province").value,
+   city:document.getElementById("city").value.trim(),
+   description:document.getElementById("description").value.trim(),
+   status:"pending",
+   receipt_url:receiptPath
+  };
+
+  const {error}=await supabase
+   .from("remittance_requests")
+   .insert([request]);
+
+  if(error){
+   if(receiptPath){
+    await supabase.storage.from("remittance-receipts").remove([receiptPath]);
+   }
+   throw error;
+  }
+
+  message.textContent="درخواست حواله و تصویر رسید با موفقیت ثبت شد.";
+  message.style.color="green";
+  form.reset();
+  preview.style.display="none";
+
+ }catch(error){
+  console.error(error);
+  message.textContent="خطا: "+error.message;
+  message.style.color="red";
+ }finally{
+  button.disabled=false;
+  button.textContent="ثبت درخواست حواله";
+ }
 });
 </script>
-
 </body>
 </html>
