@@ -14,7 +14,6 @@ input,button,select{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;b
 button{background:#0756a5;color:white;border:0;font-weight:bold}
 .order{border:1px solid #ddd;padding:13px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
 .receipt{display:block;margin:10px 0;color:#0756a5;font-weight:bold}
-small{color:#555}
 </style>
 </head>
 <body>
@@ -69,7 +68,6 @@ async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
  if(!email || !password){alert('ایمیل و رمز عبور را وارد کنید');return;}
-
  const {error}=await db.auth.signInWithPassword({email,password});
  if(error){alert('خطا در ورود: '+error.message);return;}
  await checkAdmin();
@@ -78,7 +76,6 @@ async function login(){
 async function forgotPassword(){
  const email=document.getElementById('email').value.trim();
  if(!email){alert('ابتدا ایمیل مدیر را وارد کنید');return;}
-
  const {error}=await db.auth.resetPasswordForEmail(email,{
   redirectTo:'https://baloch9098.github.io/khadamat-baloch/admin.html'
  });
@@ -91,21 +88,16 @@ async function changePassword(){
  const r=document.getElementById('repeatPassword').value;
  if(p.length<6){alert('رمز عبور باید حداقل ۶ حرف باشد');return;}
  if(p!==r){alert('دو رمز عبور یکسان نیستند');return;}
-
  const {error}=await db.auth.updateUser({password:p});
  if(error){alert('خطا: '+error.message);return;}
-
  alert('رمز عبور با موفقیت تغییر کرد');
  document.getElementById('recovery').hidden=true;
- document.getElementById('newPassword').value='';
- document.getElementById('repeatPassword').value='';
  await checkAdmin();
 }
 
 async function loadOrders(){
  const area=document.getElementById('orders');
  area.textContent='در حال دریافت سفارش‌ها...';
-
  const {data,error}=await db.from('remittance_requests')
  .select('*').order('created_at',{ascending:false});
 
@@ -154,9 +146,34 @@ async function loadOrders(){
    div.appendChild(receipt);
   }
 
-  const label=document.createElement('p');
-  label.textContent='وضعیت سفارش:';
-  div.appendChild(label);
+  const numberLabel=document.createElement('p');
+  numberLabel.textContent='شماره حواله / پیگیری:';
+  div.appendChild(numberLabel);
+
+  const numberInput=document.createElement('input');
+  numberInput.type='text';
+  numberInput.placeholder='شماره حواله را وارد کنید';
+  numberInput.value=o.remittance_number||'';
+  div.appendChild(numberInput);
+
+  const saveNumber=document.createElement('button');
+  saveNumber.textContent='ذخیره شماره حواله';
+  saveNumber.onclick=async()=>{
+   const number=numberInput.value.trim();
+   if(!number){alert('لطفاً شماره حواله را وارد کنید');return;}
+   saveNumber.disabled=true;
+   const {error}=await db.from('remittance_requests')
+    .update({remittance_number:number}).eq('id',o.id);
+   saveNumber.disabled=false;
+   if(error){alert('خطا در ذخیره شماره: '+error.message);return;}
+   o.remittance_number=number;
+   alert('شماره حواله با موفقیت ذخیره شد');
+  };
+  div.appendChild(saveNumber);
+
+  const statusLabel=document.createElement('p');
+  statusLabel.textContent='وضعیت سفارش:';
+  div.appendChild(statusLabel);
 
   const status=document.createElement('select');
   const statuses={
@@ -205,9 +222,7 @@ db.auth.onAuthStateChange((event,session)=>{
 
 (async()=>{
  const {data}=await db.auth.getSession();
- if(data.session){
-  await checkAdmin();
- }
+ if(data.session){await checkAdmin();}
 })();
 </script>
 </body>
