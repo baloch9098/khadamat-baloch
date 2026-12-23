@@ -3,218 +3,340 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خدمات بلوچ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial;background:#f1f6fc;color:#17324d}
-header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;text-align:center;padding:25px 15px}
-.logo{font-size:30px;font-weight:bold}
-header p{margin:10px}
-header select{padding:10px;border:0;border-radius:9px}
-main{max-width:680px;margin:auto;padding:16px}
-section{background:white;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #0001}
-h2{font-size:19px;color:#0756a5;margin-top:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.service{background:white;border-radius:15px;padding:17px 9px;text-align:center;box-shadow:0 3px 12px #0001}
-.emoji{font-size:29px}
-.service h3{font-size:14px;margin:9px 0}
-.service p{font-size:12px;color:#64748b;margin:0}
-.field{margin:13px 0}
-label{display:block;font-size:13px;margin-bottom:7px;font-weight:bold}
-input,textarea,select{font:inherit;width:100%;padding:12px;border:1px solid #ccd8e5;border-radius:9px;background:white}
-button{display:block;width:100%;border:0;border-radius:11px;padding:14px;background:#0878cf;color:white;font-size:15px;font-weight:bold;margin-top:12px}
+body{margin:0;background:#f1f5fb;font-family:Tahoma,Arial,sans-serif;color:#172b45}
+header{background:linear-gradient(120deg,#063b78,#0878cf);color:white;text-align:center;padding:30px 15px 25px;border-radius:0 0 25px 25px}
+header h1{font-size:29px;margin:5px}
+header p{margin:10px 0}
+header .slogan{font-size:14px}
+.container{max-width:650px;margin:20px auto;padding:0 13px}
+.card{background:white;border-radius:16px;padding:18px;margin-bottom:17px;box-shadow:0 3px 14px #15375b12}
+h2{font-size:19px;color:#07539a;margin:0 0 15px}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.service{background:#f1f7ff;border:1px solid #e1edfa;border-radius:13px;padding:15px 9px;text-align:center}
+.service .emoji{font-size:27px}
+.service b{display:block;margin:8px 0 5px;font-size:14px}
+.service small{color:#66778c;font-size:12px}
+label{display:block;font-size:13px;margin:13px 0 6px;color:#29445f}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5e0ed;border-radius:9px;background:#fff;font-family:inherit;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#0878cf}
+textarea{min-height:75px;resize:vertical}
+button{width:100%;border:0;border-radius:10px;background:#0878cf;color:white;padding:14px;font-family:inherit;font-size:15px;font-weight:bold;margin-top:17px}
 button:disabled{opacity:.6}
-.numbers a{display:block;text-align:center;color:#0756a5;padding:10px;border-bottom:1px solid #eee;direction:ltr}
-.note{font-size:12px;color:#64748b;line-height:1.8}
-#receiptPreview{max-width:100%;max-height:220px;display:none;margin-top:12px;border-radius:10px}
-footer{text-align:center;color:#718096;padding:22px;font-size:12px}
+.note{font-size:12px;color:#687b91;line-height:1.9}
+#message{display:none;padding:12px;border-radius:9px;margin-top:13px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.success{display:block!important;background:#e6f8ed;color:#176b37}
+.error{display:block!important;background:#fff0f0;color:#a32626}
+#preview{display:none;max-width:100%;max-height:220px;margin-top:12px;border-radius:10px}
+footer{text-align:center;padding:20px;color:#708096;font-size:12px}
+.phone{direction:ltr;display:inline-block;color:#07539a}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">خدمات بلوچ</div>
-<p>اعتماد شما، اعتبار ماست</p>
+<h1>خدمات بلوچ</h1>
+<p class="slogan">اعتماد شما، اعتبار ماست</p>
 <p>۲۴ ساعت در خدمت شما هستیم</p>
-<select id="language" onchange="changeLanguage()">
+</header>
+
+<div class="container">
+
+<div class="card">
+<label for="language">زبان</label>
+<select id="language">
 <option value="fa">فارسی</option>
 <option value="ps">پښتو</option>
 <option value="bc">بلوچی</option>
 <option value="en">English</option>
 </select>
-</header>
-<main>
-<section>
+</div>
+
+<div class="card">
 <h2>خدمات ما</h2>
-<p>تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.</p>
-</section>
-<div class="grid">
-<div class="service"><div class="emoji">💱</div><h3>صرافی و حواله پول</h3><p>حواله به تمام نقاط افغانستان</p></div>
-<div class="service"><div class="emoji">✈️</div><h3>خدمات سفر و ویزا</h3><p>خدمات مسافرتی</p></div>
-<div class="service"><div class="emoji">📱</div><h3>شارژ و بسته اینترنت</h3><p>شارژ کشورهای مختلف</p></div>
-<div class="service"><div class="emoji">🎮</div><h3>خرید PUBG UC</h3><p>خرید آسان یوسی</p></div>
-<div class="service"><div class="emoji">🚚</div><h3>باربری و حمل‌ونقل</h3><p>ارسال بار و خدمات مسافر</p></div>
-<div class="service"><div class="emoji">☎️</div><h3>پشتیبانی</h3><p>ارتباط مستقیم با ما</p></div>
+<p class="note">تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا.</p>
+<div class="services">
+<div class="service"><div class="emoji">💱</div><b>صرافی و حواله پول</b><small>حواله به تمام نقاط افغانستان</small></div>
+<div class="service"><div class="emoji">✈️</div><b>خدمات سفر و ویزا</b><small>خدمات مسافرتی</small></div>
+<div class="service"><div class="emoji">📱</div><b>شارژ و بسته اینترنت</b><small>شارژ کشورهای مختلف</small></div>
+<div class="service"><div class="emoji">🎮</div><b>خرید PUBG</b><small>خرید یوسی بازی</small></div>
+<div class="service"><div class="emoji">🚚</div><b>باربری و ترانسپورت</b><small>ارسال بار و کالا</small></div>
+<div class="service"><div class="emoji">☎️</div><b>پشتیبانی</b><small>پاسخ‌گویی به مشتریان</small></div>
+</div>
 </div>
 
-<section id="remittance" style="margin-top:18px">
-<h2>💱 درخواست حواله به افغانستان</h2>
-<p>ارسال حواله از ایران، ترکیه و سایر کشورها به تمام نقاط افغانستان.</p>
-<form id="remitForm">
-<div class="field"><label>نام فرستنده</label><input id="sender_name" required></div>
-<div class="field"><label>شماره تماس فرستنده</label><input id="sender_phone" type="tel" required></div>
-<div class="field">
+<div class="card" id="remittance">
+<h2>💱 ثبت درخواست حواله</h2>
+<p class="note">لطفاً اطلاعات را با دقت وارد کنید. ارسال درخواست به معنی ثبت سفارش است و تأیید نهایی پس از بررسی انجام می‌شود.</p>
+
+<form id="remittanceForm">
+<label>نام فرستنده</label>
+<input name="sender_name" required placeholder="نام و نام خانوادگی">
+
+<label>شماره تماس فرستنده</label>
+<input name="sender_phone" required type="tel" placeholder="شماره تماس">
+
 <label>کشور مبدأ</label>
-<select id="source_country" required>
+<select name="source_country" required>
 <option value="">انتخاب کشور</option>
-<option>ایران</option><option>ترکیه</option><option>سایر کشورها</option>
+<option value="ایران">ایران</option>
+<option value="ترکیه">ترکیه</option>
+<option value="سایر کشورها">سایر کشورها</option>
 </select>
-</div>
-<div class="field"><label>مبلغ حواله</label><input id="amount" type="number" min="1" required></div>
-<div class="field">
+
+<label>مبلغ حواله</label>
+<input name="amount" required type="number" min="1" placeholder="مبلغ را وارد کنید">
+
 <label>واحد پول</label>
-<select id="currency" required>
+<select name="currency" required>
 <option value="">انتخاب واحد پول</option>
-<option>تومان</option><option>لیر ترکیه</option><option>دلار آمریکا</option><option>یورو</option>
+<option value="تومان">تومان</option>
+<option value="دلار">دلار</option>
+<option value="لیر">لیر</option>
+<option value="یورو">یورو</option>
+<option value="سایر">سایر</option>
 </select>
-</div>
-<div class="field"><label>نام گیرنده در افغانستان</label><input id="receiver_name" required></div>
-<div class="field"><label>شماره تماس گیرنده</label><input id="receiver_phone" type="tel" required></div>
-<div class="field">
-<label>ولایت مقصد</label>
-<select id="province" required>
-<option value="">انتخاب ولایت</option>
-<option>کابل</option><option>هرات</option><option>قندهار</option><option>بلخ</option>
-<option>غزنی</option><option>ننگرهار</option><option>فراه</option><option>نیمروز</option>
-<option>هلمند</option><option>فاریاب</option><option>بدخشان</option><option>تخار</option>
-<option>کندز</option><option>بغلان</option><option>پروان</option><option>کاپیسا</option>
-</select>
-</div>
-<div class="field"><label>شهر یا ولسوالی</label><input id="city"></div>
-<div class="field"><label>توضیحات</label><textarea id="description" rows="3"></textarea></div>
-<div class="field">
-<label>تصویر رسید حواله (اختیاری)</label>
+
+<label>نام دریافت‌کننده</label>
+<input name="receiver_name" required placeholder="نام دریافت‌کننده">
+
+<label>شماره تماس دریافت‌کننده</label>
+<input name="receiver_phone" required type="tel" placeholder="شماره تماس در افغانستان">
+
+<label>ولایت دریافت‌کننده</label>
+<input name="province" required placeholder="مثلاً کابل، هرات، قندهار">
+
+<label>شهر یا منطقه</label>
+<input name="city" placeholder="نام شهر یا منطقه">
+
+<label>توضیحات</label>
+<textarea name="description" placeholder="توضیحات اضافی (اختیاری)"></textarea>
+
+<label>عکس رسید پرداخت (اختیاری)</label>
 <input id="receipt" type="file" accept="image/*">
-<img id="receiptPreview" alt="پیش‌نمایش رسید">
-</div>
-<button type="submit">ثبت درخواست حواله</button>
-<p class="note" id="formMessage">آماده ثبت درخواست حواله.</p>
+<p class="note">می‌توانید از دوربین عکس بگیرید یا از گالری گوشی انتخاب کنید. عکس رسید اختیاری است.</p>
+<img id="preview" alt="پیش‌نمایش رسید">
+
+<button id="submitBtn" type="submit">ثبت درخواست حواله</button>
+<div id="message" role="status"></div>
 </form>
-</section>
-
-<section id="support">
-<h2>ثبت‌نام و پشتیبانی</h2>
-<p>برای ثبت‌نام یا پیگیری سفارش با ما تماس بگیرید.</p>
-<div class="numbers">
-<a href="tel:09139098226">09139098226</a>
-<a href="tel:09136278440">09136278440</a>
-<a href="tel:09907438551">09907438551</a>
 </div>
-</section>
-</main>
-<footer>خدمات بلوچ | اعتماد شما، اعتبار ماست</footer>
 
-<script type="module">
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+<div class="card">
+<h2>ارتباط با ما</h2>
+<p>☎️ <span class="phone">09139098226</span></p>
+<p>☎️ <span class="phone">09136278440</span></p>
+<p>☎️ <span class="phone">09907438551</span></p>
+</div>
 
-const supabase = createClient(
- "https://hxzwauvcxwktdnystejn.supabase.co",
- "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
-);
+</div>
 
-window.changeLanguage = function(){
- const lang=document.getElementById("language").value;
- document.documentElement.lang=lang;
- document.documentElement.dir=lang==="en"?"ltr":"rtl";
- alert("ترجمه کامل زبان‌ها در مرحله بعد فعال می‌شود.");
-};
+<footer>خدمات بلوچ — اعتماد شما، اعتبار ماست</footer>
 
-const form=document.getElementById("remitForm");
-const receipt=document.getElementById("receipt");
-const preview=document.getElementById("receiptPreview");
-const message=document.getElementById("formMessage");
+<script>
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const BUCKET_NAME = "remittance-receipts";
 
-receipt.addEventListener("change",function(){
- const file=this.files[0];
- if(!file){preview.style.display="none";return;}
- if(!file.type.startsWith("image/") || file.size>5*1024*1024){
-  alert("فقط تصویر تا ۵ مگابایت انتخاب کنید.");
-  this.value="";
-  preview.style.display="none";
-  return;
- }
- preview.src=URL.createObjectURL(file);
- preview.style.display="block";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("remittanceForm");
+const fileInput = document.getElementById("receipt");
+const preview = document.getElementById("preview");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
+
+let previewUrl = null;
+
+fileInput.addEventListener("change", function () {
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = null;
+  preview.style.display = "none";
+
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showMessage("لطفاً یک فایل تصویری انتخاب کنید.", false);
+    fileInput.value = "";
+    return;
+  }
+
+  previewUrl = URL.createObjectURL(file);
+  preview.src = previewUrl;
+  preview.style.display = "block";
+  message.style.display = "none";
 });
 
-form.addEventListener("submit",async function(e){
- e.preventDefault();
+function showMessage(text, success) {
+  message.textContent = text;
+  message.className = success ? "success" : "error";
+}
 
- const button=form.querySelector('button[type="submit"]');
- button.disabled=true;
- button.textContent="در حال ثبت درخواست...";
- message.textContent="";
+function makeJpeg(blob, quality) {
+  return new Promise((resolve, reject) => {
+    const imageUrl = URL.createObjectURL(blob);
+    const img = new Image();
 
- try{
-  let receiptPath=null;
-  const file=receipt.files[0];
+    img.onload = function () {
+      try {
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
 
-  if(file){
-   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-   const filePath=Date.now()+"_"+crypto.randomUUID()+"_"+safeName;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-   const {data:uploadData,error:uploadError}=await supabase
-    .storage
-    .from("remittance-receipts")
-    .upload(filePath,file,{
-     cacheControl:"3600",
-     contentType:file.type,
-     upsert:false
-    });
+        canvas.toBlob(function (result) {
+          URL.revokeObjectURL(imageUrl);
+          if (result) resolve(result);
+          else reject(new Error("تبدیل عکس انجام نشد"));
+        }, "image/jpeg", quality);
+      } catch (error) {
+        URL.revokeObjectURL(imageUrl);
+        reject(error);
+      }
+    };
 
-   if(uploadError) throw uploadError;
-   receiptPath=uploadData.path;
+    img.onerror = function () {
+      URL.revokeObjectURL(imageUrl);
+      reject(new Error("این نوع عکس در گوشی قابل تبدیل نیست"));
+    };
+
+    img.src = imageUrl;
+  });
+}
+
+async function prepareImage(file) {
+  if (file.size > 20 * 1024 * 1024) {
+    throw new Error("حجم عکس بیشتر از ۲۰ مگابایت است.");
   }
 
-  const request={
-   sender_name:document.getElementById("sender_name").value.trim(),
-   sender_phone:document.getElementById("sender_phone").value.trim(),
-   source_country:document.getElementById("source_country").value,
-   amount:Number(document.getElementById("amount").value),
-   currency:document.getElementById("currency").value,
-   receiver_name:document.getElementById("receiver_name").value.trim(),
-   receiver_phone:document.getElementById("receiver_phone").value.trim(),
-   province:document.getElementById("province").value,
-   city:document.getElementById("city").value.trim(),
-   description:document.getElementById("description").value.trim(),
-   status:"pending",
-   receipt_url:receiptPath
-  };
+  try {
+    let result = await makeJpeg(file, 0.75);
+    if (result.size > 5 * 1024 * 1024) {
+      result = await makeJpeg(file, 0.55);
+    }
+    return {
+      blob: result,
+      extension: "jpg",
+      contentType: "image/jpeg"
+    };
+  } catch (error) {
+    // اگر تبدیل عکس در گوشی ممکن نبود، فایل اصلی را ارسال می‌کنیم.
+    const extension = (file.name.split(".").pop() || "jpg")
+      .toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
 
-  const {error}=await supabase
-   .from("remittance_requests")
-   .insert([request]);
-
-  if(error){
-   if(receiptPath){
-    await supabase.storage.from("remittance-receipts").remove([receiptPath]);
-   }
-   throw error;
+    return {
+      blob: file,
+      extension: extension,
+      contentType: file.type || "application/octet-stream"
+    };
   }
+}
 
-  message.textContent="درخواست حواله و تصویر رسید با موفقیت ثبت شد.";
-  message.style.color="green";
-  form.reset();
-  preview.style.display="none";
+form.addEventListener("submit", async function (event) {
+  event.preventDefault();
 
- }catch(error){
-  console.error(error);
-  message.textContent="خطا: "+error.message;
-  message.style.color="red";
- }finally{
-  button.disabled=false;
-  button.textContent="ثبت درخواست حواله";
- }
+  message.className = "";
+  message.style.display = "none";
+
+  if (!form.reportValidity()) return;
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "در حال ثبت درخواست...";
+
+  let uploadedPath = null;
+
+  try {
+    const data = new FormData(form);
+    let receiptPath = null;
+
+    const file = fileInput.files[0];
+
+    if (file) {
+      showMessage("در حال آماده‌سازی عکس رسید...", true);
+
+      const prepared = await prepareImage(file);
+      const randomPart = (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : Math.random().toString(36).slice(2);
+
+      const fileName = Date.now() + "_" + randomPart + "." + prepared.extension;
+      uploadedPath = "receipts/" + fileName;
+
+      showMessage("در حال ارسال عکس به سرور...", true);
+
+      const uploadResult = await db.storage
+        .from(BUCKET_NAME)
+        .upload(uploadedPath, prepared.blob, {
+          contentType: prepared.contentType,
+          cacheControl: "3600",
+          upsert: false
+        });
+
+      if (uploadResult.error) {
+        throw new Error("خطا در آپلود عکس: " + uploadResult.error.message);
+      }
+
+      receiptPath = uploadedPath;
+    }
+
+    showMessage("در حال ثبت اطلاعات حواله...", true);
+
+    const requestData = {
+      sender_name: data.get("sender_name").trim(),
+      sender_phone: data.get("sender_phone").trim(),
+      source_country: data.get("source_country"),
+      amount: Number(data.get("amount")),
+      currency: data.get("currency"),
+      receiver_name: data.get("receiver_name").trim(),
+      receiver_phone: data.get("receiver_phone").trim(),
+      province: data.get("province").trim(),
+      city: data.get("city").trim() || null,
+      description: data.get("description").trim() || null,
+      receipt_url: receiptPath
+    };
+
+    const insertResult = await db
+      .from("remittance_requests")
+      .insert([requestData]);
+
+    if (insertResult.error) {
+      if (uploadedPath) {
+        await db.storage.from(BUCKET_NAME).remove([uploadedPath]);
+      }
+      uploadedPath = null;
+      throw new Error("عکس ارسال شد، اما ثبت اطلاعات انجام نشد: " + insertResult.error.message);
+    }
+
+    form.reset();
+
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    preview.src = "";
+    preview.style.display = "none";
+
+    showMessage("درخواست حواله با موفقیت ثبت شد. پشتیبانی پس از بررسی با شما تماس می‌گیرد.", true);
+
+  } catch (error) {
+    console.error("Remittance error:", error);
+    showMessage(
+      "ثبت درخواست انجام نشد.\n" +
+      (error.message || "خطای نامشخص") +
+      "\nلطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
+      false
+    );
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "ثبت درخواست حواله";
+  }
 });
 </script>
 </body>
