@@ -171,3 +171,86 @@ document.getElementById("formMessage").textContent="این فرم هنوز به 
 </script>
 </body>
 </html>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+window.changeLanguage = function () {
+  const lang = document.getElementById("language").value;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  alert("ترجمه کامل زبان‌ها در مرحله بعد فعال می‌شود.");
+};
+
+document.getElementById("receipt").addEventListener("change", function () {
+  const file = this.files[0];
+  const preview = document.getElementById("receiptPreview");
+
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+
+  if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+    alert("فقط تصویر تا ۵ مگابایت انتخاب کنید.");
+    this.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+});
+
+document.getElementById("remitForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const form = this;
+  const button = form.querySelector('button[type="submit"]');
+  const message = document.getElementById("formMessage");
+
+  button.disabled = true;
+  button.textContent = "در حال ثبت درخواست...";
+  message.textContent = "";
+
+  try {
+    const request = {
+      sender_name: document.getElementById("sender_name").value.trim(),
+      sender_phone: document.getElementById("sender_phone").value.trim(),
+      source_country: document.getElementById("source_country").value,
+      amount: Number(document.getElementById("amount").value),
+      currency: document.getElementById("currency").value,
+      receiver_name: document.getElementById("receiver_name").value.trim(),
+      receiver_phone: document.getElementById("receiver_phone").value.trim(),
+      province: document.getElementById("province").value,
+      city: document.getElementById("city").value.trim(),
+      description: document.getElementById("description").value.trim(),
+      status: "pending"
+    };
+
+    const { error } = await supabase
+      .from("remittance_requests")
+      .insert([request]);
+
+    if (error) throw error;
+
+    message.textContent = "درخواست حواله با موفقیت ثبت شد.";
+    message.style.color = "green";
+    form.reset();
+    document.getElementById("receiptPreview").style.display = "none";
+
+  } catch (error) {
+    console.error("Supabase error:", error);
+    message.textContent = "خطا در ثبت درخواست: " + error.message;
+    message.style.color = "red";
+  } finally {
+    button.disabled = false;
+    button.textContent = "ثبت درخواست حواله";
+  }
+});
+        </script>
+
