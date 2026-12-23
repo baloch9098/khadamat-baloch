@@ -1,10 +1,120 @@
-SELECT
-  tablename,
-  policyname,
-  cmd,
-  roles,
-  qual,
-  with_check
-FROM pg_policies
-WHERE schemaname = 'public'
-AND tablename IN ('customers', 'remittance_requests');
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مشتریان | خدمات بلوچ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial;background:#edf4fc;color:#17324d;padding:16px}
+.wrap{max-width:620px;margin:24px auto}
+header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;padding:24px 18px;border-radius:18px;text-align:center}
+h1{margin:0 0 9px;font-size:25px}
+header p{margin:0;font-size:14px}
+.card{background:white;padding:20px;border-radius:16px;margin-top:16px;box-shadow:0 5px 20px #17324d12}
+label{display:block;font-weight:bold;margin:12px 0 7px}
+input{width:100%;padding:14px;border:1px solid #cbd8e6;border-radius:10px;font-size:16px}
+button{width:100%;border:0;border-radius:10px;padding:14px;background:#0878cf;color:white;font-size:16px;font-weight:bold;margin-top:14px}
+.note{font-size:13px;color:#65798d;line-height:1.9}
+#result{display:none}
+.row{padding:12px 0;border-bottom:1px solid #e6edf5}
+.row:last-child{border:0}
+.key{color:#647b91;font-size:13px;margin-bottom:5px}
+.val{font-weight:bold;overflow-wrap:anywhere}
+.error{color:#b42318;background:#fff1f0;padding:12px;border-radius:9px;display:none;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>خدمات بلوچ</h1>
+<p>پنل اختصاصی مشتریان</p>
+</header>
+
+<section class="card" id="login">
+<h2>ورود مشتری</h2>
+<p class="note">کد اختصاصی مشتری را وارد کنید؛ مانند KB-054681327</p>
+<label for="customerCode">کد مشتری</label>
+<input id="customerCode" type="text" placeholder="KB-XXXXXXXXX" autocomplete="off">
+<button id="loginBtn" type="button">بررسی کد</button>
+<div class="error" id="error"></div>
+<p class="note">اگر کد خود را ندارید، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+</section>
+
+<section class="card" id="result">
+<h2>اطلاعات مشتری</h2>
+<div id="details"></div>
+<button type="button" id="logoutBtn">خروج از پنل</button>
+<p class="note">برای اصلاح اطلاعات، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginBox = document.getElementById("login");
+const resultBox = document.getElementById("result");
+const errorBox = document.getElementById("error");
+const details = document.getElementById("details");
+
+function showError(message){
+  errorBox.textContent = message;
+  errorBox.style.display = "block";
+}
+function addRow(label,value){
+  if(value === null || value === undefined || String(value).trim() === "") return;
+  const row = document.createElement("div");
+  row.className = "row";
+  const key = document.createElement("div");
+  key.className = "key";
+  key.textContent = label;
+  const val = document.createElement("div");
+  val.className = "val";
+  val.textContent = value;
+  row.append(key,val);
+  details.appendChild(row);
+}
+
+document.getElementById("loginBtn").addEventListener("click", async function(){
+  errorBox.style.display = "none";
+  const code = document.getElementById("customerCode").value.trim().toUpperCase();
+  if(!code){showError("لطفاً کد مشتری را وارد کنید.");return;}
+  this.disabled = true;
+  this.textContent = "در حال بررسی...";
+  try{
+    const {data,error} = await db.from("customers")
+      .select("customer_code,full_name,phone")
+      .eq("customer_code",code)
+      .maybeSingle();
+    if(error) throw error;
+    if(!data){showError("این کد در فهرست مشتریان پیدا نشد.");return;}
+    details.innerHTML = "";
+    addRow("کد مشتری",data.customer_code);
+    addRow("نام و نام خانوادگی",data.full_name);
+    addRow("شماره تماس",data.phone);
+    loginBox.style.display = "none";
+    resultBox.style.display = "block";
+  }catch(err){
+    console.error(err);
+    showError("خطا در اتصال یا دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
+  }finally{
+    this.disabled = false;
+    this.textContent = "بررسی کد";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click",function(){
+  resultBox.style.display = "none";
+  loginBox.style.display = "block";
+  document.getElementById("customerCode").value = "";
+  details.innerHTML = "";
+});
+document.getElementById("customerCode").addEventListener("keydown",function(e){
+  if(e.key === "Enter") document.getElementById("loginBtn").click();
+});
+</script>
+</body>
+</html>
