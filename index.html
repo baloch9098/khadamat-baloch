@@ -444,5 +444,47 @@ trackingForm.addEventListener("submit", async function (event) {
   }
 });
 </script>
-</body>
-</html>
+</body><div style="background:white;padding:18px;margin:18px auto;border-radius:14px;max-width:700px;box-shadow:0 2px 10px #ddd;font-family:Tahoma;direction:rtl">
+<h2 style="color:#0756a5;text-align:center">💱 نرخ روز ارز</h2>
+<p id="ratesLoading" style="text-align:center">در حال دریافت نرخ‌ها...</p>
+<div id="publicRates"></div>
+</div>
+
+<script>
+(async function(){
+ const url="https://hxzwauvcxwktdnystejn.supabase.co";
+ const key="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+ const db=supabase.createClient(url,key);
+ const area=document.getElementById("publicRates");
+ const loading=document.getElementById("ratesLoading");
+
+ const {data,error}=await db.from("exchange_rates")
+ .select("currency_name,buy_rate,sell_rate")
+ .order("id",{ascending:true});
+
+ loading.remove();
+
+ if(error){
+  area.textContent="خطا در دریافت نرخ‌ها";
+  return;
+ }
+
+ if(!data || !data.length){
+  area.textContent="فعلاً نرخی ثبت نشده است";
+  return;
+ }
+
+ data.forEach(rate=>{
+  const card=document.createElement("div");
+  card.style.cssText="padding:12px;margin:9px 0;border:1px solid #ddd;border-radius:9px";
+
+  const name=document.createElement("b");
+  name.textContent=rate.currency_name;
+  card.appendChild(name);
+
+  const values=document.createElement("p");
+  values.textContent="خرید: "+rate.buy_rate+" | فروش: "+rate.sell_rate;
+  values.style.marginBottom="0";
+  card.appendChild(values);
+
+  area.appendChild(c
