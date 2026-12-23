@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>خدمات بلوچ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fb;font-family:Tahoma,Arial,sans-serif;color:#172b45}
@@ -36,8 +37,13 @@ footer{text-align:center;padding:20px;color:#708096;font-size:12px}
 .phone{direction:ltr;display:inline-block;color:#07539a}
 .tracking-result{display:none;background:#f1f7ff;border:1px solid #d9e9fa;border-radius:12px;padding:14px;margin-top:14px;line-height:2}
 .tracking-code{direction:ltr;display:inline-block;font-weight:bold;font-size:19px;color:#07539a}
+.rate-item{padding:13px;margin:10px 0;border:1px solid #dce8f5;border-radius:11px;background:#f8fbff}
+.rate-name{font-weight:bold;color:#07539a;margin-bottom:10px}
+.rate-values{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
+.rate-values span{background:#eaf3fc;padding:8px;border-radius:7px}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -69,6 +75,15 @@ footer{text-align:center;padding:20px;color:#708096;font-size:12px}
 <div class="service"><div class="emoji">🚚</div><b>باربری و ترانسپورت</b><small>ارسال بار و کالا</small></div>
 <div class="service"><div class="emoji">☎️</div><b>پشتیبانی</b><small>پاسخ‌گویی به مشتریان</small></div>
 </div>
+</div>
+
+<!-- نمایش نرخ ارز -->
+<div class="card" id="exchangeRates">
+<h2>💱 نرخ روز ارز</h2>
+<p class="note">آخرین نرخ‌های ثبت‌شده توسط مدیریت خدمات بلوچ</p>
+<p id="ratesLoading" class="note">در حال دریافت نرخ‌ها...</p>
+<div id="publicRates"></div>
+<p id="ratesUpdated" class="note"></p>
 </div>
 
 <!-- بخش پیگیری حواله -->
@@ -170,6 +185,71 @@ const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 const BUCKET_NAME = "remittance-receipts";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// نمایش نرخ ارز برای مشتریان
+async function loadPublicRates() {
+  const area = document.getElementById("publicRates");
+  const loading = document.getElementById("ratesLoading");
+  const updated = document.getElementById("ratesUpdated");
+
+  loading.textContent = "در حال دریافت نرخ‌ها...";
+  area.innerHTML = "";
+  updated.textContent = "";
+
+  const {data, error} = await db
+    .from("exchange_rates")
+    .select("currency_name,buy_rate,sell_rate,updated_at")
+    .order("id", {ascending:true});
+
+  loading.style.display = "none";
+
+  if (error) {
+    area.textContent = "دریافت نرخ ارز انجام نشد. لطفاً بعداً دوباره تلاش کنید.";
+    console.error("Rates error:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    area.textContent = "فعلاً نرخی ثبت نشده است.";
+    return;
+  }
+
+  data.forEach(rate => {
+    const card = document.createElement("div");
+    card.className = "rate-item";
+
+    const name = document.createElement("div");
+    name.className = "rate-name";
+    name.textContent = rate.currency_name;
+
+    const values = document.createElement("div");
+    values.className = "rate-values";
+
+    const buy = document.createElement("span");
+    buy.textContent = "خرید: " + Number(rate.buy_rate).toLocaleString("en-US");
+
+    const sell = document.createElement("span");
+    sell.textContent = "فروش: " + Number(rate.sell_rate).toLocaleString("en-US");
+
+    values.appendChild(buy);
+    values.appendChild(sell);
+    card.appendChild(name);
+    card.appendChild(values);
+    area.appendChild(card);
+  });
+
+  if (data[0].updated_at) {
+    const date = new Date(data[0].updated_at);
+    updated.textContent = "آخرین بروزرسانی: " + date.toLocaleString("fa-IR");
+  }
+}
+
+loadPublicRates();
+
+// نمایش مجدد نرخ‌ها هنگام بازگشت به صفحه
+document.addEventListener("visibilitychange", function() {
+  if (!document.hidden) loadPublicRates();
+});
 
 const form = document.getElementById("remittanceForm");
 const fileInput = document.getElementById("receipt");
@@ -444,47 +524,6 @@ trackingForm.addEventListener("submit", async function (event) {
   }
 });
 </script>
-</body><div style="background:white;padding:18px;margin:18px auto;border-radius:14px;max-width:700px;box-shadow:0 2px 10px #ddd;font-family:Tahoma;direction:rtl">
-<h2 style="color:#0756a5;text-align:center">💱 نرخ روز ارز</h2>
-<p id="ratesLoading" style="text-align:center">در حال دریافت نرخ‌ها...</p>
-<div id="publicRates"></div>
-</div>
 
-<script>
-(async function(){
- const url="https://hxzwauvcxwktdnystejn.supabase.co";
- const key="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
- const db=supabase.createClient(url,key);
- const area=document.getElementById("publicRates");
- const loading=document.getElementById("ratesLoading");
-
- const {data,error}=await db.from("exchange_rates")
- .select("currency_name,buy_rate,sell_rate")
- .order("id",{ascending:true});
-
- loading.remove();
-
- if(error){
-  area.textContent="خطا در دریافت نرخ‌ها";
-  return;
- }
-
- if(!data || !data.length){
-  area.textContent="فعلاً نرخی ثبت نشده است";
-  return;
- }
-
- data.forEach(rate=>{
-  const card=document.createElement("div");
-  card.style.cssText="padding:12px;margin:9px 0;border:1px solid #ddd;border-radius:9px";
-
-  const name=document.createElement("b");
-  name.textContent=rate.currency_name;
-  card.appendChild(name);
-
-  const values=document.createElement("p");
-  values.textContent="خرید: "+rate.buy_rate+" | فروش: "+rate.sell_rate;
-  values.style.marginBottom="0";
-  card.appendChild(values);
-
-  area.appendChild(c
+</body>
+</html>
