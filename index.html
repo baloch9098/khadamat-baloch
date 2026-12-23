@@ -28,12 +28,14 @@ textarea{min-height:75px;resize:vertical}
 button{width:100%;border:0;border-radius:10px;background:#0878cf;color:white;padding:14px;font-family:inherit;font-size:15px;font-weight:bold;margin-top:17px}
 button:disabled{opacity:.6}
 .note{font-size:12px;color:#687b91;line-height:1.9}
-#message{display:none;padding:12px;border-radius:9px;margin-top:13px;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.message{display:none;padding:12px;border-radius:9px;margin-top:13px;font-size:13px;line-height:1.8;white-space:pre-wrap}
 .success{display:block!important;background:#e6f8ed;color:#176b37}
 .error{display:block!important;background:#fff0f0;color:#a32626}
 #preview{display:none;max-width:100%;max-height:220px;margin-top:12px;border-radius:10px}
 footer{text-align:center;padding:20px;color:#708096;font-size:12px}
 .phone{direction:ltr;display:inline-block;color:#07539a}
+.tracking-result{display:none;background:#f1f7ff;border:1px solid #d9e9fa;border-radius:12px;padding:14px;margin-top:14px;line-height:2}
+.tracking-code{direction:ltr;display:inline-block;font-weight:bold;font-size:19px;color:#07539a}
 </style>
 </head>
 <body>
@@ -69,6 +71,25 @@ footer{text-align:center;padding:20px;color:#708096;font-size:12px}
 </div>
 </div>
 
+<!-- بخش پیگیری حواله -->
+<div class="card">
+<h2>🔎 پیگیری حواله</h2>
+<p class="note">کد پیگیری‌ای را که هنگام ثبت حواله دریافت کرده‌اید وارد کنید تا وضعیت حواله خود را ببینید.</p>
+
+<form id="trackingForm">
+<label>کد پیگیری</label>
+<input id="trackingCode" required placeholder="مثلاً KB-1234567890" dir="ltr">
+<button id="trackingBtn" type="submit">مشاهده وضعیت حواله</button>
+</form>
+
+<div id="trackingMessage" class="message"></div>
+<div id="trackingResult" class="tracking-result">
+<p>وضعیت حواله: <strong id="resultStatus"></strong></p>
+<p>شماره حواله: <strong id="resultNumber"></strong></p>
+</div>
+</div>
+
+<!-- فرم ثبت حواله -->
 <div class="card" id="remittance">
 <h2>💱 ثبت درخواست حواله</h2>
 <p class="note">لطفاً اطلاعات را با دقت وارد کنید. ارسال درخواست به معنی ثبت سفارش است و تأیید نهایی پس از بررسی انجام می‌شود.</p>
@@ -122,7 +143,13 @@ footer{text-align:center;padding:20px;color:#708096;font-size:12px}
 <img id="preview" alt="پیش‌نمایش رسید">
 
 <button id="submitBtn" type="submit">ثبت درخواست حواله</button>
-<div id="message" role="status"></div>
+<div id="message" class="message"></div>
+<div id="newTrackingResult" class="tracking-result">
+<p>درخواست شما با موفقیت ثبت شد.</p>
+<p>کد پیگیری شما:</p>
+<p class="tracking-code" id="newTrackingCode"></p>
+<p class="note">این کد را نگه دارید تا بتوانید وضعیت حواله خود را پیگیری کنید.</p>
+</div>
 </form>
 </div>
 
@@ -150,7 +177,39 @@ const preview = document.getElementById("preview");
 const message = document.getElementById("message");
 const submitBtn = document.getElementById("submitBtn");
 
+const trackingForm = document.getElementById("trackingForm");
+const trackingMessage = document.getElementById("trackingMessage");
+const trackingResult = document.getElementById("trackingResult");
+const trackingBtn = document.getElementById("trackingBtn");
+
 let previewUrl = null;
+
+function showMessage(element, text, success) {
+  element.textContent = text;
+  element.className = success ? "message success" : "message error";
+}
+
+function makeTrackingCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const values = new Uint8Array(12);
+  crypto.getRandomValues(values);
+  let code = "KB-";
+  for (let i = 0; i < values.length; i++) {
+    code += chars[values[i] % chars.length];
+  }
+  return code;
+}
+
+function statusLabel(status) {
+  const labels = {
+    pending: "در انتظار بررسی",
+    processing: "در حال انجام",
+    approved: "تأیید شده",
+    rejected: "رد شده",
+    completed: "تکمیل شده"
+  };
+  return labels[status] || status || "در انتظار بررسی";
+}
 
 fileInput.addEventListener("change", function () {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -161,7 +220,7 @@ fileInput.addEventListener("change", function () {
   if (!file) return;
 
   if (!file.type.startsWith("image/")) {
-    showMessage("لطفاً یک فایل تصویری انتخاب کنید.", false);
+    showMessage(message, "لطفاً یک فایل تصویری انتخاب کنید.", false);
     fileInput.value = "";
     return;
   }
@@ -171,11 +230,6 @@ fileInput.addEventListener("change", function () {
   preview.style.display = "block";
   message.style.display = "none";
 });
-
-function showMessage(text, success) {
-  message.textContent = text;
-  message.className = success ? "success" : "error";
-}
 
 function makeJpeg(blob, quality) {
   return new Promise((resolve, reject) => {
@@ -229,7 +283,6 @@ async function prepareImage(file) {
       contentType: "image/jpeg"
     };
   } catch (error) {
-    // اگر تبدیل عکس در گوشی ممکن نبود، فایل اصلی را ارسال می‌کنیم.
     const extension = (file.name.split(".").pop() || "jpg")
       .toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
 
@@ -241,11 +294,13 @@ async function prepareImage(file) {
   }
 }
 
+// ثبت حواله جدید
 form.addEventListener("submit", async function (event) {
   event.preventDefault();
 
-  message.className = "";
+  message.className = "message";
   message.style.display = "none";
+  document.getElementById("newTrackingResult").style.display = "none";
 
   if (!form.reportValidity()) return;
 
@@ -261,7 +316,7 @@ form.addEventListener("submit", async function (event) {
     const file = fileInput.files[0];
 
     if (file) {
-      showMessage("در حال آماده‌سازی عکس رسید...", true);
+      showMessage(message, "در حال آماده‌سازی عکس رسید...", true);
 
       const prepared = await prepareImage(file);
       const randomPart = (window.crypto && crypto.randomUUID)
@@ -271,7 +326,7 @@ form.addEventListener("submit", async function (event) {
       const fileName = Date.now() + "_" + randomPart + "." + prepared.extension;
       uploadedPath = "receipts/" + fileName;
 
-      showMessage("در حال ارسال عکس به سرور...", true);
+      showMessage(message, "در حال ارسال عکس به سرور...", true);
 
       const uploadResult = await db.storage
         .from(BUCKET_NAME)
@@ -288,7 +343,9 @@ form.addEventListener("submit", async function (event) {
       receiptPath = uploadedPath;
     }
 
-    showMessage("در حال ثبت اطلاعات حواله...", true);
+    showMessage(message, "در حال ثبت اطلاعات حواله...", true);
+
+    const trackingCode = makeTrackingCode();
 
     const requestData = {
       sender_name: data.get("sender_name").trim(),
@@ -301,7 +358,8 @@ form.addEventListener("submit", async function (event) {
       province: data.get("province").trim(),
       city: data.get("city").trim() || null,
       description: data.get("description").trim() || null,
-      receipt_url: receiptPath
+      receipt_url: receiptPath,
+      tracking_code: trackingCode
     };
 
     const insertResult = await db
@@ -313,7 +371,7 @@ form.addEventListener("submit", async function (event) {
         await db.storage.from(BUCKET_NAME).remove([uploadedPath]);
       }
       uploadedPath = null;
-      throw new Error("عکس ارسال شد، اما ثبت اطلاعات انجام نشد: " + insertResult.error.message);
+      throw new Error("ثبت اطلاعات انجام نشد: " + insertResult.error.message);
     }
 
     form.reset();
@@ -323,11 +381,14 @@ form.addEventListener("submit", async function (event) {
     preview.src = "";
     preview.style.display = "none";
 
-    showMessage("درخواست حواله با موفقیت ثبت شد. پشتیبانی پس از بررسی با شما تماس می‌گیرد.", true);
+    message.style.display = "none";
+    document.getElementById("newTrackingCode").textContent = trackingCode;
+    document.getElementById("newTrackingResult").style.display = "block";
 
   } catch (error) {
     console.error("Remittance error:", error);
     showMessage(
+      message,
       "ثبت درخواست انجام نشد.\n" +
       (error.message || "خطای نامشخص") +
       "\nلطفاً اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
@@ -336,6 +397,50 @@ form.addEventListener("submit", async function (event) {
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = "ثبت درخواست حواله";
+  }
+});
+
+// پیگیری حواله با کد اختصاصی
+trackingForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+
+  trackingMessage.style.display = "none";
+  trackingResult.style.display = "none";
+
+  const code = document.getElementById("trackingCode").value.trim().toUpperCase();
+  if (!code) return;
+
+  trackingBtn.disabled = true;
+  trackingBtn.textContent = "در حال جست‌وجو...";
+
+  try {
+    const result = await db.rpc("lookup_remittance", {
+      p_tracking_code: code
+    });
+
+    if (result.error) {
+      throw new Error(result.error.message);
+    }
+
+    if (!result.data || result.data.length === 0) {
+      showMessage(trackingMessage, "حواله‌ای با این کد پیگیری پیدا نشد. لطفاً کد را بررسی کنید.", false);
+      return;
+    }
+
+    const order = result.data[0];
+
+    document.getElementById("resultStatus").textContent = statusLabel(order.status);
+    document.getElementById("resultNumber").textContent =
+      order.remittance_number || "هنوز توسط مدیریت ثبت نشده است";
+
+    trackingResult.style.display = "block";
+
+  } catch (error) {
+    console.error("Tracking error:", error);
+    showMessage(trackingMessage, "خطا در پیگیری حواله: " + error.message, false);
+  } finally {
+    trackingBtn.disabled = false;
+    trackingBtn.textContent = "مشاهده وضعیت حواله";
   }
 });
 </script>
