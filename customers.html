@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدیریت مشتریان خدمات بلوچ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Tahoma;background:#edf4fc;margin:0;padding:12px}
+.box{max-width:700px;margin:20px auto;background:white;padding:18px;border-radius:15px}
+h2,h3{color:#0756a5}
+input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-family:Tahoma}
+button{background:#0756a5;color:white;border:0;font-weight:bold}
+.item{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:10px}
+.item img{width:85px;height:85px;object-fit:cover;border-radius:10px}
+.red{background:#b83232}
+.green{background:#16834a}
+#app{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h2 style="text-align:center">خدمات بلوچ</h2>
+<div id="login">
+<h3>ورود مدیر</h3>
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود</button>
+</div>
+
+<div id="app">
+<h3>ثبت مشتری جدید</h3>
+<input id="name" placeholder="نام و نام خانوادگی">
+<input id="phone" placeholder="شماره تماس">
+<input id="photo" type="file" accept="image/*">
+<button class="green" onclick="addCustomer()">ثبت مشتری</button>
+<p id="message"></p>
+
+<h3>فهرست مشتریان</h3>
+<input id="search" placeholder="جستجو با نام، شماره یا کد مشتری" oninput="showCustomers()">
+<button onclick="showCustomers()">به‌روزرسانی فهرست</button>
+<div id="list">در حال بارگذاری...</div>
+<button class="red" onclick="logout()">خروج</button>
+</div>
+</div>
+
+<script>
+const db=supabase.createClient(
+"https://hxzwauvcxwktdnystejn.supabase.co",
+"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
+);
+
+let customers=[];
+
+function msg(t){document.getElementById('message').textContent=t;}
+
+async function checkAdmin(){
+ const {data,error}=await db.rpc('is_admin');
+ if(error || data!==true){
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='block';
+  return false;
+ }
+ document.getElementById('login').style.display='none';
+ document.getElementById('app').style.display='block';
+ await showCustomers();
+ return true;
+}
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email || !password){alert('ایمیل و رمز را وارد کن');return;}
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){alert('خطا: '+error.message);return;}
+ if(!await checkAdmin()){
+  await db.auth.signOut();
+  alert('این حساب مدیر نیست');
+ }
+}
+
+async function addCustomer(){
+ const name=document.getElementById('name').value.trim();
+ const phone=document.getElementById('phone').value.trim();
+ const file=document.getElementById('photo').files[0];
+ if(!name || !phone){alert('نام و شماره تماس را وارد کن');return;}
+
+ const btn=document.querySelector('.green');
+ btn.disabled=true;
+ msg('در حال ثبت مشتری...');
+
+ const code='KB-'+Date.now().toString().slice(-9);
+ let photoUrl=null;
+
+ if(file){
+  const path=code+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const {error}=await db.storage.from('customer-photos').upload(path,file);
+  if(error){
+   btn.disabled=false;
+   msg('خطای عکس: '+error.message);
+   return;
+  }
+  photoUrl=path;
+ }
+
+ const {error}=await db.from('customers').insert({
+  full_name:name,
+  phone:phone,
+  customer_code:code,
+  photo_url:photoUrl
+ });
+
+ btn.disabled=false;
+ if(error){msg('خطای ثبت: '+error.message);return;}
+
+ document.getElementById('name').value='';
+ document.getElementById('phone').value='';
+ document.getElementById('photo').value='';
+ msg('مشتری با موفقیت ثبت شد. کد: '+code);
+ await showCustomers();
+}
+
+async function showCustomers(){
+ const area=document.getElementById('list');
+ area.textContent='در حال دریافت فهرست...';
+
+ const {data,error}=await db.from('customers')
+ .select('full_name,phone,customer_code,photo_url,created_at')
+ .order('created_at',{ascending:false});
+
+ if(error){area.textContent='خطا: '+error.message;return;}
+ customers=data||[];
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const found=customers.filter(c=>
+  [c.full_name,c.phone,c.customer_code].some(v=>
+   String(v||'').toLowerCase().includes(q)
+  )
+ );
+
+ area.innerHTML='';
+ if(!found.length){area.textContent='مشتری پیدا نشد';return;}
+
+ for(const c of found){
+  const div=document.createElement('div');
+  div.className='item';
+
+  const title=document.createElement('b');
+  title.textContent=c.full_name;
+  div.appendChild(title);
+
+  const info=document.createElement('p');
+  info.textContent='شماره: '+c.phone+' | کد: '+c.customer_code;
+  div.appendChild(info);
+
+  if(c.photo_url){
+   const {data}=await db.storage.from('customer-photos')
+    .createSignedUrl(c.photo_url,3600);
+   if(data?.signedUrl){
+    const img=document.createElement('img');
+    img.src=data.signedUrl;
+    div.appendChild(img);
+   }
+  }
+
+  const edit=document.createElement('button');
+  edit.textContent='ویرایش مشتری';
+  edit.onclick=()=>editCustomer(c);
+  div.appendChild(edit);
+
+  const del=document.createElement('button');
+  del.textContent='حذف مشتری';
+  del.className='red';
+  del.onclick=()=>deleteCustomer(c);
+  div.appendChild(del);
+
+  area.appendChild(div);
+ }
+}
+
+async function editCustomer(c){
+ const name=prompt('نام جدید:',c.full_name);
+ if(name===null)return;
+ const phone=prompt('شماره جدید:',c.phone);
+ if(phone===null)return;
+ if(!name.trim() || !phone.trim()){alert('نام و شماره خالی نباشد');return;}
+
+ const {error}=await db.from('customers').update({
+  full_name:name.trim(),phone:phone.trim()
+ }).eq('customer_code',c.customer_code);
+
+ if(error){alert('خطا: '+error.message);return;}
+ alert('اطلاعات ویرایش شد');
+ await showCustomers();
+}
+
+async function deleteCustomer(c){
+ if(!confirm('مشتری '+c.full_name+' حذف شود؟'))return;
+ const {error}=await db.from('customers')
+ .delete().eq('customer_code',c.customer_code);
+ if(error){alert('خطا: '+error.message);return;}
+ alert('مشتری حذف شد');
+ await showCustomers();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session)await checkAdmin();
+})();
+</script>
+</body>
+</html>
