@@ -12,6 +12,7 @@ body{font-family:Tahoma;background:#edf4fc;margin:0;padding:12px}
 h2,h3{color:#0756a5}
 input,button,select{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-family:Tahoma}
 button{background:#0756a5;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.5}
 .order,.rate{border:1px solid #ddd;padding:12px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
 .receipt{display:block;margin:10px 0;color:#0756a5;font-weight:bold}
 .section{border-top:2px solid #e4edf8;margin-top:22px;padding-top:15px}
@@ -72,8 +73,20 @@ const SB_URL="https://hxzwauvcxwktdnystejn.supabase.co";
 const SB_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 const db=supabase.createClient(SB_URL,SB_KEY);
 
+let recoveryMode=window.location.hash.includes('type=recovery');
+
+function showRecovery(){
+ recoveryMode=true;
+ document.getElementById('login').hidden=true;
+ document.getElementById('panel').hidden=true;
+ document.getElementById('recovery').hidden=false;
+}
+
 async function checkAdmin(){
+ if(recoveryMode)return false;
+
  const {data,error}=await db.rpc('is_admin');
+
  if(error || data!==true){
   await db.auth.signOut();
   document.getElementById('login').hidden=false;
@@ -81,6 +94,7 @@ async function checkAdmin(){
   alert('این حساب دسترسی مدیریت ندارد');
   return false;
  }
+
  document.getElementById('login').hidden=true;
  document.getElementById('recovery').hidden=true;
  document.getElementById('panel').hidden=false;
@@ -92,32 +106,71 @@ async function checkAdmin(){
 async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- if(!email || !password){alert('ایمیل و رمز عبور را وارد کنید');return;}
+
+ if(!email || !password){
+  alert('ایمیل و رمز عبور را وارد کنید');
+  return;
+ }
+
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){alert('خطا در ورود: '+error.message);return;}
+
+ if(error){
+  alert('خطا در ورود: '+error.message);
+  return;
+ }
+
  await checkAdmin();
 }
 
 async function forgotPassword(){
  const email=document.getElementById('email').value.trim();
- if(!email){alert('ابتدا ایمیل مدیر را وارد کنید');return;}
+
+ if(!email){
+  alert('ابتدا ایمیل مدیر را وارد کنید');
+  return;
+ }
+
  const {error}=await db.auth.resetPasswordForEmail(email,{
   redirectTo:'https://baloch9098.github.io/khadamat-baloch/admin.html'
  });
- if(error){alert('خطا: '+error.message);return;}
+
+ if(error){
+  alert('خطا: '+error.message);
+  return;
+ }
+
  alert('لینک بازیابی رمز عبور به ایمیل شما ارسال شد');
 }
 
 async function changePassword(){
  const p=document.getElementById('newPassword').value;
  const r=document.getElementById('repeatPassword').value;
- if(p.length<6){alert('رمز عبور باید حداقل ۶ حرف باشد');return;}
- if(p!==r){alert('دو رمز عبور یکسان نیستند');return;}
+
+ if(p.length<6){
+  alert('رمز عبور باید حداقل ۶ حرف باشد');
+  return;
+ }
+
+ if(p!==r){
+  alert('دو رمز عبور یکسان نیستند');
+  return;
+ }
+
  const {error}=await db.auth.updateUser({password:p});
- if(error){alert('خطا: '+error.message);return;}
+
+ if(error){
+  alert('خطا در تغییر رمز: '+error.message);
+  return;
+ }
+
+ recoveryMode=false;
  alert('رمز عبور با موفقیت تغییر کرد');
+
+ await db.auth.signOut();
+ history.replaceState(null,'',window.location.pathname);
  document.getElementById('recovery').hidden=true;
- await checkAdmin();
+ document.getElementById('login').hidden=false;
+ document.getElementById('password').value='';
 }
 
 async function loadRates(){
@@ -127,7 +180,11 @@ async function loadRates(){
  const {data,error}=await db.from('exchange_rates')
  .select('*').order('id',{ascending:true});
 
- if(error){area.textContent='خطا در دریافت نرخ‌ها: '+error.message;return;}
+ if(error){
+  area.textContent='خطا در دریافت نرخ‌ها: '+error.message;
+  return;
+ }
+
  if(!data || !data.length){
   area.textContent='هنوز نرخی ثبت نشده است.';
   return;
@@ -164,6 +221,7 @@ async function loadRates(){
 
   const save=document.createElement('button');
   save.textContent='ذخیره تغییرات';
+
   save.onclick=async()=>{
    const currency=name.value.trim();
    const buyValue=Number(buy.value);
@@ -173,38 +231,54 @@ async function loadRates(){
     alert('تمام قسمت‌ها را تکمیل کن');
     return;
    }
+
    if(buyValue<0 || sellValue<0){
     alert('نرخ نمی‌تواند منفی باشد');
     return;
    }
 
    save.disabled=true;
+
    const {error}=await db.from('exchange_rates')
-    .update({
-     currency_name:currency,
-     buy_rate:buyValue,
-     sell_rate:sellValue,
-     updated_at:new Date().toISOString()
-    }).eq('id',rate.id);
+   .update({
+    currency_name:currency,
+    buy_rate:buyValue,
+    sell_rate:sellValue,
+    updated_at:new Date().toISOString()
+   }).eq('id',rate.id);
+
    save.disabled=false;
 
-   if(error){alert('خطا در ذخیره: '+error.message);return;}
+   if(error){
+    alert('خطا در ذخیره: '+error.message);
+    return;
+   }
+
    alert('نرخ با موفقیت ذخیره شد');
    await loadRates();
   };
+
   div.appendChild(save);
 
   const del=document.createElement('button');
   del.textContent='حذف این نرخ';
   del.className='red';
+
   del.onclick=async()=>{
    if(!confirm('آیا از حذف این نرخ مطمئن هستی؟'))return;
+
    const {error}=await db.from('exchange_rates')
-    .delete().eq('id',rate.id);
-   if(error){alert('خطا در حذف: '+error.message);return;}
+   .delete().eq('id',rate.id);
+
+   if(error){
+    alert('خطا در حذف: '+error.message);
+    return;
+   }
+
    alert('نرخ حذف شد');
    await loadRates();
   };
+
   div.appendChild(del);
   area.appendChild(div);
  }
@@ -231,11 +305,15 @@ async function addRate(){
   sell_rate:Number(sell)
  });
 
- if(error){alert('خطا در افزودن نرخ: '+error.message);return;}
+ if(error){
+  alert('خطا در افزودن نرخ: '+error.message);
+  return;
+ }
 
  document.getElementById('newCurrency').value='';
  document.getElementById('newBuy').value='';
  document.getElementById('newSell').value='';
+
  alert('نرخ جدید اضافه شد');
  await loadRates();
 }
@@ -247,8 +325,15 @@ async function loadOrders(){
  const {data,error}=await db.from('remittance_requests')
  .select('*').order('created_at',{ascending:false});
 
- if(error){area.textContent='خطا: '+error.message;return;}
- if(!data || !data.length){area.textContent='هنوز سفارشی ثبت نشده است.';return;}
+ if(error){
+  area.textContent='خطا: '+error.message;
+  return;
+ }
+
+ if(!data || !data.length){
+  area.textContent='هنوز سفارشی ثبت نشده است.';
+  return;
+ }
 
  area.innerHTML='';
 
@@ -282,14 +367,22 @@ async function loadOrders(){
    receipt.className='receipt';
    receipt.textContent='مشاهده عکس رسید حواله';
    receipt.href='#';
+
    receipt.onclick=async(e)=>{
     e.preventDefault();
+
     const {data:link,error}=await db.storage
-     .from('remittance-receipts')
-     .createSignedUrl(o.receipt_url,3600);
-    if(error){alert('خطای نمایش رسید: '+error.message);return;}
+    .from('remittance-receipts')
+    .createSignedUrl(o.receipt_url,3600);
+
+    if(error){
+     alert('خطای نمایش رسید: '+error.message);
+     return;
+    }
+
     window.open(link.signedUrl,'_blank');
    };
+
    div.appendChild(receipt);
   }
 
@@ -305,17 +398,31 @@ async function loadOrders(){
 
   const saveNumber=document.createElement('button');
   saveNumber.textContent='ذخیره شماره حواله';
+
   saveNumber.onclick=async()=>{
    const number=numberInput.value.trim();
-   if(!number){alert('لطفاً شماره حواله را وارد کنید');return;}
+
+   if(!number){
+    alert('لطفاً شماره حواله را وارد کنید');
+    return;
+   }
+
    saveNumber.disabled=true;
+
    const {error}=await db.from('remittance_requests')
-    .update({remittance_number:number}).eq('id',o.id);
+   .update({remittance_number:number}).eq('id',o.id);
+
    saveNumber.disabled=false;
-   if(error){alert('خطا در ذخیره شماره: '+error.message);return;}
+
+   if(error){
+    alert('خطا در ذخیره شماره: '+error.message);
+    return;
+   }
+
    o.remittance_number=number;
    alert('شماره حواله با موفقیت ذخیره شد');
   };
+
   div.appendChild(saveNumber);
 
   const statusLabel=document.createElement('p');
@@ -323,6 +430,7 @@ async function loadOrders(){
   div.appendChild(statusLabel);
 
   const status=document.createElement('select');
+
   const statuses={
    pending:'در انتظار',
    processing:'در حال بررسی',
@@ -342,11 +450,15 @@ async function loadOrders(){
 
   const btn=document.createElement('button');
   btn.textContent='ذخیره وضعیت';
+
   btn.onclick=async()=>{
    btn.disabled=true;
+
    const {error}=await db.from('remittance_requests')
-    .update({status:status.value}).eq('id',o.id);
+   .update({status:status.value}).eq('id',o.id);
+
    btn.disabled=false;
+
    alert(error?'خطا: '+error.message:'وضعیت ذخیره شد');
   };
 
@@ -363,15 +475,26 @@ async function logout(){
 
 db.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'){
-  document.getElementById('login').hidden=true;
-  document.getElementById('panel').hidden=true;
-  document.getElementById('recovery').hidden=false;
+  showRecovery();
  }
 });
 
 (async()=>{
- const {data}=await db.auth.getSession();
- if(data.session){await checkAdmin();}
+ if(recoveryMode){
+  showRecovery();
+  return;
+ }
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  console.error(error);
+  return;
+ }
+
+ if(data.session){
+  await checkAdmin();
+ }
 })();
 </script>
 </body>
