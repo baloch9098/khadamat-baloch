@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>پنل مشتریان | خدمات بلوچ</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Tahoma,Arial;background:#edf4fc;color:#17324d;padding:16px}
@@ -15,6 +17,7 @@ header p{margin:0;font-size:14px}
 label{display:block;font-weight:bold;margin:12px 0 7px}
 input{width:100%;padding:14px;border:1px solid #cbd8e6;border-radius:10px;font-size:16px}
 button{width:100%;border:0;border-radius:10px;padding:14px;background:#0878cf;color:white;font-size:16px;font-weight:bold;margin-top:14px}
+button:disabled{opacity:.6}
 .note{font-size:13px;color:#65798d;line-height:1.9}
 #result{display:none}
 .row{padding:12px 0;border-bottom:1px solid #e6edf5}
@@ -24,97 +27,219 @@ button{width:100%;border:0;border-radius:10px;padding:14px;background:#0878cf;co
 .error{color:#b42318;background:#fff1f0;padding:12px;border-radius:9px;display:none;margin-top:12px}
 </style>
 </head>
+
 <body>
 <div class="wrap">
+
 <header>
 <h1>خدمات بلوچ</h1>
+<p>اعتماد شما، اعتبار ماست</p>
 <p>پنل اختصاصی مشتریان</p>
 </header>
 
 <section class="card" id="login">
 <h2>ورود مشتری</h2>
-<p class="note">کد اختصاصی مشتری را وارد کنید؛ مانند KB-054681327</p>
+<p class="note">کد اختصاصی و رمز عبور خود را وارد کنید.</p>
+
 <label for="customerCode">کد مشتری</label>
-<input id="customerCode" type="text" placeholder="KB-XXXXXXXXX" autocomplete="off">
-<button id="loginBtn" type="button">بررسی کد</button>
+<input id="customerCode" type="text"
+placeholder="KB-XXXXXXXXX" autocomplete="username">
+
+<label for="password">رمز عبور</label>
+<input id="password" type="password"
+placeholder="رمز عبور" autocomplete="current-password">
+
+<button id="loginBtn" type="button">ورود به پنل</button>
+
 <div class="error" id="error"></div>
-<p class="note">اگر کد خود را ندارید، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+
+<p class="note">
+اگر کد مشتری یا رمز عبور ندارید، با پشتیبانی خدمات بلوچ تماس بگیرید.
+</p>
 </section>
 
 <section class="card" id="result">
 <h2>اطلاعات مشتری</h2>
 <div id="details"></div>
+
 <button type="button" id="logoutBtn">خروج از پنل</button>
-<p class="note">برای اصلاح اطلاعات، با پشتیبانی خدمات بلوچ تماس بگیرید.</p>
+
+<p class="note">
+برای پیگیری درخواست حواله یا اصلاح اطلاعات با پشتیبانی تماس بگیرید.
+</p>
 </section>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL =
+"https://hxzwauvcxwktdnystejn.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 const loginBox = document.getElementById("login");
 const resultBox = document.getElementById("result");
 const errorBox = document.getElementById("error");
 const details = document.getElementById("details");
+const loginBtn = document.getElementById("loginBtn");
 
 function showError(message){
-  errorBox.textContent = message;
-  errorBox.style.display = "block";
+errorBox.textContent = message;
+errorBox.style.display = "block";
 }
+
 function addRow(label,value){
-  if(value === null || value === undefined || String(value).trim() === "") return;
-  const row = document.createElement("div");
-  row.className = "row";
-  const key = document.createElement("div");
-  key.className = "key";
-  key.textContent = label;
-  const val = document.createElement("div");
-  val.className = "val";
-  val.textContent = value;
-  row.append(key,val);
-  details.appendChild(row);
+if(value === null || value === undefined || String(value).trim() === "") return;
+
+const row = document.createElement("div");
+row.className = "row";
+
+const key = document.createElement("div");
+key.className = "key";
+key.textContent = label;
+
+const val = document.createElement("div");
+val.className = "val";
+val.textContent = value;
+
+row.append(key,val);
+details.appendChild(row);
 }
 
-document.getElementById("loginBtn").addEventListener("click", async function(){
-  errorBox.style.display = "none";
-  const code = document.getElementById("customerCode").value.trim().toUpperCase();
-  if(!code){showError("لطفاً کد مشتری را وارد کنید.");return;}
-  this.disabled = true;
-  this.textContent = "در حال بررسی...";
-  try{
-    const {data,error} = await db.from("customers")
-      .select("customer_code,full_name,phone")
-      .eq("customer_code",code)
-      .maybeSingle();
-    if(error) throw error;
-    if(!data){showError("این کد در فهرست مشتریان پیدا نشد.");return;}
-    details.innerHTML = "";
-    addRow("کد مشتری",data.customer_code);
-    addRow("نام و نام خانوادگی",data.full_name);
-    addRow("شماره تماس",data.phone);
-    loginBox.style.display = "none";
-    resultBox.style.display = "block";
-  }catch(err){
-    console.error(err);
-    showError("خطا در اتصال یا دریافت اطلاعات. لطفاً دوباره تلاش کنید.");
-  }finally{
-    this.disabled = false;
-    this.textContent = "بررسی کد";
-  }
+async function loadCustomer(userId){
+const {data,error} = await db
+.from("customers")
+.select("customer_code,full_name,phone")
+.eq("user_id",userId)
+.maybeSingle();
+
+if(error) throw error;
+if(!data) throw new Error("پرونده مشتری پیدا نشد.");
+
+details.innerHTML = "";
+
+addRow("کد مشتری",data.customer_code);
+addRow("نام و نام خانوادگی",data.full_name);
+addRow("شماره تماس",data.phone);
+
+loginBox.style.display = "none";
+resultBox.style.display = "block";
+}
+
+loginBtn.addEventListener("click",async function(){
+
+errorBox.style.display = "none";
+
+const code = document.getElementById("customerCode")
+.value.trim().toUpperCase();
+
+const password = document.getElementById("password").value;
+
+if(!code || !password){
+showError("کد مشتری و رمز عبور را وارد کنید.");
+return;
+}
+
+loginBtn.disabled = true;
+loginBtn.textContent = "در حال ورود...";
+
+try{
+
+const response = await fetch(
+SUPABASE_URL + "/functions/v1/customer-login",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer " + SUPABASE_KEY
+},
+body:JSON.stringify({
+customer_code:code,
+password:password
+})
+}
+);
+
+const result = await response.json();
+
+if(!response.ok){
+throw new Error(result.error || "ورود ناموفق بود.");
+}
+
+if(!result.access_token || !result.refresh_token || !result.user?.id){
+throw new Error("پاسخ ورود معتبر نیست.");
+}
+
+const {error:sessionError} = await db.auth.setSession({
+access_token:result.access_token,
+refresh_token:result.refresh_token
 });
 
-document.getElementById("logoutBtn").addEventListener("click",function(){
-  resultBox.style.display = "none";
-  loginBox.style.display = "block";
-  document.getElementById("customerCode").value = "";
-  details.innerHTML = "";
+if(sessionError) throw sessionError;
+
+await loadCustomer(result.user.id);
+
+}catch(err){
+
+console.error(err);
+
+await db.auth.signOut();
+
+showError(err.message || "خطا در ورود. دوباره تلاش کنید.");
+
+}finally{
+
+loginBtn.disabled = false;
+loginBtn.textContent = "ورود به پنل";
+
+}
+
 });
-document.getElementById("customerCode").addEventListener("keydown",function(e){
-  if(e.key === "Enter") document.getElementById("loginBtn").click();
+
+document.getElementById("logoutBtn")
+.addEventListener("click",async function(){
+
+await db.auth.signOut();
+
+resultBox.style.display = "none";
+loginBox.style.display = "block";
+
+document.getElementById("customerCode").value = "";
+document.getElementById("password").value = "";
+
+details.innerHTML = "";
+errorBox.style.display = "none";
+
 });
+
+document.getElementById("password")
+.addEventListener("keydown",function(e){
+if(e.key === "Enter") loginBtn.click();
+});
+
+(async function(){
+
+const {data} = await db.auth.getSession();
+
+if(data.session){
+try{
+await loadCustomer(data.session.user.id);
+}catch(err){
+await db.auth.signOut();
+}
+}
+
+})();
 </script>
+
 </body>
 </html>
