@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت خدمات بلوچ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Tahoma;background:#edf4fc;margin:0;padding:12px}
+.box{max-width:750px;margin:20px auto;background:white;padding:18px;border-radius:15px}
+h2,h3{color:#0756a5}
+input,button,select{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-family:Tahoma}
+button{background:#0756a5;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.5}
+.order,.rate{border:1px solid #ddd;padding:12px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}
+.receipt{display:block;margin:10px 0;color:#0756a5;font-weight:bold}
+.section{border-top:2px solid #e4edf8;margin-top:22px;padding-top:15px}
+.green{background:#16834a}
+.red{background:#b83232}
+.small{color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2 style="text-align:center">خدمات بلوچ</h2>
+<p>پنل مدیریت خدمات بلوچ</p>
+
+<div id="login">
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button onclick="login()">ورود مدیر</button>
+<button onclick="forgotPassword()">فراموشی رمز عبور</button>
+</div>
+
+<div id="recovery" hidden>
+<h3>تعیین رمز عبور جدید</h3>
+<input id="newPassword" type="password" placeholder="رمز عبور جدید">
+<input id="repeatPassword" type="password" placeholder="تکرار رمز عبور جدید">
+<button onclick="changePassword()">ذخیره رمز جدید</button>
+</div>
+
+<div id="panel" hidden>
+<button onclick="loadOrders()">تازه‌سازی سفارش‌های حواله</button>
+
+<div class="section">
+<h3>💱 مدیریت نرخ ارز</h3>
+<p class="small">نرخ خرید و فروش هر ارز را وارد کن و ذخیره بزن.</p>
+<div class="rate">
+<h3>افزودن نرخ جدید</h3>
+<input id="newCurrency" placeholder="نام ارز یا مسیر تبدیل">
+<input id="newBuy" type="number" step="any" placeholder="نرخ خرید">
+<input id="newSell" type="number" step="any" placeholder="نرخ فروش">
+<button class="green" onclick="addRate()">افزودن نرخ جدید</button>
+</div>
+<button onclick="loadRates()">تازه‌سازی نرخ‌ها</button>
+<div id="rates">در حال دریافت نرخ‌ها...</div>
+</div>
+
+<div class="section">
+<h3>📦 سفارش‌های حواله</h3>
+<div id="orders">در حال بارگذاری...</div>
+</div>
+
+<button onclick="logout()" class="red">خروج از پنل</button>
+</div>
+</div>
+
+<script>
+const SB_URL="https://hxzwauvcxwktdnystejn.supabase.co";
+const SB_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const db=supabase.createClient(SB_URL,SB_KEY);
+
+let recoveryMode=window.location.hash.includes('type=recovery');
+
+function showRecovery(){
+ recoveryMode=true;
+ document.getElementById('login').hidden=true;
+ document.getElementById('panel').hidden=true;
+ document.getElementById('recovery').hidden=false;
+}
+
+async function checkAdmin(){
+ if(recoveryMode)return false;
+
+ const {data:userData,error:userError}=await db.auth.getUser();
+ const userId=userData?.user?.id;
+ const userEmail=userData?.user?.email;
+
+ if(userError){
+  alert('خطای شناسایی حساب: '+userError.message);
+  return false;
+ }
+
+ const {data,error}=await db.rpc('is_admin');
+
+ alert(
+  'ایمیل: '+(userEmail||'ندارد')+
+  '\nشناسه: '+(userId||'ندارد')+
+  '\nنتیجه مدیریت: '+data+
+  '\nخطا: '+(error?.message||'ندارد')
+ );
+
+ if(error || data!==true){
+  await db.auth.signOut();
+  document.getElementById('login').hidden=false;
+  document.getElementById('panel').hidden=true;
+  return false;
+ }
+
+ document.getElementById('login').hidden=true;
+ document.getElementById('recovery').hidden=true;
+ document.getElementById('panel').hidden=false;
+ await loadOrders();
+ await loadRates();
+ return true;
+}
+
+async function login(){
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ if(!email || !password){
+  alert('ایمیل و رمز عبور را وارد کنید');
+  return;
+ }
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){
+  alert('خطا در ورود: '+error.message);
+  return;
+ }
+ await checkAdmin();
+}
+
+async function forgotPassword(){
+ const email=document.getElementById('email').value.trim();
+ if(!email){
+  alert('ابتدا ایمیل مدیر را وارد کنید');
+  return;
+ }
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:'https://baloch9098.github.io/khadamat-baloch/admin.html'
+ });
+ if(error){
+  alert('خطا: '+error.message);
+  return;
+ }
+ alert('لینک بازیابی رمز عبور به ایمیل شما ارسال شد');
+}
+
+async function changePassword(){
+ const p=document.getElementById('newPassword').value;
+ const r=document.getElementById('repeatPassword').value;
+ if(p.length<6){
+  alert('رمز عبور باید حداقل ۶ حرف باشد');
+  return;
+ }
+ if(p!==r){
+  alert('دو رمز عبور یکسان نیستند');
+  return;
+ }
+ const {error}=await db.auth.updateUser({password:p});
+ if(error){
+  alert('خطا در تغییر رمز: '+error.message);
+  return;
+ }
+ recoveryMode=false;
+ alert('رمز عبور با موفقیت تغییر کرد');
+ await db.auth.signOut();
+ history.replaceState(null,'',window.location.pathname);
+ document.getElementById('recovery').hidden=true;
+ document.getElementById('login').hidden=false;
+ document.getElementById('password').value='';
+}
+
+async function loadRates(){
+ const area=document.getElementById('rates');
+ area.textContent='در حال دریافت نرخ‌ها...';
+ const {data,error}=await db.from('exchange_rates').select('*').order('id',{ascending:true});
+ if(error){
+  area.textContent='خطا در دریافت نرخ‌ها: '+error.message;
+  return;
+ }
+ if(!data || !data.length){
+  area.textContent='هنوز نرخی ثبت نشده است.';
+  return;
+ }
+ area.innerHTML='';
+ for(const rate of data){
+  const div=document.createElement('div');
+  div.className='rate';
+  const title=document.createElement('b');
+  title.textContent=rate.currency_name;
+  div.appendChild(title);
+  const name=document.createElement('input');
+  name.value=rate.currency_name;
+  name.placeholder='نام ارز';
+  div.appendChild(name);
+  const buy=document.createElement('input');
+  buy.type='number';buy.step='any';buy.value=rate.buy_rate;
+  buy.placeholder='نرخ خرید';div.appendChild(buy);
+  const sell=document.createElement('input');
+  sell.type='number';sell.step='any';sell.value=rate.sell_rate;
+  sell.placeholder='نرخ فروش';div.appendChild(sell);
+
+  const save=document.createElement('button');
+  save.textContent='ذخیره تغییرات';
+  save.onclick=async()=>{
+   const currency=name.value.trim();
+   const buyValue=Number(buy.value);
+   const sellValue=Number(sell.value);
+   if(!currency || buy.value==='' || sell.value===''){
+    alert('تمام قسمت‌ها را تکمیل کن');return;
+   }
+   if(buyValue<0 || sellValue<0){
+    alert('نرخ نمی‌تواند منفی باشد');return;
+   }
+   save.disabled=true;
+   const {error}=await db.from('exchange_rates').update({
+    currency_name:currency,buy_rate:buyValue,sell_rate:sellValue,
+    updated_at:new Date().toISOString()
+   }).eq('id',rate.id);
+   save.disabled=false;
+   if(error){alert('خطا در ذخیره: '+error.message);return;}
+   alert('نرخ با موفقیت ذخیره شد');
+   await loadRates();
+  };
+  div.appendChild(save);
+
+  const del=document.createElement('button');
+  del.textContent='حذف این نرخ';del.className='red';
+  del.onclick=async()=>{
+   if(!confirm('آیا از حذف این نرخ مطمئن هستی؟'))return;
+   const {error}=await db.from('exchange_rates').delete().eq('id',rate.id);
+   if(error){alert('خطا در حذف: '+error.message);return;}
+   alert('نرخ حذف شد');await loadRates();
+  };
+  div.appendChild(del);
+  area.appendChild(div);
+ }
+}
+
+async function addRate(){
+ const name=document.getElementById('newCurrency').value.trim();
+ const buy=document.getElementById('newBuy').value;
+ const sell=document.getElementById('newSell').value;
+ if(!name || buy==='' || sell===''){
+  alert('نام ارز و نرخ خرید و فروش را وارد کن');return;
+ }
+ if(Number(buy)<0 || Number(sell)<0){
+  alert('نرخ نمی‌تواند منفی باشد');return;
+ }
+ const {error}=await db.from('exchange_rates').insert({
+  currency_name:name,buy_rate:Number(buy),sell_rate:Number(sell)
+ });
+ if(error){alert('خطا در افزودن نرخ: '+error.message);return;}
+ document.getElementById('newCurrency').value='';
+ document.getElementById('newBuy').value='';
+ document.getElementById('newSell').value='';
+ alert('نرخ جدید اضافه شد');await loadRates();
+}
+
+async function loadOrders(){
+ const area=document.getElementById('orders');
+ area.textContent='در حال دریافت سفارش‌ها...';
+ const {data,error}=await db.from('remittance_requests').select('*').order('created_at',{ascending:false});
+ if(error){area.textContent='خطا: '+error.message;return;}
+ if(!data || !data.length){area.textContent='هنوز سفارشی ثبت نشده است.';return;}
+ area.innerHTML='';
+ for(const o of data){
+  const div=document.createElement('div');
+  div.className='order';
+  function addLine(label,value){
+   const p=document.createElement('p');
+   p.textContent=label+': '+(value||'-');
+   div.appendChild(p);
+  }
+  const title=document.createElement('b');
+  title.textContent='فرستنده: '+(o.sender_name||'-');
+  div.appendChild(title);
+  addLine('شماره فرستنده',o.sender_phone);
+  addLine('کشور مبدأ',o.source_country);
+  addLine('مبلغ',String(o.amount||'-')+' '+(o.currency||''));
+  addLine('نام گیرنده',o.receiver_name);
+  addLine('شماره گیرنده',o.receiver_phone);
+  addLine('ولایت مقصد',o.province);
+  addLine('شهر',o.city);
+  addLine('توضیحات',o.description);
+  addLine('کد پیگیری',o.tracking_code);
+  addLine('تاریخ ثبت',o.created_at?new Date(o.created_at).toLocaleString('fa-IR'):'-');
+
+  if(o.receipt_url){
+   const receipt=document.createElement('a');
+   receipt.className='receipt';receipt.textContent='مشاهده عکس رسید حواله';
+   receipt.href='#';
+   receipt.onclick=async(e)=>{
+    e.preventDefault();
+    const {data:link,error}=await db.storage.from('remittance-receipts').createSignedUrl(o.receipt_url,3600);
+    if(error){alert('خطای نمایش رسید: '+error.message);return;}
+    window.open(link.signedUrl,'_blank');
+   };
+   div.appendChild(receipt);
+  }
+
+  const numberLabel=document.createElement('p');
+  numberLabel.textContent='شماره حواله:';div.appendChild(numberLabel);
+  const numberInput=document.createElement('input');
+  numberInput.type='text';numberInput.placeholder='شماره حواله را وارد کنید';
+  numberInput.value=o.remittance_number||'';div.appendChild(numberInput);
+  const saveNumber=document.createElement('button');
+  saveNumber.textContent='ذخیره شماره حواله';
+  saveNumber.onclick=async()=>{
+   const number=numberInput.value.trim();
+   if(!number){alert('لطفاً شماره حواله را وارد کنید');return;}
+   saveNumber.disabled=true;
+   const {error}=await db.from('remittance_requests').update({remittance_number:number}).eq('id',o.id);
+   saveNumber.disabled=false;
+   if(error){alert('خطا در ذخیره شماره: '+error.message);return;}
+   o.remittance_number=number;alert('شماره حواله با موفقیت ذخیره شد');
+  };
+  div.appendChild(saveNumber);
+
+  const statusLabel=document.createElement('p');
+  statusLabel.textContent='وضعیت سفارش:';div.appendChild(statusLabel);
+  const status=document.createElement('select');
+  const statuses={pending:'در انتظار',processing:'در حال بررسی',approved:'تأیید شده',rejected:'رد شده',completed:'تکمیل شده'};
+  Object.entries(statuses).forEach(([value,name])=>{
+   const op=document.createElement('option');op.value=value;op.textContent=name;status.appendChild(op);
+  });
+  status.value=o.status||'pending';
+  const btn=document.createElement('button');
+  btn.textContent='ذخیره وضعیت';
+  btn.onclick=async()=>{
+   btn.disabled=true;
+   const {error}=await db.from('remittance_requests').update({status:status.value}).eq('id',o.id);
+   btn.disabled=false;
+   alert(error?'خطا: '+error.message:'وضعیت ذخیره شد');
+  };
+  div.appendChild(status);div.appendChild(btn);
+  area.appendChild(div);
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==='PASSWORD_RECOVERY')showRecovery();
+});
+
+(async()=>{
+ if(recoveryMode){showRecovery();return;}
+ const {data,error}=await db.auth.getSession();
+ if(error){console.error(error);return;}
+ if(data.session)await checkAdmin();
+})();
+</script>
+</body>
+</html>
