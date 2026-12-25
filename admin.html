@@ -41,7 +41,6 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="panel" hidden>
-<button onclick="loadOrders()">تازه‌سازی سفارش‌های حواله</button>
 
 <div class="section">
 <h3>💱 مدیریت نرخ ارز</h3>
@@ -61,7 +60,15 @@ button:disabled{opacity:.5}
 
 <div class="section">
 <h3>📦 سفارش‌های حواله</h3>
+<button onclick="loadOrders()">تازه‌سازی سفارش‌های حواله</button>
 <div id="orders">در حال بارگذاری...</div>
+</div>
+
+<div class="section">
+<h3>📱 سفارش‌های شارژ و بسته اینترنت</h3>
+<p class="small">مشاهده سفارش‌های ثبت‌شده و تغییر وضعیت آن‌ها</p>
+<button onclick="loadTopupOrders()">تازه‌سازی سفارش‌های شارژ</button>
+<div id="topupOrders">در حال بارگذاری...</div>
 </div>
 
 <button onclick="logout()" class="red">خروج از پنل</button>
@@ -98,8 +105,11 @@ async function checkAdmin(){
  document.getElementById('login').hidden=true;
  document.getElementById('recovery').hidden=true;
  document.getElementById('panel').hidden=false;
+
  await loadOrders();
  await loadRates();
+ await loadTopupOrders();
+
  return true;
 }
 
@@ -464,6 +474,101 @@ async function loadOrders(){
 
   div.appendChild(status);
   div.appendChild(btn);
+  area.appendChild(div);
+ }
+}
+
+async function loadTopupOrders(){
+ const area=document.getElementById('topupOrders');
+ area.textContent='در حال دریافت سفارش‌های شارژ...';
+
+ const {data,error}=await db.from('topup_orders')
+ .select('*')
+ .order('created_at',{ascending:false});
+
+ if(error){
+  area.textContent='خطا در دریافت سفارش‌های شارژ: '+error.message;
+  return;
+ }
+
+ if(!data || !data.length){
+  area.textContent='هنوز سفارش شارژی ثبت نشده است.';
+  return;
+ }
+
+ area.innerHTML='';
+
+ const statuses={
+  pending:'در انتظار',
+  processing:'در حال بررسی',
+  approved:'تأیید شده',
+  rejected:'رد شده',
+  completed:'تکمیل شده'
+ };
+
+ for(const o of data){
+  const div=document.createElement('div');
+  div.className='order';
+
+  function addLine(label,value){
+   const p=document.createElement('p');
+   p.textContent=label+': '+(value===null || value===undefined || value===''?'-':String(value));
+   div.appendChild(p);
+  }
+
+  const title=document.createElement('b');
+  title.textContent='سفارش شارژ - '+(o.customer_name||'بدون نام');
+  div.appendChild(title);
+
+  addLine('شماره تماس مشتری',o.phone);
+  addLine('کشور',o.country);
+  addLine('اپراتور',o.operator);
+  addLine('نوع خدمات',o.service_type);
+  addLine('شماره موبایل مقصد',o.mobile_number);
+  addLine('نام بسته',o.package_name);
+  addLine('مبلغ',o.amount===null?'-':String(o.amount)+' '+(o.currency||''));
+  addLine('توضیحات',o.description);
+  addLine('کد پیگیری',o.tracking_code);
+  addLine('تاریخ ثبت',o.created_at?new Date(o.created_at).toLocaleString('fa-IR'):'-');
+
+  const statusLabel=document.createElement('p');
+  statusLabel.textContent='وضعیت سفارش:';
+  div.appendChild(statusLabel);
+
+  const status=document.createElement('select');
+
+  Object.entries(statuses).forEach(([value,name])=>{
+   const option=document.createElement('option');
+   option.value=value;
+   option.textContent=name;
+   status.appendChild(option);
+  });
+
+  status.value=statuses[o.status]?o.status:'pending';
+  div.appendChild(status);
+
+  const save=document.createElement('button');
+  save.textContent='ذخیره وضعیت سفارش';
+
+  save.onclick=async()=>{
+   save.disabled=true;
+
+   const {error}=await db.from('topup_orders')
+   .update({status:status.value})
+   .eq('id',o.id);
+
+   save.disabled=false;
+
+   if(error){
+    alert('خطا در ذخیره وضعیت: '+error.message);
+    return;
+   }
+
+   o.status=status.value;
+   alert('وضعیت سفارش شارژ با موفقیت ذخیره شد');
+  };
+
+  div.appendChild(save);
   area.appendChild(div);
  }
 }
