@@ -5,17 +5,18 @@
   "description": "خدمات صرافی، حواله پول، سفر و ویزا، شارژ و اینترنت و باربری؛ اعتماد شما، اعتبار ماست.",
   "lang": "fa",
   "dir": "rtl",
-  "display": "standalone",
-  "orientation": "any",
   "start_url": "/khadamat-baloch/",
   "scope": "/khadamat-baloch/",
-  "background_color": "#ffffff",
-  "theme_color": "#063b78",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFFFFF",
+  "theme_color": "#063B78",
   "icons": [
     {
-      "src": "/khadamat-baloch/icon-512-1.png",
+      "src": "/khadamat-baloch/icons/icon-512-1.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
