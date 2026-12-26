@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "خدمات بلوچ",
+  "short_name": "خدمات بلوچ",
+  "description": "خدمات صرافی، حواله پول، سفر و ویزا، شارژ و اینترنت و باربری؛ اعتماد شما، اعتبار ماست.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/khadamat-baloch/",
+  "scope": "/khadamat-baloch/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#063B78",
+  "icons": [
+    {
+      "src": "/khadamat-baloch/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
