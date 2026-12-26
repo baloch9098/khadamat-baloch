@@ -1,14 +1,186 @@
-آفرین مهندس بلوچ! ❤️ حالا کد صفحه ثبت‌نام مشتری را وارد می‌کنیم.
 
-این کد را داخل کادر بزرگ سفید قرار بده:
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#063b78">
+<title>ثبت مشتری | خدمات بلوچ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5fb;color:#17324f;font-family:Tahoma,Arial;line-height:1.9}
+header{background:linear-gradient(120deg,#063b78,#0878cf);color:white;text-align:center;padding:25px 12px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:26px}
+.container{max-width:520px;margin:20px auto;padding:0 13px}
+.card{background:white;padding:19px;border-radius:15px;box-shadow:0 3px 14px #15375b12}
+h2{font-size:19px;color:#07539a;margin-top:0}
+label{display:block;margin:13px 0 5px;font-size:14px}
+input{width:100%;padding:13px;border:1px solid #d5e0ed;border-radius:9px;font-family:inherit;font-size:14px}
+input[type=file]{background:#f3f8ff;padding:12px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#0878cf;color:white;font-family:inherit;font-size:15px;font-weight:bold;margin-top:18px}
+button:disabled{opacity:.6}
+.photo{margin-top:16px;padding:13px;background:#f5f9ff;border:1px solid #dce9f7;border-radius:12px}
+.preview{display:none;width:100%;max-height:230px;object-fit:contain;margin-top:12px;border-radius:10px}
+.note{font-size:12px;color:#657b91}
+.message{display:none;margin-top:14px;padding:12px;border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.error{display:block;background:#fff0f0;color:#a32626}
+.success{display:block;background:#e6f8ed;color:#176b37}
+.back{display:block;text-align:center;margin:18px;color:#07539a;text-decoration:none}
+</style>
+</head>
+<body>
 
-```html
+<header>
+<h1>خدمات بلوچ ❤️</h1>
+<p>اعتماد شما، اعتبار ماست</p>
+<p>ثبت نام مشتری</p>
+</header>
 
-<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ثبت نام مشتری | خدمات بلوچ</title><style>body{font-family:Tahoma;background:#eef5ef;margin:0;padding:20px;color:#222}.box{max-width:480px;margin:auto;background:white;padding:22px;border-radius:16px;box-shadow:0 2px 12px #ccc}h2{text-align:center;color:#075b3c}label{display:block;margin-top:16px}input{width:100%;padding:12px;margin-top:7px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{width:100%;padding:14px;background:#075b3c;color:white;border:0;border-radius:9px;margin-top:22px;font-size:16px}small{color:#666}</style></head><body><div class="box"><h2>خدمات بلوچ ❤️</h2><h3>ثبت نام مشتری</h3><form id="reg"><label>نام و نام خانوادگی</label><input name="name" required placeholder="نام کامل"><label>شماره موبایل</label><input name="phone" type="tel" required placeholder="شماره موبایل"><label>عکس چهره مشتری</label><input name="face" type="file" accept="image/*" capture="user"><small>از گالری یا دوربین انتخاب کنید.</small><label>عکس کارت شناسایی</label><input name="idcard" type="file" accept="image/*" capture="environment"><small>از گالری یا دوربین انتخاب کنید.</small><button type="submit">ثبت اطلاعات</button><p id="msg"></p></form></div><script>document.getElementById('reg').addEventListener('submit',function(e){e.preventDefault();document.getElementById('msg').textContent='اطلاعات در این نمونه فقط در همین صفحه بررسی شد. برای ثبت امن، سامانه باید به سرور متصل شود.'})</script></body></html>
-```
+<main class="container">
+<section class="card">
+<h2>📝 اطلاعات مشتری</h2>
 
-بعد از وارد کردن کد، پایین صفحه روی Commit changes بزن.
+<form id="registerForm">
 
-توجه: این نسخه فقط ظاهر فرم را می‌سازد و اطلاعات یا مدارک را هنوز جایی ذخیره نمی‌کند.
+<label>نام و نام خانوادگی</label>
+<input name="full_name" required maxlength="100" placeholder="نام کامل مشتری">
 
-وقتی انجام شد، به من خبر بده. ❤️
+<label>شماره موبایل</label>
+<input name="phone" type="tel" required maxlength="20" placeholder="شماره تماس مشتری">
+
+<label>شهر محل سکونت</label>
+<input name="city" maxlength="100" placeholder="نام شهر">
+
+<div class="photo">
+<label>📸 عکس چهره مشتری</label>
+<input id="customerPhoto" type="file" accept="image/*" capture="user" required>
+<img id="facePreview" class="preview" alt="پیش‌نمایش چهره">
+</div>
+
+<div class="photo">
+<label>🪪 عکس کارت شناسایی</label>
+<input id="identityPhoto" type="file" accept="image/*" required>
+<img id="idPreview" class="preview" alt="پیش‌نمایش کارت شناسایی">
+</div>
+
+<p class="note">
+عکس‌ها را می‌توانید از گالری انتخاب کنید یا با دوربین بگیرید.
+حداکثر حجم هر عکس ۱۰ مگابایت است.
+</p>
+
+<button id="submitBtn" type="submit">ثبت اطلاعات مشتری</button>
+<div id="message" class="message"></div>
+
+</form>
+</section>
+
+<a class="back" href="./">⬅ بازگشت به صفحه اصلی</a>
+</main>
+
+<script>
+"use strict";
+
+const SUPABASE_URL="https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const form=document.getElementById("registerForm");
+const face=document.getElementById("customerPhoto");
+const identity=document.getElementById("identityPhoto");
+const message=document.getElementById("message");
+const button=document.getElementById("submitBtn");
+
+function previewFile(input,imgId){
+ const img=document.getElementById(imgId);
+ input.addEventListener("change",()=>{
+   const file=input.files[0];
+   img.style.display="none";
+   img.removeAttribute("src");
+   if(!file)return;
+
+   if(!file.type.startsWith("image/")){
+     alert("لطفاً عکس انتخاب کنید.");
+     input.value="";
+     return;
+   }
+
+   if(file.size>10*1024*1024){
+     alert("حجم عکس نباید بیشتر از ۱۰ مگابایت باشد.");
+     input.value="";
+     return;
+   }
+
+   img.src=URL.createObjectURL(file);
+   img.style.display="block";
+ });
+}
+
+previewFile(face,"facePreview");
+previewFile(identity,"idPreview");
+
+function showMessage(text,type){
+ message.textContent=text;
+ message.className="message "+type;
+}
+
+form.addEventListener("submit",async(e)=>{
+ e.preventDefault();
+
+ const fullName=form.elements.full_name.value.trim();
+ const phone=form.elements.phone.value.trim();
+ const city=form.elements.city.value.trim();
+ const faceFile=face.files[0];
+ const idFile=identity.files[0];
+
+ if(!faceFile||!idFile){
+   showMessage("لطفاً هر دو عکس را انتخاب کنید.","error");
+   return;
+ }
+
+ button.disabled=true;
+ button.textContent="در حال ثبت اطلاعات...";
+
+ try{
+   const response=await fetch(
+     SUPABASE_URL+"/functions/v1/customer-register",
+     {
+       method:"POST",
+       headers:{
+         "Content-Type":"application/json",
+         "apikey":SUPABASE_KEY
+       },
+       body:JSON.stringify({
+         full_name:fullName,
+         phone:phone,
+         city:city
+       })
+     }
+   );
+
+   const result=await response.json();
+
+   if(!response.ok||!result.success){
+     throw new Error(result.error||"ثبت مشتری انجام نشد.");
+   }
+
+   showMessage(
+     "اطلاعات اولیه مشتری ثبت شد. اما عکس‌ها هنوز در سرور ذخیره نشده‌اند. برای تکمیل ثبت، باید بخش امن ذخیره مدارک متصل شود.",
+     "success"
+   );
+
+   form.reset();
+   document.getElementById("facePreview").style.display="none";
+   document.getElementById("idPreview").style.display="none";
+
+ }catch(error){
+   showMessage("خطا در ثبت اطلاعات: "+error.message,"error");
+ }finally{
+   button.disabled=false;
+   button.textContent="ثبت اطلاعات مشتری";
+ }
+});
+</script>
+</body>
+</html>
