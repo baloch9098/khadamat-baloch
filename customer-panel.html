@@ -263,8 +263,8 @@ registerBtn.textContent = "ثبت‌نام و دریافت کد مشتری";
 document.getElementById("logoutBtn").addEventListener("click",async function(){
 await db.auth.signOut();
 resultBox.style.display = "none";
-loginBox.style.display = "block";
-registerBox.style.display = "block";
+loginBox.style.display = "block"; 
+registerBox.style.display = "none";
 document.getElementById("customerCode").value = "";
 document.getElementById("password").value = "";
 details.innerHTML = "";
