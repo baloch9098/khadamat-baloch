@@ -8,16 +8,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--blue:#063b78;--blue2:#0878cf;--pale:#eaf4ff;--ink:#16324f;--muted:#66788a;--line:#dce7f1;--white:#fff;--green:#13865b;--red:#c43b46}
-*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7fb;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
 header{background:linear-gradient(125deg,#063b78,#0878cf);color:#fff;padding:22px 16px 28px;border-radius:0 0 25px 25px;box-shadow:0 8px 24px #063b7828}
-.wrap{max-width:900px;margin:auto;padding:0 14px}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:25px;font-weight:800}.tag{font-size:13px;opacity:.9}.hours{font-size:12px;background:#ffffff20;border:1px solid #ffffff50;border-radius:30px;padding:5px 10px;white-space:nowrap}
+.wrap{max-width:900px;margin:auto;padding:0 14px}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:25px;font-weight:800}.tag{font-size:13px;opacity:.9}
+.hours{font-size:12px;background:#ffffff20;border:1px solid #ffffff50;border-radius:30px;padding:5px 10px;white-space:nowrap}
 header p{margin:8px 0 0;font-size:14px}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0 4px}
 .nav button{border:1px solid #ffffff50;background:#ffffff18;color:white;border-radius:30px;padding:8px 13px;white-space:nowrap;font:inherit;font-size:13px}
 main{padding:18px 0 40px}.welcome{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:16px}
 h2{font-size:19px;margin:0 0 10px;color:var(--blue)}h3{font-size:16px;margin:0 0 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.service{background:white;border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 3px 12px #16324f08;cursor:pointer;min-height:112px}
+.service{background:white;border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 3px 12px #16324f08;cursor:pointer;min-height:112px;font:inherit}
 .service:active{transform:scale(.98)}.emoji{font-size:27px;display:block}.service b{display:block;color:var(--blue);font-size:14px;margin-top:5px}.service small{color:var(--muted);font-size:11px}
 .panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:15px 0;box-shadow:0 4px 16px #16324f0a}
 .panel.active{display:block}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
@@ -28,12 +31,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0
 textarea{min-height:85px;resize:vertical}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{width:100%;border:0;border-radius:12px;padding:12px 15px;margin-top:14px;background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .btn:disabled{opacity:.6}.btn.secondary{background:#eaf4ff;color:var(--blue)}
-.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;white-space:pre-wrap}.msg.show{display:block}.msg.ok{background:#e8f7ef;color:#11613e}.msg.err{background:#fff0f0;color:#a52d38}.hint{font-size:12px;color:var(--muted);margin:7px 0}
-.ratebox{background:#f1f7fd;border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;font-size:13px}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;white-space:pre-wrap}.msg.show{display:block}.msg.ok{background:#e8f7ef;color:#11613e}.msg.err{background:#fff0f0;color:#a52d38}
+.hint{font-size:12px;color:var(--muted);margin:7px 0}.ratebox{background:#f1f7fd;border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:15px 10px 30px}
 a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{background:#eaf4ff;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:13px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service{min-height:125px}}
-@media(max-width:390px){.brand{font-size:21px}.row2{grid-template-columns:1fr}}
+.bank-section{margin:22px 0 8px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 16px #16324f0a}
+.bank-section h2{margin-bottom:4px}.bank-subtitle{font-size:12px;color:var(--muted);margin:0 0 12px}
+.bank-list{display:grid;grid-template-columns:1fr;gap:12px}
+.bank-card{border:1px solid #d6e5f4;border-radius:15px;padding:14px;background:linear-gradient(145deg,#fff,#f2f8ff);overflow:hidden}
+.bank-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bank-name{font-weight:800;color:var(--blue);font-size:16px}
+.bank-chip{font-size:11px;background:#e4f6ed;color:#147348;border-radius:20px;padding:3px 9px}
+.bank-image{width:100%;max-height:160px;object-fit:contain;border-radius:10px;background:#f5f7fa;margin:5px 0 10px}
+.bank-line{font-size:13px;padding:6px 0;border-bottom:1px dashed #dce7f1;overflow-wrap:anywhere}
+.bank-line:last-of-type{border-bottom:0}.bank-line strong{color:#53677b}
+.copy-btn{border:0;border-radius:8px;background:#eaf4ff;color:var(--blue);padding:4px 9px;margin-right:7px;font:inherit;font-size:11px}
+.bank-empty{padding:12px;background:#f7faff;border-radius:10px;color:var(--muted);font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service{min-height:125px}.bank-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.brand{font-size:21px}.row2{grid-template-columns:1fr}.hours{font-size:10px}}
 </style>
 </head>
 <body>
@@ -51,10 +66,7 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
  </div>
 </header>
 <main class="wrap" id="home">
- <section class="welcome">
-  <h2>به خدمات بلوچ خوش آمدید</h2>
-  <div>برای استفاده از هر خدمت، روی کارت مورد نظر بزنید.</div>
- </section>
+ <section class="welcome"><h2>به خدمات بلوچ خوش آمدید</h2><div>برای استفاده از هر خدمت، روی کارت مورد نظر بزنید.</div></section>
  <h2>خدمات ما</h2>
  <div class="grid">
   <button class="service" type="button" onclick="showCard('remitPanel')"><span class="emoji">💱</span><b>صرافی و حواله پول</b><small>ارسال پول به تمام نقاط افغانستان</small></button>
@@ -68,6 +80,12 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
   <button class="service" type="button" onclick="showCard('supportPanel')"><span class="emoji">☎️</span><b>پشتیبانی</b><small>ارتباط مستقیم با ما</small></button>
  </div>
 
+ <section class="bank-section" id="bankCardsSection">
+  <h2>💳 کارت‌های بانکی خدمات بلوچ</h2>
+  <p class="bank-subtitle">برای پرداخت، از اطلاعات کارت‌های فعال زیر استفاده کنید.</p>
+  <div id="bankCardsList" class="bank-list"><div class="bank-empty">در حال دریافت کارت‌های بانکی...</div></div>
+ </section>
+
  <section class="panel" id="remitPanel">
   <div class="panel-head"><h2>💱 ثبت درخواست حواله</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
   <form id="remitForm">
@@ -77,8 +95,7 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
    <label>شهر یا ولایت مقصد</label><input name="destination" required placeholder="مثلاً کابل، هرات، قندهار">
    <label>توضیحات (اختیاری)</label><textarea name="description"></textarea>
    <label>عکس رسید پرداخت (اختیاری)</label><input name="receipt" type="file" accept="image/*">
-   <p class="hint">پس از ثبت، کد پیگیری نمایش داده می‌شود. ثبت نهایی وابسته به اتصال پایگاه داده است.</p>
-   <button class="btn" id="remitSubmit">ثبت درخواست حواله</button>
+   <p class="hint">پس از ثبت، کد پیگیری نمایش داده می‌شود.</p><button class="btn" id="remitSubmit" type="submit">ثبت درخواست حواله</button>
   </form><div class="msg" id="remitMessage"></div>
  </section>
 
@@ -89,7 +106,7 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
    <label>کشور</label><select name="country"><option>افغانستان</option><option>ایران</option><option>پاکستان</option><option>ترکیه</option><option>تاجیکستان</option></select>
    <div class="row2"><div><label>شماره دریافت‌کننده</label><input name="target_phone" required inputmode="tel"></div><div><label>نوع سفارش</label><select name="service_type"><option>شارژ مستقیم</option><option>بسته اینترنت</option><option>شارژ تماس</option></select></div></div>
    <div class="row2"><div><label>مبلغ یا نام بسته</label><input name="package_name" required></div><div><label>مبلغ پرداختی</label><input name="amount" type="number" min="0"></div></div>
-   <button class="btn" id="topupSubmit">ثبت سفارش شارژ</button>
+   <button class="btn" id="topupSubmit" type="submit">ثبت سفارش شارژ</button>
   </form><div class="msg" id="topupMessage"></div>
  </section>
 
@@ -108,17 +125,17 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
 
  <section class="panel" id="travelPanel">
   <div class="panel-head"><h2>✈️ درخواست سفر و ویزا</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
-  <form id="travelForm"><label>نام و نام خانوادگی</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>نوع درخواست</label><select name="request_type"><option>مشاوره ویزا</option><option>بلیط و سفر</option><option>اقامت و کار</option><option>سایر</option></select><label>توضیحات</label><textarea name="details"></textarea><button class="btn">ارسال درخواست</button></form><div class="msg" id="travelMessage"></div>
+  <form id="travelForm"><label>نام و نام خانوادگی</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>نوع درخواست</label><select name="request_type"><option>مشاوره ویزا</option><option>بلیط و سفر</option><option>اقامت و کار</option><option>سایر</option></select><label>توضیحات</label><textarea name="details"></textarea><button class="btn" type="submit">ارسال درخواست</button></form><div class="msg" id="travelMessage"></div>
  </section>
 
  <section class="panel" id="pubgPanel">
   <div class="panel-head"><h2>🎮 سفارش PUBG UC</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
-  <form id="pubgForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>شناسه بازیکن (Player ID)</label><input name="player_id" required><label>مقدار UC</label><select name="uc"><option>60 UC</option><option>325 UC</option><option>660 UC</option><option>1800 UC</option><option>3850 UC</option><option>8100 UC</option></select><button class="btn">ارسال سفارش</button></form><div class="msg" id="pubgMessage"></div>
+  <form id="pubgForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>شناسه بازیکن (Player ID)</label><input name="player_id" required><label>مقدار UC</label><select name="uc"><option>60 UC</option><option>325 UC</option><option>660 UC</option><option>1800 UC</option><option>3850 UC</option><option>8100 UC</option></select><button class="btn" type="submit">ارسال سفارش</button></form><div class="msg" id="pubgMessage"></div>
  </section>
 
  <section class="panel" id="cargoPanel">
   <div class="panel-head"><h2>🚚 درخواست باربری</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
-  <form id="cargoForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><div class="row2"><div><label>مبدأ</label><input name="origin" required></div><div><label>مقصد</label><input name="destination" required></div></div><label>شرح بار</label><textarea name="details" required></textarea><button class="btn">ثبت درخواست باربری</button></form><div class="msg" id="cargoMessage"></div>
+  <form id="cargoForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><div class="row2"><div><label>مبدأ</label><input name="origin" required></div><div><label>مقصد</label><input name="destination" required></div></div><label>شرح بار</label><textarea name="details" required></textarea><button class="btn" type="submit">ثبت درخواست باربری</button></form><div class="msg" id="cargoMessage"></div>
  </section>
 
  <section class="panel" id="registerPanel">
@@ -132,178 +149,165 @@ a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{bac
  </section>
 </main>
 <footer>خدمات بلوچ ❤️ — اعتماد شما، اعتبار ماست</footer>
+
 <script>
 "use strict";
 const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 let db = null;
 try {
-  if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
-    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  }
+  if (window.supabase && SUPABASE_URL && SUPABASE_KEY) db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 } catch (err) { console.error("Supabase initialization:", err); }
 
 function goSection(sectionId) {
   document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
   if (sectionId === "home") {
-    document.getElementById("home").scrollIntoView({behavior:"smooth", block:"start"});
+    document.getElementById("home").scrollIntoView({behavior:"smooth",block:"start"});
     return;
   }
   const target = document.getElementById(sectionId);
-  if (target) {
-    target.classList.add("active");
-    target.scrollIntoView({behavior:"smooth", block:"start"});
-  }
+  if (target) { target.classList.add("active"); target.scrollIntoView({behavior:"smooth",block:"start"}); }
 }
 function showCard(panelId) { goSection(panelId); }
-function showMessage(id, message, isError=false) {
-  const box = document.getElementById(id);
-  if (!box) return;
-  box.textContent = message;
-  box.className = "msg show " + (isError ? "err" : "ok");
+function showMessage(id,message,isError=false) {
+  const box=document.getElementById(id); if(!box)return;
+  box.textContent=message; box.className="msg show "+(isError?"err":"ok");
 }
-function makeCode(prefix="KB") {
-  return prefix + "-" + Date.now().toString().slice(-8) + "-" + Math.floor(100 + Math.random()*900);
-}
+function makeCode(prefix="KB") { return prefix+"-"+Date.now().toString().slice(-8)+"-"+Math.floor(100+Math.random()*900); }
 function statusLabel(status) {
-  const s = String(status || "در انتظار بررسی").toLowerCase();
-  const map = {"pending":"در انتظار بررسی","completed":"تکمیل شده","approved":"تأیید شده","rejected":"رد شده","processing":"در حال انجام","در انتظار":"در انتظار بررسی"};
-  return map[s] || status || "در انتظار بررسی";
+  const s=String(status||"در انتظار بررسی").toLowerCase();
+  const map={"pending":"در انتظار بررسی","completed":"تکمیل شده","approved":"تأیید شده","rejected":"رد شده","processing":"در حال انجام","در انتظار":"در انتظار بررسی"};
+  return map[s]||status||"در انتظار بررسی";
 }
 function formObject(form) {
-  const data = {};
-  new FormData(form).forEach((value,key) => { if (!(value instanceof File)) data[key] = value; });
-  return data;
+  const data={}; new FormData(form).forEach((value,key)=>{if(!(value instanceof File))data[key]=value;}); return data;
+}
+function escapeHtml(value) {
+  return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function copyBankValue(value,button) {
+  if(!value)return;
+  const done=()=>{const old=button.textContent;button.textContent="کپی شد ✓";setTimeout(()=>button.textContent=old,1400);};
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(done).catch(()=>window.prompt("برای کپی، متن را انتخاب کنید:",value));
+  else window.prompt("برای کپی، متن را انتخاب کنید:",value);
+}
+async function loadBankCards() {
+  const list=document.getElementById("bankCardsList");
+  if(!list)return;
+  list.innerHTML='<div class="bank-empty">در حال دریافت کارت‌های بانکی...</div>';
+  if(!db){list.innerHTML='<div class="bank-empty">اتصال پایگاه داده برقرار نیست. لطفاً بعداً دوباره تلاش کنید.</div>';return;}
+  try {
+    const {data,error}=await db.from("bank_cards")
+      .select("id,bank_name,account_holder,card_number,iban,image_url,is_active,sort_order")
+      .eq("is_active",true).order("sort_order",{ascending:true});
+    if(error)throw error;
+    if(!data||data.length===0){list.innerHTML='<div class="bank-empty">در حال حاضر کارت بانکی فعالی برای نمایش وجود ندارد.</div>';return;}
+    list.innerHTML="";
+    data.forEach(card=>{
+      const article=document.createElement("article");
+      article.className="bank-card";
+      const bank=escapeHtml(card.bank_name||"کارت بانکی");
+      const holder=escapeHtml(card.account_holder||"—");
+      const number=String(card.card_number||"");
+      const iban=String(card.iban||"");
+      const image=card.image_url?'<img class="bank-image" src="'+escapeHtml(card.image_url)+'" alt="تصویر نمونه کارت بانکی" loading="lazy">':"";
+      article.innerHTML=
+        '<div class="bank-top"><div class="bank-name">'+bank+'</div><span class="bank-chip">فعال</span></div>'+
+        image+
+        '<div class="bank-line"><strong>صاحب حساب:</strong> '+holder+'</div>'+
+        '<div class="bank-line"><strong>شماره کارت:</strong> '+escapeHtml(number)+
+        (number?'<button class="copy-btn" type="button">کپی</button>':"")+'</div>'+
+        '<div class="bank-line"><strong>شماره شبا:</strong> '+escapeHtml(iban)+
+        (iban?'<button class="copy-btn" type="button">کپی</button>':"")+'</div>';
+      const buttons=article.querySelectorAll(".copy-btn");
+      if(buttons[0])buttons[0].addEventListener("click",()=>copyBankValue(number,buttons[0]));
+      if(buttons[1])buttons[1].addEventListener("click",()=>copyBankValue(iban,buttons[1]));
+      const img=article.querySelector("img"); if(img)img.addEventListener("error",()=>img.remove());
+      list.appendChild(article);
+    });
+  } catch(error) {
+    console.error("loadBankCards:",error);
+    list.innerHTML='<div class="bank-empty">دریافت کارت‌ها انجام نشد: '+escapeHtml(error.message||"خطای نامشخص")+'</div>';
+  }
 }
 async function loadPublicRates() {
-  const target = document.getElementById("ratesContent");
-  target.textContent = "در حال دریافت نرخ‌ها...";
-  if (!db) { target.textContent = "اتصال پایگاه داده برقرار نیست. لطفاً با پشتیبانی تماس بگیرید."; return; }
+  const target=document.getElementById("ratesContent"); target.textContent="در حال دریافت نرخ‌ها...";
+  if(!db){target.textContent="اتصال پایگاه داده برقرار نیست. لطفاً با پشتیبانی تماس بگیرید.";return;}
   try {
-    const {data,error} = await db.from("exchange_rates").select("*").order("created_at",{ascending:false}).limit(20);
-    if (error) throw error;
-    if (!data || !data.length) { target.textContent = "هنوز نرخی ثبت نشده است."; return; }
-    target.innerHTML = "";
-    data.forEach(item => {
-      const line = document.createElement("div");
-      line.style.padding = "5px 0";
-      line.textContent = [item.title || item.currency || item.pair || "نرخ ارز", item.buy_rate ? "خرید: "+item.buy_rate : "", item.sell_rate ? "فروش: "+item.sell_rate : "", item.rate ? "نرخ: "+item.rate : ""].filter(Boolean).join(" | ");
+    const {data,error}=await db.from("exchange_rates").select("*").order("created_at",{ascending:false}).limit(20);
+    if(error)throw error;
+    if(!data||!data.length){target.textContent="هنوز نرخی ثبت نشده است.";return;}
+    target.innerHTML="";
+    data.forEach(item=>{
+      const line=document.createElement("div");line.style.padding="5px 0";
+      line.textContent=[item.title||item.currency||item.pair||"نرخ ارز",item.buy_rate?"خرید: "+item.buy_rate:"",item.sell_rate?"فروش: "+item.sell_rate:"",item.rate?"نرخ: "+item.rate:""].filter(Boolean).join(" | ");
       target.appendChild(line);
     });
-  } catch (error) {
-    console.error(error);
-    target.textContent = "دریافت نرخ ناموفق بود: " + (error.message || "خطای نامشخص");
-  }
+  } catch(error){console.error(error);target.textContent="دریافت نرخ ناموفق بود: "+(error.message||"خطای نامشخص");}
 }
-async function uploadReceipt(file, code) {
-  if (!file || !db) return null;
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path = "receipts/" + code + "-" + Date.now() + "-" + safeName;
-  const {error} = await db.storage.from("remittance-receipts").upload(path,file,{upsert:false});
-  if (error) throw error;
-  return path;
+async function uploadReceipt(file,code) {
+  if(!file||!db)return null;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path="receipts/"+code+"-"+Date.now()+"-"+safeName;
+  const {error}=await db.storage.from("remittance-receipts").upload(path,file,{upsert:false});
+  if(error)throw error; return path;
 }
-document.getElementById("remitForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById("remitSubmit");
-  btn.disabled = true; btn.textContent = "در حال ثبت...";
+document.getElementById("remitForm").addEventListener("submit",async function(e){
+  e.preventDefault();const btn=document.getElementById("remitSubmit");btn.disabled=true;btn.textContent="در حال ثبت...";
   try {
-    if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
-    const f = new FormData(this);
-    const code = makeCode("KBR");
-    const file = f.get("receipt");
-    let receiptPath = null;
-    if (file && file.size) receiptPath = await uploadReceipt(file,code);
-    const row = {
-      tracking_code: code,
-      sender_name: String(f.get("sender_name") || "").trim(),
-      phone: String(f.get("phone") || "").trim(),
-      receiver_name: String(f.get("receiver_name") || "").trim(),
-      receiver_phone: String(f.get("receiver_phone") || "").trim(),
-      amount: Number(f.get("amount")),
-      currency: f.get("currency"),
-      destination: String(f.get("destination") || "").trim(),
-      description: String(f.get("description") || "").trim(),
-      receipt_path: receiptPath,
-      status: "pending"
-    };
-    const {error} = await db.from("remittance_requests").insert(row);
-    if (error) throw error;
-    showMessage("remitMessage","درخواست شما ثبت شد. کد پیگیری: " + code);
-    this.reset();
-  } catch (error) {
-    console.error(error);
-    showMessage("remitMessage","ثبت انجام نشد: " + (error.message || "خطای نامشخص") + "\nاگر خطای ستون یا دسترسی می‌بینید، ساختار جدول باید بررسی شود.",true);
-  } finally { btn.disabled = false; btn.textContent = "ثبت درخواست حواله"; }
+    if(!db)throw new Error("اتصال پایگاه داده برقرار نیست.");
+    const f=new FormData(this),code=makeCode("KBR"),file=f.get("receipt");
+    let receiptPath=null;if(file&&file.size)receiptPath=await uploadReceipt(file,code);
+    const row={tracking_code:code,sender_name:String(f.get("sender_name")||"").trim(),phone:String(f.get("phone")||"").trim(),receiver_name:String(f.get("receiver_name")||"").trim(),receiver_phone:String(f.get("receiver_phone")||"").trim(),amount:Number(f.get("amount")),currency:f.get("currency"),destination:String(f.get("destination")||"").trim(),description:String(f.get("description")||"").trim(),receipt_path:receiptPath,status:"pending"};
+    const {error}=await db.from("remittance_requests").insert(row);if(error)throw error;
+    showMessage("remitMessage","درخواست شما ثبت شد. کد پیگیری: "+code);this.reset();
+  } catch(error){console.error(error);showMessage("remitMessage","ثبت انجام نشد: "+(error.message||"خطای نامشخص"),true);}
+  finally{btn.disabled=false;btn.textContent="ثبت درخواست حواله";}
 });
-document.getElementById("topupForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById("topupSubmit");
-  btn.disabled = true; btn.textContent = "در حال ثبت سفارش...";
+document.getElementById("topupForm").addEventListener("submit",async function(e){
+  e.preventDefault();const btn=document.getElementById("topupSubmit");btn.disabled=true;btn.textContent="در حال ثبت سفارش...";
   try {
-    if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
-    const f = new FormData(this);
-    const code = makeCode("KBT");
-    const row = {
-      tracking_code: code,
-      customer_name: String(f.get("customer_name") || "").trim(),
-      phone: String(f.get("phone") || "").trim(),
-      country: f.get("country"),
-      target_phone: String(f.get("target_phone") || "").trim(),
-      service_type: f.get("service_type"),
-      package_name: String(f.get("package_name") || "").trim(),
-      amount: Number(f.get("amount") || 0),
-      status: "pending"
-    };
-    const {error} = await db.from("topup_orders").insert(row);
-    if (error) throw error;
-    showMessage("topupMessage","سفارش ثبت شد. کد پیگیری: " + code);
-    this.reset();
-  } catch (error) {
-    console.error(error);
-    showMessage("topupMessage","ثبت سفارش انجام نشد: " + (error.message || "خطای نامشخص") + "\nممکن است نام ستون‌های جدول با فرم متفاوت باشد.",true);
-  } finally { btn.disabled = false; btn.textContent = "ثبت سفارش شارژ"; }
+    if(!db)throw new Error("اتصال پایگاه داده برقرار نیست.");
+    const f=new FormData(this),code=makeCode("KBT");
+    const row={tracking_code:code,customer_name:String(f.get("customer_name")||"").trim(),phone:String(f.get("phone")||"").trim(),country:f.get("country"),target_phone:String(f.get("target_phone")||"").trim(),service_type:f.get("service_type"),package_name:String(f.get("package_name")||"").trim(),amount:Number(f.get("amount")||0),status:"pending"};
+    const {error}=await db.from("topup_orders").insert(row);if(error)throw error;
+    showMessage("topupMessage","سفارش ثبت شد. کد پیگیری: "+code);this.reset();
+  } catch(error){console.error(error);showMessage("topupMessage","ثبت سفارش انجام نشد: "+(error.message||"خطای نامشخص"),true);}
+  finally{btn.disabled=false;btn.textContent="ثبت سفارش شارژ";}
 });
-async function trackRemittance() { await trackRecord("remittance_requests","trackMessage"); }
-async function trackTopup() { await trackRecord("topup_orders","trackMessage"); }
-async function trackRecord(table,messageId) {
-  const code = document.getElementById("trackCode").value.trim();
-  if (!code) { showMessage(messageId,"لطفاً کد پیگیری را وارد کنید.",true); return; }
-  if (!db) { showMessage(messageId,"اتصال پایگاه داده برقرار نیست.",true); return; }
+async function trackRemittance(){await trackRecord("remittance_requests","trackMessage");}
+async function trackTopup(){await trackRecord("topup_orders","trackMessage");}
+async function trackRecord(table,messageId){
+  const code=document.getElementById("trackCode").value.trim();
+  if(!code){showMessage(messageId,"لطفاً کد پیگیری را وارد کنید.",true);return;}
+  if(!db){showMessage(messageId,"اتصال پایگاه داده برقرار نیست.",true);return;}
   try {
-    const {data,error} = await db.from(table).select("*").eq("tracking_code",code).maybeSingle();
-    if (error) throw error;
-    if (!data) { showMessage(messageId,"سفارشی با این کد پیدا نشد.",true); return; }
-    showMessage(messageId,"وضعیت سفارش: " + statusLabel(data.status) + (data.created_at ? "\nتاریخ ثبت: " + new Date(data.created_at).toLocaleString("fa-IR") : ""));
-  } catch (error) {
-    console.error(error);
-    showMessage(messageId,"پیگیری انجام نشد: " + (error.message || "خطای نامشخص"),true);
-  }
+    const {data,error}=await db.from(table).select("*").eq("tracking_code",code).maybeSingle();if(error)throw error;
+    if(!data){showMessage(messageId,"سفارشی با این کد پیدا نشد.",true);return;}
+    showMessage(messageId,"وضعیت سفارش: "+statusLabel(data.status)+(data.created_at?"\nتاریخ ثبت: "+new Date(data.created_at).toLocaleString("fa-IR"):""));
+  } catch(error){console.error(error);showMessage(messageId,"پیگیری انجام نشد: "+(error.message||"خطای نامشخص"),true);}
 }
-async function saveSimpleRequest(formId,table,messageId) {
-  const form = document.getElementById(formId);
+function saveSimpleRequest(formId,table,messageId){
+  const form=document.getElementById(formId);if(!form)return;
   form.addEventListener("submit",async e=>{
     e.preventDefault();
-    const button = form.querySelector("button[type='submit'],button:not([type])");
-    if (button) {button.disabled=true;button.textContent="در حال ارسال...";}
+    const button=form.querySelector("button[type='submit'],button:not([type])");
+    const oldText=button?button.textContent:"";
+    if(button){button.disabled=true;button.textContent="در حال ارسال...";}
     try {
-      if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
-      const values = formObject(form);
-      const code = makeCode("KBS");
+      if(!db)throw new Error("اتصال پایگاه داده برقرار نیست.");
+      const values=formObject(form),code=makeCode("KBS");
       values.tracking_code=code;values.status="pending";
       const {error}=await db.from(table).insert(values);if(error)throw error;
       showMessage(messageId,"درخواست شما ارسال شد. کد پیگیری: "+code);form.reset();
-    } catch(error) {
-      console.error(error);
-      showMessage(messageId,"ارسال انجام نشد: "+(error.message||"خطای نامشخص")+"\nبرای این خدمت هنوز جدول پایگاه داده بررسی نشده است؛ با پشتیبانی تماس بگیرید.",true);
-    } finally {if(button){button.disabled=false;button.textContent=oldText;}}
+    } catch(error){console.error(error);showMessage(messageId,"ارسال انجام نشد: "+(error.message||"خطای نامشخص")+"\nاگر خطای ستون یا دسترسی دریافت شد، ساختار جدول باید بررسی شود.",true);}
+    finally{if(button){button.disabled=false;button.textContent=oldText;}}
   });
 }
 saveSimpleRequest("travelForm","travel_requests","travelMessage");
 saveSimpleRequest("pubgForm","topup_orders","pubgMessage");
 saveSimpleRequest("cargoForm","cargo_requests","cargoMessage");
-
-document.addEventListener("DOMContentLoaded",()=>{loadBankCards();});
+document.addEventListener("DOMContentLoaded",loadBankCards);
 </script>
 </body>
 </html>
