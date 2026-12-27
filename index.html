@@ -156,10 +156,11 @@ function goSection(id,btn){
  if(btn)btn.classList.add("active");
  const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function showCard(id){
- document.querySelectorAll("main .card[id]").forEach(el=>el.classList.add("hidden"));
- const target=document.getElementById(id);if(target){target.classList.remove("hidden");target.scrollIntoView({behavior:"smooth",block:"start"});
-}
+  target.classList.remove("hidden");
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+function showMessage(id,msg,type="info"){const el=document.getElementById(id);el.textContent=msg;el.className="message "+type;}
+function makeCode(prefix="KB"){
 function showMessage(id,msg,type="info"){const el=document.getElementById(id);el.textContent=msg;el.className="message "+type;}
 function makeCode(prefix="KB"){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return prefix+"-"+Array.from(bytes,b=>chars[b%chars.length]).join("");}
 function statusLabel(status){const labels={pending:"در انتظار بررسی",processing:"در حال انجام",approved:"تأیید شده",rejected:"رد شده",completed:"تکمیل شده"};return labels[status]||status||"در انتظار بررسی";}
