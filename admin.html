@@ -107,14 +107,11 @@ button:disabled{opacity:.5}
 <button onclick="logout()" class="red">خروج از پنل</button>
 </div>
 </div>
-
 <script>
 const SB_URL="https://hxzwauvcxwktdnystejn.supabase.co";
 const SB_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 const db=supabase.createClient(SB_URL,SB_KEY);
-
 let recoveryMode=window.location.hash.includes('type=recovery');
-
 function showRecovery(){
  recoveryMode=true;
  document.getElementById('login').hidden=true;
