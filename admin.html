@@ -38,16 +38,13 @@ button:disabled{opacity:.5}
 <button onclick="login()">ورود مدیر</button>
 <button onclick="forgotPassword()">فراموشی رمز عبور</button>
 </div>
-
 <div id="recovery" hidden>
 <h3>تعیین رمز عبور جدید</h3>
 <input id="newPassword" type="password" placeholder="رمز عبور جدید">
 <input id="repeatPassword" type="password" placeholder="تکرار رمز عبور جدید">
 <button onclick="changePassword()">ذخیره رمز جدید</button>
 </div>
-
 <div id="panel" hidden>
-
 <div class="section">
 <h3>💱 مدیریت نرخ ارز</h3>
 <p class="small">نرخ خرید و فروش ارز را وارد کن.</p>
@@ -61,24 +58,20 @@ button:disabled{opacity:.5}
 <button onclick="loadRates()">تازه‌سازی نرخ‌ها</button>
 <div id="rates">در حال دریافت نرخ‌ها...</div>
 </div>
-
 <div class="section">
 <h3>📦 سفارش‌های حواله</h3>
 <button onclick="loadOrders()">تازه‌سازی سفارش‌های حواله</button>
 <div id="orders">در حال بارگذاری...</div>
 </div>
-
 <div class="section">
 <h3>📱 سفارش‌های شارژ و بسته اینترنت</h3>
 <button onclick="loadTopupOrders()">تازه‌سازی سفارش‌های شارژ</button>
 <div id="topupOrders">در حال بارگذاری...</div>
 </div>
-
 <!-- مدیریت کارت های بانکی -->
 <div class="section">
 <h3>💳 مدیریت کارت‌های بانکی</h3>
 <p class="small">کارت‌هایی که اینجا ثبت می‌کنی برای مشتریان نمایش داده می‌شوند.</p>
-
 <div class="rate">
 <h3>افزودن کارت جدید</h3>
 <label>نام بانک</label>
@@ -118,7 +111,6 @@ function showRecovery(){
  document.getElementById('panel').hidden=true;
  document.getElementById('recovery').hidden=false;
 }
-
 async function checkAdmin(){
  if(recoveryMode)return false;
  const {data,error}=await db.rpc('is_admin');
@@ -138,7 +130,6 @@ async function checkAdmin(){
  await loadBankCards();
  return true;
 }
-
 async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
@@ -147,7 +138,6 @@ async function login(){
  if(error){alert('خطا در ورود: '+error.message);return;}
  await checkAdmin();
 }
-
 async function forgotPassword(){
  const email=document.getElementById('email').value.trim();
  if(!email){alert('ابتدا ایمیل مدیر را وارد کنید');return;}
@@ -157,7 +147,6 @@ async function forgotPassword(){
  if(error){alert('خطا: '+error.message);return;}
  alert('لینک بازیابی رمز عبور به ایمیل شما ارسال شد');
 }
-
 async function changePassword(){
  const p=document.getElementById('newPassword').value;
  const r=document.getElementById('repeatPassword').value;
@@ -173,7 +162,6 @@ async function changePassword(){
  document.getElementById('login').hidden=false;
  document.getElementById('password').value='';
 }
-
 async function loadRates(){
  const area=document.getElementById('rates');
  area.textContent='در حال دریافت نرخ‌ها...';
@@ -359,17 +347,13 @@ async function addBankCard(){
   if(file){
    if(!file.type.startsWith('image/'))throw new Error('فایل انتخاب‌شده تصویر نیست');
    if(file.size>5*1024*1024)throw new Error('حجم عکس باید کمتر از ۵ مگابایت باشد');
-
    const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
    const path='cards/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
-
    const {error:uploadError}=await db.storage.from('bank-cards').upload(path,file,{upsert:false});
    if(uploadError)throw uploadError;
-
    const {data:urlData}=db.storage.from('bank-cards').getPublicUrl(path);
    imageUrl=urlData.publicUrl;
   }
-
   const {error}=await db.from('bank_cards').insert({
    bank_name:bank,
    account_holder:holder,
@@ -379,7 +363,6 @@ async function addBankCard(){
    is_active:active,
    sort_order:0
   });
-
   if(error)throw error;
 
   document.getElementById('bankName').value='';
@@ -398,38 +381,29 @@ async function addBankCard(){
   btn.disabled=false;btn.textContent='ذخیره کارت جدید';
  }
 }
-
 /* نمایش و مدیریت کارت ها */
 async function loadBankCards(){
  const area=document.getElementById('bankCardsList');
  area.textContent='در حال دریافت کارت‌ها...';
-
  const {data,error}=await db.from('bank_cards').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
-
  if(error){area.textContent='خطا در دریافت کارت‌ها: '+error.message;return;}
  if(!data || !data.length){area.textContent='هنوز کارتی ثبت نشده است.';return;}
-
  area.innerHTML='';
-
  for(const card of data){
   const div=document.createElement('div');div.className='bank-card';
-
   const title=document.createElement('h3');
   title.textContent=card.bank_name||'کارت بانکی';
   div.appendChild(title);
-
   if(card.image_url){
    const img=document.createElement('img');
    img.src=card.image_url;img.alt='تصویر کارت بانکی';
    div.appendChild(img);
   }
-
   function line(label,value){
    const p=document.createElement('p');
    p.textContent=label+': '+(value||'-');
    div.appendChild(p);
   }
-
   line('صاحب حساب',card.account_holder);
   line('شماره کارت',card.card_number);
   line('شماره شبا',card.iban);
@@ -463,16 +437,13 @@ async function loadBankCards(){
   area.appendChild(div);
  }
 }
-
 async function logout(){
  await db.auth.signOut();
  location.reload();
 }
-
 db.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY')showRecovery();
 });
-
 (async()=>{
  if(recoveryMode){showRecovery();return;}
  const {data,error}=await db.auth.getSession();
