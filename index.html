@@ -290,7 +290,7 @@ async function saveSimpleRequest(formId,table,messageId) {
       if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
       const values = formObject(form);
       const code = makeCode(("KBS");
-      values.tracking_code = code;
+      values.tracking_code = code
       values.status = "pending";
       const {error} = await db.from(table).insert(values);
       if (error) throw error;
