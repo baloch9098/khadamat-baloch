@@ -7,187 +7,304 @@
 <title>خدمات بلوچ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-:root{--blue:#0759a6;--deep:#063b78;--cyan:#168ee0;--ink:#172b45;--muted:#71839a;--line:#e4edf7;--bg:#f3f7fc}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8;padding-bottom:88px}
-header{background:linear-gradient(135deg,#052e62,#0878cf);color:#fff;padding:22px 18px 30px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
-header:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff20;border-radius:50%;left:-75px;top:-95px;box-shadow:0 0 0 28px #ffffff0a,0 0 0 58px #ffffff08}
-.headrow{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
-.brand{display:flex;align-items:center;gap:11px}.brandmark{width:45px;height:45px;border-radius:15px;background:#ffffff20;display:grid;place-items:center;font-size:25px}
-header h1{font-size:22px;margin:0}header p{font-size:12px;margin:1px 0;color:#e3f1ff}
-.header-links{display:flex;gap:7px;position:relative;z-index:1;max-width:760px;margin:16px auto 0}
-.header-links a{flex:1;text-align:center;background:#ffffff;color:#07539a;padding:8px 10px;border-radius:11px;text-decoration:none;font-weight:bold;font-size:12px}
-.container{max-width:760px;margin:0 auto;padding:0 14px}
-.welcome{margin-top:-17px;position:relative;z-index:2;background:#fff;border-radius:19px;padding:17px;box-shadow:0 8px 25px #12385b12}
-.welcome-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.welcome h2{margin:0;color:#173b60;font-size:17px}.welcome .sub{font-size:12px;color:var(--muted);margin:2px 0 0}
-.account{margin-top:14px;border-radius:17px;padding:17px;color:#fff;background:linear-gradient(120deg,#07509a,#1289df);position:relative;overflow:hidden}
-.account:after{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff24;border-radius:50%;left:-35px;top:-75px;box-shadow:0 0 0 22px #ffffff0b}
-.account small{color:#d8edff;font-size:11px}.account strong{display:block;font-size:19px;margin:4px 0}.account-foot{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#e3f2ff}
-.card{background:#fff;border:1px solid #edf2f8;border-radius:17px;padding:17px;margin:15px 0;box-shadow:0 4px 16px #15375b09}
-h2{font-size:17px;color:#07539a;margin:0 0 10px}
-.note{font-size:12px;color:#71839a;line-height:1.9;margin:4px 0 12px}
-.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
-.section-head h2{margin:0}.section-head a{font-size:11px;color:#0878cf;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.service{border:1px solid #e1ebf6;border-radius:15px;background:#f8fbff;padding:13px 5px;text-align:center;color:#173b60;font-family:inherit;cursor:pointer;min-height:108px;transition:.15s}
-.service:active{transform:scale(.97);background:#eaf4ff}
-.service span{width:43px;height:43px;margin:0 auto 5px;display:grid;place-items:center;border-radius:14px;background:#e6f2ff;font-size:23px}
-.service b{display:block;font-size:11px;line-height:1.7}
-label{display:block;font-size:13px;margin:11px 0 5px;color:#29445f}
-input,select,textarea{width:100%;padding:12px;border:1px solid #d5e0ed;border-radius:10px;background:#fff;font-family:inherit;font-size:14px;color:#172b45}
-textarea{min-height:75px;resize:vertical}
-button.action{width:100%;border:0;border-radius:11px;background:linear-gradient(110deg,#0759a6,#087fd4);color:#fff;padding:13px;font-family:inherit;font-size:14px;font-weight:bold;margin-top:14px;cursor:pointer}
-button:disabled{opacity:.6}
-.hidden{display:none!important}
-.message{padding:12px;border-radius:9px;margin-top:12px;font-size:13px;line-height:1.8;white-space:pre-wrap;background:#eef6ff;color:#174b7b}
-.error{background:#fff0f0;color:#a32626}.success{background:#e6f8ed;color:#176b37}
-.rate-item{padding:12px;margin:9px 0;border:1px solid #dce8f5;border-radius:12px;background:#f8fbff}
-.rate-name{font-weight:bold;color:#07539a;margin-bottom:7px}
-.rate-values{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px}
-.rate-values span{background:#eaf3fc;padding:7px 9px;border-radius:7px}
-.result{padding:12px;background:#f1f7ff;border:1px solid #d9e9fa;border-radius:10px;margin-top:12px;line-height:2;overflow-wrap:anywhere}
-#preview{display:none;max-width:100%;max-height:220px;margin-top:10px;border-radius:9px}
-.code{direction:ltr;display:inline-block;font-weight:bold;color:#07539a;font-size:18px}
-.phone{direction:ltr;display:inline-block;color:#07539a}
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid #e6edf5;display:flex;justify-content:space-around;padding:7px 4px calc(7px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #163a5b0d}
-.bottom-nav button{border:0;background:transparent;color:#8090a4;font-family:inherit;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:55px;cursor:pointer}
-.bottom-nav button span{font-size:20px;line-height:1.4}.bottom-nav button.active{color:#0878cf;font-weight:bold}
-footer{text-align:center;padding:18px;color:#8291a3;font-size:11px}
-@media(max-width:390px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.headrow{align-items:flex-start}.brandmark{width:40px;height:40px}}
+:root{--blue:#063b78;--blue2:#0878cf;--pale:#eaf4ff;--ink:#16324f;--muted:#66788a;--line:#dce7f1;--white:#fff;--green:#13865b;--red:#c43b46}
+*{box-sizing:border-box}body{margin:0;background:#f3f7fb;color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{background:linear-gradient(125deg,#063b78,#0878cf);color:#fff;padding:22px 16px 28px;border-radius:0 0 25px 25px;box-shadow:0 8px 24px #063b7828}
+.wrap{max-width:900px;margin:auto;padding:0 14px}header .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:25px;font-weight:800}.tag{font-size:13px;opacity:.9}.hours{font-size:12px;background:#ffffff20;border:1px solid #ffffff50;border-radius:30px;padding:5px 10px;white-space:nowrap}
+header p{margin:8px 0 0;font-size:14px}.nav{display:flex;gap:8px;overflow:auto;padding:14px 0 4px}
+.nav button{border:1px solid #ffffff50;background:#ffffff18;color:white;border-radius:30px;padding:8px 13px;white-space:nowrap;font:inherit;font-size:13px}
+main{padding:18px 0 40px}.welcome{background:white;border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:16px}
+h2{font-size:19px;margin:0 0 10px;color:var(--blue)}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.service{background:white;border:1px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 3px 12px #16324f08;cursor:pointer;min-height:112px}
+.service:active{transform:scale(.98)}.emoji{font-size:27px;display:block}.service b{display:block;color:var(--blue);font-size:14px;margin-top:5px}.service small{color:var(--muted);font-size:11px}
+.panel{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:15px 0;box-shadow:0 4px 16px #16324f0a}
+.panel.active{display:block}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.close{border:0;background:var(--pale);color:var(--blue);border-radius:10px;padding:5px 11px;font:inherit}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #cbd9e7;border-radius:11px;padding:11px 12px;background:#fff;font:inherit;font-size:14px;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2);box-shadow:0 0 0 3px #0878cf18}
+textarea{min-height:85px;resize:vertical}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:0;border-radius:12px;padding:12px 15px;margin-top:14px;background:linear-gradient(120deg,var(--blue),var(--blue2));color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.6}.btn.secondary{background:#eaf4ff;color:var(--blue)}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;white-space:pre-wrap}.msg.show{display:block}.msg.ok{background:#e8f7ef;color:#11613e}.msg.err{background:#fff0f0;color:#a52d38}.hint{font-size:12px;color:var(--muted);margin:7px 0}
+.ratebox{background:#f1f7fd;border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px 10px 30px}
+a{color:var(--blue2)}.contact{display:flex;flex-wrap:wrap;gap:8px}.contact a{background:#eaf4ff;padding:8px 10px;border-radius:10px;text-decoration:none;font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.service{min-height:125px}}
+@media(max-width:390px){.brand{font-size:21px}.row2{grid-template-columns:1fr}}
 </style>
-<link rel="manifest" href="/khadamat-baloch/manifest.webmanifest">
 </head>
 <body>
 <header>
- <div class="headrow">
-  <div class="brand"><div class="brandmark">💠</div><div><h1>خدمات بلوچ</h1><p>اعتماد شما، اعتبار ماست</p></div></div>
-  <div style="font-size:12px;color:#e5f3ff">● ۲۴ ساعته</div>
+ <div class="wrap">
+  <div class="top"><div><div class="brand">خدمات بلوچ ❤️</div><div class="tag">اعتماد شما، اعتبار ماست</div></div><div class="hours">۲۴ ساعت در خدمت شما</div></div>
+  <p>تمام خدمات مورد نیاز شما، آسان و سریع در یک‌جا</p>
+  <nav class="nav">
+   <button type="button" onclick="goSection('home')">خانه</button>
+   <button type="button" onclick="showCard('remitPanel')">حواله پول</button>
+   <button type="button" onclick="showCard('topupPanel')">شارژ و اینترنت</button>
+   <button type="button" onclick="showCard('trackPanel')">پیگیری سفارش</button>
+   <button type="button" onclick="showCard('supportPanel')">پشتیبانی</button>
+  </nav>
  </div>
- <div class="header-links"><a href="register.html">📝 ثبت مشتری</a><a href="admin-new.html">🔐 ورود مدیر</a></div>
 </header>
-<main class="container">
-<section class="welcome" id="homeTop">
- <div class="welcome-top"><div><h2>خوش آمدید 👋</h2><p class="sub">خدمات مالی و پشتیبانی در یک‌جا</p></div><div style="font-size:25px">🌐</div></div>
- <div class="account">
-  <small>حساب مشتری</small>
-  <strong>خدمات بلوچ</strong>
-  <div class="account-foot"><span>برای مشاهده اطلاعات حساب، با پشتیبانی تماس بگیرید.</span><span>🔒</span></div>
- </div>
-</section>
-<section class="card" id="languageCard">
- <label for="language">زبان برنامه</label>
- <select id="language"><option value="fa">فارسی</option><option value="ps">پښتو</option><option value="bc">بلوچی</option><option value="en">English</option></select>
- <p class="note">فعلاً نسخه فارسی فعال است؛ ترجمه کامل زبان‌های دیگر هنوز آماده نشده است.</p>
-</section>
-<section class="card" id="servicesSection">
- <div class="section-head"><h2>خدمات پرکاربرد</h2><a href="#servicesSection">همه خدمات</a></div>
- <p class="note">خدمت مورد نیاز خود را انتخاب کنید.</p>
+<main class="wrap" id="home">
+ <section class="welcome">
+  <h2>به خدمات بلوچ خوش آمدید</h2>
+  <div>برای استفاده از هر خدمت، روی کارت مورد نظر بزنید.</div>
+ </section>
+ <h2>خدمات ما</h2>
  <div class="grid">
-  <button class="service" type="button" onclick="showCard('remitCard')"><span>💱</span><b>صرافی و حواله پول</b></button>
-  <button class="service" type="button" onclick="showCard('travelCard')"><span>✈️</span><b>خدمات سفر و ویزا</b></button>
-  <button class="service" type="button" onclick="showCard('topupCard')"><span>📱</span><b>شارژ و بسته اینترنت</b></button>
-  <button class="service" type="button" onclick="showCard('pubgCard')"><span>🎮</span><b>خرید PUBG UC</b></button>
-  <button class="service" type="button" onclick="showCard('cargoCard')"><span>🚚</span><b>باربری و ترانسپورت</b></button>
-  <button class="service" type="button" onclick="showCard('supportCard')"><span>☎️</span><b>پشتیبانی</b></button>
+  <button class="service" type="button" onclick="showCard('remitPanel')"><span class="emoji">💱</span><b>صرافی و حواله پول</b><small>ارسال پول به تمام نقاط افغانستان</small></button>
+  <button class="service" type="button" onclick="showCard('topupPanel')"><span class="emoji">📱</span><b>شارژ و بسته اینترنت</b><small>افغانستان، ایران و کشورهای دیگر</small></button>
+  <button class="service" type="button" onclick="showCard('travelPanel')"><span class="emoji">✈️</span><b>خدمات سفر و ویزا</b><small>ثبت درخواست و مشاوره</small></button>
+  <button class="service" type="button" onclick="showCard('pubgPanel')"><span class="emoji">🎮</span><b>بازی و PUBG UC</b><small>ثبت سفارش شارژ بازی</small></button>
+  <button class="service" type="button" onclick="showCard('cargoPanel')"><span class="emoji">🚚</span><b>باربری و انتقال بار</b><small>ثبت درخواست باربری</small></button>
+  <button class="service" type="button" onclick="showCard('trackPanel')"><span class="emoji">🔎</span><b>پیگیری سفارش</b><small>وضعیت حواله و شارژ</small></button>
+  <button class="service" type="button" onclick="showCard('ratesPanel')"><span class="emoji">📊</span><b>نرخ ارز</b><small>مشاهده نرخ‌های اعلام‌شده</small></button>
+  <button class="service" type="button" onclick="showCard('registerPanel')"><span class="emoji">📝</span><b>ثبت مشتری</b><small>ثبت درخواست عضویت</small></button>
+  <button class="service" type="button" onclick="showCard('supportPanel')"><span class="emoji">☎️</span><b>پشتیبانی</b><small>ارتباط مستقیم با ما</small></button>
  </div>
-</section>
-<section class="card" id="exchangeRates">
- <div class="section-head"><h2>💱 نرخ روز ارز</h2><a href="javascript:loadPublicRates()">تازه‌سازی</a></div>
- <p class="note">آخرین نرخ‌های ثبت‌شده توسط مدیریت خدمات بلوچ</p>
- <div id="publicRates" class="note">در حال دریافت نرخ‌ها...</div><p id="ratesUpdated" class="note"></p>
- <button class="action" type="button" onclick="loadPublicRates()">تازه‌سازی نرخ‌ها</button>
-</section>
-<section class="card hidden" id="remitCard">
- <h2>ثبت درخواست حواله</h2><p class="note">درخواست پس از بررسی مدیریت تأیید می‌شود.</p>
- <form id="remittanceForm">
-  <label>نام فرستنده</label><input name="sender_name" required>
-  <label>شماره تماس فرستنده</label><input name="sender_phone" type="tel" required>
-  <label>کشور مبدأ</label><select name="source_country" required><option value="">انتخاب کشور</option><option value="ایران">ایران</option><option value="ترکیه">ترکیه</option><option value="سایر کشورها">سایر کشورها</option></select>
-  <label>مبلغ حواله</label><input name="amount" type="number" min="1" step="any" required>
-  <label>واحد پول</label><select name="currency" required><option value="">انتخاب واحد پول</option><option value="تومان">تومان</option><option value="دلار">دلار</option><option value="لیر">لیر</option><option value="یورو">یورو</option><option value="سایر">سایر</option></select>
-  <label>نام دریافت‌کننده</label><input name="receiver_name" required>
-  <label>شماره تماس دریافت‌کننده</label><input name="receiver_phone" type="tel" required>
-  <label>ولایت دریافت‌کننده</label><input name="province" required placeholder="مثلاً کابل، هرات، قندهار">
-  <label>شهر یا منطقه</label><input name="city"><label>توضیحات</label><textarea name="description"></textarea>
-  <label>عکس رسید پرداخت (اختیاری)</label><input id="receipt" type="file" accept="image/*">
-  <p class="note">می‌توانید از دوربین عکس بگیرید یا از گالری انتخاب کنید. عکس رسید اختیاری است.</p><img id="preview" alt="پیش‌نمایش رسید">
-  <button class="action" id="remitSubmit" type="submit">ثبت درخواست حواله</button>
-  <div id="remitMessage" class="message hidden"></div>
-  <div id="remitCodeResult" class="result hidden">کد پیگیری شما: <span id="newTrackingCode" class="code"></span><p class="note">این کد را برای پیگیری حواله نگه دارید.</p></div>
- </form>
-</section>
-<section class="card hidden" id="topupCard">
- <h2>ثبت سفارش شارژ و بسته اینترنت</h2><form id="topupForm">
-  <label>نام مشتری</label><input name="customer_name" required><label>شماره تماس شما</label><input name="phone" type="tel" required>
-  <label>کشور مقصد</label><select name="country" required><option value="">انتخاب کنید</option><option value="افغانستان">افغانستان</option><option value="ایران">ایران</option><option value="ترکیه">ترکیه</option><option value="پاکستان">پاکستان</option><option value="تاجیکستان">تاجیکستان</option></select>
-  <label>اپراتور</label><input name="operator" placeholder="مثلاً روشن، اتصالات، همراه اول">
-  <label>نوع سفارش</label><select name="service_type" required><option value="">انتخاب کنید</option><option value="شارژ">شارژ</option><option value="بسته اینترنت">بسته اینترنت</option></select>
-  <label>شماره مقصد</label><input name="mobile_number" required><label>نام بسته (در صورت نیاز)</label><input name="package_name">
-  <label>مبلغ</label><input name="amount" type="number" min="0" step="any"><label>واحد پول</label><input name="currency" placeholder="افغانی، تومان...">
-  <label>توضیحات</label><textarea name="description"></textarea><button class="action" id="topupSubmit" type="submit">ثبت سفارش</button><div id="topupMessage" class="message hidden"></div>
- </form>
-</section>
-<section class="card hidden" id="travelCard"><h2>خدمات سفر و ویزا</h2><p>برای خدمات سفر و ویزا با پشتیبانی تماس بگیرید.</p><a href="tel:09139098226">تماس با پشتیبانی: 09139098226</a></section>
-<section class="card hidden" id="pubgCard"><h2>خرید PUBG UC</h2><p>برای ثبت سفارش یوسی پابجی با پشتیبانی تماس بگیرید.</p><a href="tel:09136278440">تماس: 09136278440</a></section>
-<section class="card hidden" id="cargoCard"><h2>باربری و ترانسپورت</h2><p>برای هماهنگی باربری با پشتیبانی تماس بگیرید.</p><a href="tel:09907438551">تماس: 09907438551</a></section>
-<section class="card hidden" id="supportCard"><h2>پشتیبانی خدمات بلوچ</h2><p><span class="phone">09139098226</span></p><p><span class="phone">09136278440</span></p><p><span class="phone">09907438551</span></p></section>
-<section class="card hidden" id="transactionsSection"><h2>تراکنش‌ها</h2><p class="note">برای مشاهده وضعیت تراکنش، کد پیگیری حواله یا سفارش خود را وارد کنید.</p></section>
-<section class="card" id="remitTrackSection"><h2>🔎 پیگیری حواله</h2><label>کد پیگیری حواله</label><input id="remitTracking" placeholder="کد پیگیری را وارد کنید" dir="ltr"><button class="action" type="button" onclick="trackRemittance()">پیگیری حواله</button><div id="remitTrackResult" class="result hidden"></div></section>
-<section class="card" id="topupTrackSection"><h2>🔎 پیگیری سفارش شارژ</h2><label>کد پیگیری سفارش</label><input id="topupTracking" placeholder="کد پیگیری را وارد کنید" dir="ltr"><button class="action" type="button" onclick="trackTopup()">پیگیری سفارش</button><div id="topupTrackResult" class="result hidden"></div></section>
-<section class="card" id="contactSection"><h2>ارتباط با ما</h2><p>☎️ <span class="phone">09139098226</span></p><p>☎️ <span class="phone">09136278440</span></p><p>☎️ <span class="phone">09907438551</span></p></section>
+
+ <section class="panel" id="remitPanel">
+  <div class="panel-head"><h2>💱 ثبت درخواست حواله</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <form id="remitForm">
+   <div class="row2"><div><label>نام فرستنده</label><input name="sender_name" required placeholder="نام کامل"></div><div><label>شماره تماس</label><input name="phone" required inputmode="tel" placeholder="شماره موبایل"></div></div>
+   <div class="row2"><div><label>نام گیرنده</label><input name="receiver_name" required></div><div><label>شماره گیرنده</label><input name="receiver_phone" required inputmode="tel"></div></div>
+   <div class="row2"><div><label>مبلغ</label><input name="amount" required type="number" min="1"></div><div><label>واحد پول</label><select name="currency"><option>تومان</option><option>دلار</option><option>لیر</option><option>افغانی</option></select></div></div>
+   <label>شهر یا ولایت مقصد</label><input name="destination" required placeholder="مثلاً کابل، هرات، قندهار">
+   <label>توضیحات (اختیاری)</label><textarea name="description"></textarea>
+   <label>عکس رسید پرداخت (اختیاری)</label><input name="receipt" type="file" accept="image/*">
+   <p class="hint">پس از ثبت، کد پیگیری نمایش داده می‌شود. ثبت نهایی وابسته به اتصال پایگاه داده است.</p>
+   <button class="btn" id="remitSubmit">ثبت درخواست حواله</button>
+  </form><div class="msg" id="remitMessage"></div>
+ </section>
+
+ <section class="panel" id="topupPanel">
+  <div class="panel-head"><h2>📱 سفارش شارژ و اینترنت</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <form id="topupForm">
+   <div class="row2"><div><label>نام مشتری</label><input name="customer_name" required></div><div><label>شماره تماس مشتری</label><input name="phone" required inputmode="tel"></div></div>
+   <label>کشور</label><select name="country"><option>افغانستان</option><option>ایران</option><option>پاکستان</option><option>ترکیه</option><option>تاجیکستان</option></select>
+   <div class="row2"><div><label>شماره دریافت‌کننده</label><input name="target_phone" required inputmode="tel"></div><div><label>نوع سفارش</label><select name="service_type"><option>شارژ مستقیم</option><option>بسته اینترنت</option><option>شارژ تماس</option></select></div></div>
+   <div class="row2"><div><label>مبلغ یا نام بسته</label><input name="package_name" required></div><div><label>مبلغ پرداختی</label><input name="amount" type="number" min="0"></div></div>
+   <button class="btn" id="topupSubmit">ثبت سفارش شارژ</button>
+  </form><div class="msg" id="topupMessage"></div>
+ </section>
+
+ <section class="panel" id="trackPanel">
+  <div class="panel-head"><h2>🔎 پیگیری سفارش</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <label>کد پیگیری</label><input id="trackCode" placeholder="کد پیگیری را وارد کنید">
+  <div class="row2"><button class="btn" type="button" onclick="trackRemittance()">پیگیری حواله</button><button class="btn secondary" type="button" onclick="trackTopup()">پیگیری شارژ</button></div>
+  <div class="msg" id="trackMessage"></div>
+ </section>
+
+ <section class="panel" id="ratesPanel">
+  <div class="panel-head"><h2>📊 نرخ ارز</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <div id="ratesContent" class="ratebox">برای دریافت نرخ‌ها، دکمه زیر را بزنید.</div>
+  <button class="btn" type="button" onclick="loadPublicRates()">به‌روزرسانی نرخ‌ها</button>
+ </section>
+
+ <section class="panel" id="travelPanel">
+  <div class="panel-head"><h2>✈️ درخواست سفر و ویزا</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <form id="travelForm"><label>نام و نام خانوادگی</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>نوع درخواست</label><select name="request_type"><option>مشاوره ویزا</option><option>بلیط و سفر</option><option>اقامت و کار</option><option>سایر</option></select><label>توضیحات</label><textarea name="details"></textarea><button class="btn">ارسال درخواست</button></form><div class="msg" id="travelMessage"></div>
+ </section>
+
+ <section class="panel" id="pubgPanel">
+  <div class="panel-head"><h2>🎮 سفارش PUBG UC</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <form id="pubgForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><label>شناسه بازیکن (Player ID)</label><input name="player_id" required><label>مقدار UC</label><select name="uc"><option>60 UC</option><option>325 UC</option><option>660 UC</option><option>1800 UC</option><option>3850 UC</option><option>8100 UC</option></select><button class="btn">ارسال سفارش</button></form><div class="msg" id="pubgMessage"></div>
+ </section>
+
+ <section class="panel" id="cargoPanel">
+  <div class="panel-head"><h2>🚚 درخواست باربری</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <form id="cargoForm"><label>نام مشتری</label><input name="name" required><label>شماره تماس</label><input name="phone" required inputmode="tel"><div class="row2"><div><label>مبدأ</label><input name="origin" required></div><div><label>مقصد</label><input name="destination" required></div></div><label>شرح بار</label><textarea name="details" required></textarea><button class="btn">ثبت درخواست باربری</button></form><div class="msg" id="cargoMessage"></div>
+ </section>
+
+ <section class="panel" id="registerPanel">
+  <div class="panel-head"><h2>📝 ثبت مشتری</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <p>برای ثبت نام مشتری و ساخت پرونده، لطفاً با پشتیبانی تماس بگیرید.</p><div class="contact"><a href="tel:09139098226">09139098226</a><a href="tel:09136278440">09136278440</a><a href="tel:09907438551">09907438551</a></div>
+ </section>
+
+ <section class="panel" id="supportPanel">
+  <div class="panel-head"><h2>☎️ پشتیبانی خدمات بلوچ</h2><button class="close" type="button" onclick="goSection('home')">بستن ✕</button></div>
+  <p>برای راهنمایی و ثبت سفارش با شماره‌های زیر تماس بگیرید.</p><div class="contact"><a href="tel:09139098226">09139098226</a><a href="tel:09136278440">09136278440</a><a href="tel:09907438551">09907438551</a></div>
+ </section>
 </main>
-<nav class="bottom-nav" aria-label="ناوبری اصلی">
- <button class="active" type="button" onclick="goSection('homeTop',this)"><span>⌂</span>خانه</button>
- <button type="button" onclick="goSection('servicesSection',this)"><span>▦</span>دسته‌ها</button>
- <button type="button" onclick="goSection('remitTrackSection',this)"><span>⇄</span>تراکنش‌ها</button>
- <button type="button" onclick="goSection('topupTrackSection',this)"><span>▤</span>سفارش‌ها</button>
- <button type="button" onclick="goSection('contactSection',this)"><span>♙</span>پروفایل</button>
-</nav>
-<footer>خدمات بلوچ — اعتماد شما، اعتبار ماست</footer>
+<footer>خدمات بلوچ ❤️ — اعتماد شما، اعتبار ماست</footer>
 <script>
 "use strict";
-const SUPABASE_URL="https://hxzwauvcxwktdnystejn.supabase.co";
-const SUPABASE_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
-const BUCKET_NAME="remittance-receipts";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-function goSection(id,btn){
- document.querySelectorAll(".bottom-nav button").forEach(x=>x.classList.remove("active"));
- if(btn)btn.classList.add("active");
- const target=document.getElementById(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+let db = null;
+try {
+  if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (err) { console.error("Supabase initialization:", err); }
+
+function goSection(sectionId) {
+  document.querySelectorAll(".panel").forEach(panel => panel.classList.remove("active"));
+  if (sectionId === "home") {
+    document.getElementById("home").scrollIntoView({behavior:"smooth", block:"start"});
+    return;
+  }
+  const target = document.getElementById(sectionId);
+  if (target) {
+    target.classList.add("active");
+    target.scrollIntoView({behavior:"smooth", block:"start"});
+  }
 }
-  target.classList.remove("hidden");
-  target.scrollIntoView({behavior:"smooth",block:"start"});
- }
-function showMessage(id,msg,type="info"){const el=document.getElementById(id);el.textContent=msg;el.className="message "+type;}
-function makeCode(prefix="KB"){
-function showMessage(id,msg,type="info"){const el=document.getElementById(id);el.textContent=msg;el.className="message "+type;}
-function makeCode(prefix="KB"){const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);return prefix+"-"+Array.from(bytes,b=>chars[b%chars.length]).join("");}
-function statusLabel(status){const labels={pending:"در انتظار بررسی",processing:"در حال انجام",approved:"تأیید شده",rejected:"رد شده",completed:"تکمیل شده"};return labels[status]||status||"در انتظار بررسی";}
-async function loadPublicRates(){
- const area=document.getElementById("publicRates"),updated=document.getElementById("ratesUpdated");area.textContent="در حال دریافت نرخ‌ها...";updated.textContent="";
- const {data,error}=await db.from("exchange_rates").select("currency_name,buy_rate,sell_rate,updated_at").order("id",{ascending:true});
- if(error){area.textContent="دریافت نرخ ارز انجام نشد. لطفاً بعداً دوباره تلاش کنید.";console.error(error);return;}
- if(!data||!data.length){area.textContent="فعلاً نرخی ثبت نشده است.";return;}
- area.innerHTML="";
- data.forEach(rate=>{const card=document.createElement("div");card.className="rate-item";const name=document.createElement("div");name.className="rate-name";name.textContent=rate.currency_name;const values=document.createElement("div");values.className="rate-values";const buy=document.createElement("span");buy.textContent="خرید: "+Number(rate.buy_rate).toLocaleString("en-US");const sell=document.createElement("span");sell.textContent="فروش: "+Number(rate.sell_rate).toLocaleString("en-US");values.append(buy,sell);card.append(name,values);area.appendChild(card);});
- const latest=data.reduce((a,b)=>!a||new Date(b.updated_at)>new Date(a.updated_at)?b:a,null);if(latest&&latest.updated_at)updated.textContent="آخرین بروزرسانی: "+new Date(latest.updated_at).toLocaleString("fa-IR");
+function showCard(panelId) { goSection(panelId); }
+function showMessage(id, message, isError=false) {
+  const box = document.getElementById(id);
+  if (!box) return;
+  box.textContent = message;
+  box.className = "msg show " + (isError ? "err" : "ok");
 }
-loadPublicRates();document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadPublicRates();});
-document.getElementById("language").addEventListener("change",e=>{if(e.target.value!=="fa"){alert("ترجمه کامل این زبان هنوز آماده نشده است. فعلاً نسخه فارسی فعال است.");e.target.value="fa";}});
-const receipt=document.getElementById("receipt"),preview=document.getElementById("preview");let previewUrl=null;
-receipt.addEventListener("change",()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.style.display="none";const file=receipt.files[0];if(!file)return;if(!file.type.startsWith("image/")){alert("لطفاً فایل تصویری انتخاب کنید.");receipt.value="";return;}if(file.size>20*1024*1024){alert("حجم عکس نباید بیشتر از ۲۰ مگابایت باشد.");receipt.value="";return;}previewUrl=URL.createObjectURL(file);preview.src=previewUrl;preview.style.display="block";});
-document.getElementById("remittanceForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget,btn=document.getElementById("remitSubmit");document.getElementById("remitCodeResult").classList.add("hidden");btn.disabled=true;btn.textContent="در حال ثبت درخواست...";let uploadedPath=null;
- try{
-  const f=new FormData(form),file=receipt.files[0];let receiptPath=null;
-  if(file){const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";uploadedPath="receipts/"+Date.now()+"_"+makeCode("IMG")+"."+ext;const {error:uploadError}=await db.storage.from(BUCKET_NAME).upload(uploadedPath,file,{contentType:file.type||"application/octet-stream",cacheControl:"3600",upsert:false});if(uploadError)throw new Error("خطا در آپلود عکس: "+uploadError.message);receiptPath=uploadedPath;}
-  const code=makeCode("KB");const row={sender_name:f.get("sender_name").trim(),sender_phone:f.get("sender_phone").trim(),source_country:f.get("source_country"),amount:Number(f.get("amount")),currency:f.get("currency"),receiver_name:f.get("receiver_name").trim(),receiver_phone:f.get("receiver_phone").trim(),province:f.get("province").trim(),city:f.get("city").trim()||null,destination_country:"افغانستان",destination_province:f.get("province").trim(),destination_city:f.get("city").trim()||null,description:f.get("description").trim()||null,receipt_url:receiptPath,tracking_code:code,status:"pending"};
-  const {error}=await db.from("remittance_requests").insert([row]);if(error){if(uploadedPath)await db.storage.from(BUCKET_NAME).remove([uploadedPath]);uploadedPath=null;throw new Error("ثبت اطلاعات انجام نشد: "+error.message);}
-  form.reset();if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;preview.src="";preview.style.display="none";document.getElementById("newTrackingCode").textContent=code;document.getElementById("remitCodeResult").classList.remove("hidden");showMessage("remitMessage","درخواست شما با موفقیت ثبت شد.","success");}catch(err){console.error(err);showMessage("topupMessage","ثبت سفارش انجام نشد: "+
- }catch(err){console.error(err);showMessage("remitMessage","ثبت درخواست انجام نشد: "+(err.message||"خطای نامشخص"),"error");}
- finally{btn.disabled=false;btn.textContent="ثبت درخواست حواله";}
+function makeCode(prefix="KB") {
+  return prefix + "-" + Date.now().toString().slice(-8) + "-" + Math.floor(100 + Math.random()*900);
+}
+function statusLabel(status) {
+  const s = String(status || "در انتظار بررسی").toLowerCase();
+  const map = {"pending":"در انتظار بررسی","completed":"تکمیل شده","approved":"تأیید شده","rejected":"رد شده","processing":"در حال انجام","در انتظار":"در انتظار بررسی"};
+  return map[s] || status || "در انتظار بررسی";
+}
+function formObject(form) {
+  const data = {};
+  new FormData(form).forEach((value,key) => { if (!(value instanceof File)) data[key] = value; });
+  return data;
+}
+async function loadPublicRates() {
+  const target = document.getElementById("ratesContent");
+  target.textContent = "در حال دریافت نرخ‌ها...";
+  if (!db) { target.textContent = "اتصال پایگاه داده برقرار نیست. لطفاً با پشتیبانی تماس بگیرید."; return; }
+  try {
+    const {data,error} = await db.from("exchange_rates").select("*").order("created_at",{ascending:false}).limit(20);
+    if (error) throw error;
+    if (!data || !data.length) { target.textContent = "هنوز نرخی ثبت نشده است."; return; }
+    target.innerHTML = "";
+    data.forEach(item => {
+      const line = document.createElement("div");
+      line.style.padding = "5px 0";
+      line.textContent = [item.title || item.currency || item.pair || "نرخ ارز", item.buy_rate ? "خرید: "+item.buy_rate : "", item.sell_rate ? "فروش: "+item.sell_rate : "", item.rate ? "نرخ: "+item.rate : ""].filter(Boolean).join(" | ");
+      target.appendChild(line);
+    });
+  } catch (error) {
+    console.error(error);
+    target.textContent = "دریافت نرخ ناموفق بود: " + (error.message || "خطای نامشخص");
+  }
+}
+async function uploadReceipt(file, code) {
+  if (!file || !db) return null;
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path = "receipts/" + code + "-" + Date.now() + "-" + safeName;
+  const {error} = await db.storage.from("remittance-receipts").upload(path,file,{upsert:false});
+  if (error) throw error;
+  return path;
+}
+document.getElementById("remitForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById("remitSubmit");
+  btn.disabled = true; btn.textContent = "در حال ثبت...";
+  try {
+    if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
+    const f = new FormData(this);
+    const code = makeCode("KBR");
+    const file = f.get("receipt");
+    let receiptPath = null;
+    if (file && file.size) receiptPath = await uploadReceipt(file,code);
+    const row = {
+      tracking_code: code,
+      sender_name: String(f.get("sender_name") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+      receiver_name: String(f.get("receiver_name") || "").trim(),
+      receiver_phone: String(f.get("receiver_phone") || "").trim(),
+      amount: Number(f.get("amount")),
+      currency: f.get("currency"),
+      destination: String(f.get("destination") || "").trim(),
+      description: String(f.get("description") || "").trim(),
+      receipt_path: receiptPath,
+      status: "pending"
+    };
+    const {error} = await db.from("remittance_requests").insert(row);
+    if (error) throw error;
+    showMessage("remitMessage","درخواست شما ثبت شد. کد پیگیری: " + code);
+    this.reset();
+  } catch (error) {
+    console.error(error);
+    showMessage("remitMessage","ثبت انجام نشد: " + (error.message || "خطای نامشخص") + "\nاگر خطای ستون یا دسترسی می‌بینید، ساختار جدول باید بررسی شود.",true);
+  } finally { btn.disabled = false; btn.textContent = "ثبت درخواست حواله"; }
 });
-document.getElementById("topupForm").addEventListener("submit",async e=>{
- e.preventDefault();const form=e.currentTarget,btn=document.getElementById("topupSubmit");btn.disabled=true;btn.textContent="در حال ثبت سفارش...";
- try{const f=new FormData(form);const row={customer_name:f.get("customer_name").trim(),phone:f.get("phone").trim(),country:f.get("country"),operator:f.get("operator").trim()||null,service_type:
+document.getElementById("topupForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById("topupSubmit");
+  btn.disabled = true; btn.textContent = "در حال ثبت سفارش...";
+  try {
+    if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
+    const f = new FormData(this);
+    const code = makeCode("KBT");
+    const row = {
+      tracking_code: code,
+      customer_name: String(f.get("customer_name") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+      country: f.get("country"),
+      target_phone: String(f.get("target_phone") || "").trim(),
+      service_type: f.get("service_type"),
+      package_name: String(f.get("package_name") || "").trim(),
+      amount: Number(f.get("amount") || 0),
+      status: "pending"
+    };
+    const {error} = await db.from("topup_orders").insert(row);
+    if (error) throw error;
+    showMessage("topupMessage","سفارش ثبت شد. کد پیگیری: " + code);
+    this.reset();
+  } catch (error) {
+    console.error(error);
+    showMessage("topupMessage","ثبت سفارش انجام نشد: " + (error.message || "خطای نامشخص") + "\nممکن است نام ستون‌های جدول با فرم متفاوت باشد.",true);
+  } finally { btn.disabled = false; btn.textContent = "ثبت سفارش شارژ"; }
+});
+async function trackRemittance() { await trackRecord("remittance_requests","trackMessage"); }
+async function trackTopup() { await trackRecord("topup_orders","trackMessage"); }
+async function trackRecord(table,messageId) {
+  const code = document.getElementById("trackCode").value.trim();
+  if (!code) { showMessage(messageId,"لطفاً کد پیگیری را وارد کنید.",true); return; }
+  if (!db) { showMessage(messageId,"اتصال پایگاه داده برقرار نیست.",true); return; }
+  try {
+    const {data,error} = await db.from(table).select("*").eq("tracking_code",code).maybeSingle();
+    if (error) throw error;
+    if (!data) { showMessage(messageId,"سفارشی با این کد پیدا نشد.",true); return; }
+    showMessage(messageId,"وضعیت سفارش: " + statusLabel(data.status) + (data.created_at ? "\nتاریخ ثبت: " + new Date(data.created_at).toLocaleString("fa-IR") : ""));
+  } catch (error) {
+    console.error(error);
+    showMessage(messageId,"پیگیری انجام نشد: " + (error.message || "خطای نامشخص"),true);
+  }
+}
+async function saveSimpleRequest(formId,table,messageId) {
+  const form = document.getElementById(formId);
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const button = form.querySelector("button[type='submit'],button:not([type])");
+    if (button) {button.disabled=true;button.textContent="در حال ارسال...";}
+    try {
+      if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
+      const values = formObject(form);
+      const code = makeCode("KBS");
+      values.tracking_code = code;
+      values.status = "pending";
+      const {error} = await db.from(table).insert(values);
+      if (error) throw error;
+      showMessage(messageId,"درخواست شما ارسال شد. کد پیگیری: "+code);
+      form.reset();
+    } catch(error) {
+      console.error(error);
+      showMessage(messageId,"ارسال انجام نشد: "+(error.message || "خطای نامشخص")+"\nبرای این خدمت هنوز جدول پایگاه داده بررسی نشده است؛ با پشتیبانی تماس بگیرید.",true);
+    } finally { if(button){button.disabled=false;button.textContent="ارسال درخواست";} }
+  });
+}
+saveSimpleRequest("travelForm","travel_requests","travelMessage");
+saveSimpleRequest("pubgForm","topup_orders","pubgMessage");
+saveSimpleRequest("cargoForm","cargo_requests","cargoMessage");
+</script>
+</body>
+</html>
