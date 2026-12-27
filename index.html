@@ -289,7 +289,7 @@ async function saveSimpleRequest(formId,table,messageId) {
     try {
       if (!db) throw new Error("اتصال پایگاه داده برقرار نیست.");
       const values = formObject(form);
-      const code = makeCode("KBS");
+      const code = makeCode(("KBS");
       values.tracking_code = code;
       values.status = "pending";
       const {error} = await db.from(table).insert(values);
@@ -299,12 +299,15 @@ async function saveSimpleRequest(formId,table,messageId) {
     } catch(error) {
       console.error(error);
       showMessage(messageId,"ارسال انجام نشد: "+(error.message || "خطای نامشخص")+"\nبرای این خدمت هنوز جدول پایگاه داده بررسی نشده است؛ با پشتیبانی تماس بگیرید.",true);
-    } finally { if(button){button.disabled=false;button.textContent="ارسال درخواست";} }
+    } finally { if(button){button.disabled=false;button.textContent=oldText;} }
   });
 }
 saveSimpleRequest("travelForm","travel_requests","travelMessage");
 saveSimpleRequest("pubgForm","topup_orders","pubgMessage");
 saveSimpleRequest("cargoForm","cargo_requests","cargoMessage");
+
+/* بارگذاری کارت‌ها هنگام باز شدن صفحه */
+loadBankCards();
 </script>
 </body>
 </html>
