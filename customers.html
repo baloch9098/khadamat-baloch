@@ -53,12 +53,37 @@ button:disabled{opacity:.5}
 <h3>📋 مشخصات مشتری</h3>
 <div id="selectedCustomer"></div>
 </div>
-
 <div class="section">
 <h3>💰 کیف پول مشتری</h3>
-<p class="small">
-واحدهای موردنظر: تومان، افغانی، دلار، لیره ترکیه و کالدار پاکستان.
-<br>
+
+<p id="walletCustomer">ابتدا یک مشتری انتخاب کنید.</p>
+
+<div id="walletBalances"></div>
+
+<h3>ثبت تراکنش جدید</h3>
+
+<select id="walletCurrency">
+<option value="TOMAN">تومان</option>
+<option value="AFN">افغانی</option>
+<option value="USD">دلار</option>
+<option value="TRY">لیر ترکیه</option>
+<option value="PKR">روپیه پاکستان</option>
+</select>
+
+<select id="walletDirection">
+<option value="credit">افزایش موجودی</option>
+<option value="debit">کاهش موجودی</option>
+</select>
+
+<input id="walletAmount" type="number" placeholder="مبلغ">
+
+<input id="walletDescription" placeholder="توضیحات تراکنش">
+
+<button onclick="adjustWallet()">ثبت تراکنش</button>
+
+<h3>📜 تاریخچه تراکنش‌ها</h3>
+<div id="walletHistory"></div>
+</div>
 اتصال موجودی و ثبت تراکنش پس از بررسی جدول‌های فعلی کیف پول فعال می‌شود.
 </p>
 <div id="walletMessage" class="small">
