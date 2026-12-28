@@ -220,6 +220,59 @@ saveSimpleRequest("travelForm","travel_requests","travelMessage");
 saveSimpleRequest("pubgForm","topup_orders","pubgMessage");
 saveSimpleRequest("cargoForm","cargo_requests","cargoMessage");
 document.addEventListener("DOMContentLoaded",loadBankCards);
+</script><section id="adminLoginPanel" class="panel" style="display:none;max-width:450px;margin:25px auto;padding:20px">
+  <h2>🔐 ورود مدیر خدمات بلوچ</h2>
+
+  <label>ایمیل مدیر</label>
+  <input id="adminEmail" type="email"
+    value="khdaynwrblwch8@gmail.com"
+    style="width:100%;padding:12px;margin:8px 0">
+
+  <label>رمز عبور</label>
+  <input id="adminPassword" type="password"
+    placeholder="رمز حساب Supabase"
+    style="width:100%;padding:12px;margin:8px 0">
+
+  <button type="button" onclick="adminLogin()"
+    style="width:100%;padding:13px;background:#0878cf;color:white;border:0;border-radius:8px">
+    ورود مدیر
+  </button>
+
+  <p id="adminLoginMessage"></p>
+</section>
+
+<script>
+const ADMIN_ID = "a2f24ec4-bfaa-47c9-828f-1e15c581edee";
+
+async function adminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminLoginMessage");
+
+  if (!db) {
+    message.textContent = "اتصال به Supabase برقرار نیست.";
+    return;
+  }
+
+  message.textContent = "در حال بررسی ورود...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error || !data.user || data.user.id !== ADMIN_ID) {
+    await db.auth.signOut();
+    message.textContent = "ایمیل یا رمز اشتباه است، یا حساب اجازه مدیریت ندارد.";
+    return;
+  }
+
+  message.textContent = "ورود مدیر موفق بود.";
+  document.getElementById("adminPassword").value = "";
+}
 </script>
+
+</body>
+</html>
 </body>
 </html>
