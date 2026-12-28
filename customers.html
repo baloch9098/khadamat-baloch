@@ -4,203 +4,274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مدیریت مشتریان خدمات بلوچ</title>
+<meta name="theme-color" content="#0756a5">
+<title>مدیریت مشتریان | خدمات بلوچ</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Tahoma;background:#edf4fc;margin:0;padding:12px}
-.box{max-width:700px;margin:20px auto;background:white;padding:18px;border-radius:15px}
+*{box-sizing:border-box}
+body{font-family:Tahoma;background:#edf4fc;margin:0;padding:12px;color:#222}
+.box{max-width:750px;margin:20px auto;background:white;padding:18px;border-radius:15px}
 h2,h3{color:#0756a5}
-input,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border:1px solid #ccc;border-radius:8px;font-family:Tahoma}
+input,button{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-family:Tahoma}
 button{background:#0756a5;color:white;border:0;font-weight:bold}
-.item{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:10px}
-.item img{width:85px;height:85px;object-fit:cover;border-radius:10px}
-.red{background:#b83232}
+button:disabled{opacity:.5}
+.customer{border:1px solid #ddd;padding:13px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+.customer img{width:110px;height:110px;object-fit:cover;border-radius:12px;display:block;margin:10px 0}
+.section{border-top:2px solid #e4edf8;margin-top:22px;padding-top:15px}
+.small{color:#666;font-size:13px;line-height:1.9}
 .green{background:#16834a}
-#app{display:none}
+.red{background:#b83232}
+.gray{background:#666}
+#message{padding:10px;background:#f1f5f9;border-radius:8px;line-height:1.8}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <div class="box">
 <h2 style="text-align:center">خدمات بلوچ</h2>
+<p>مدیریت پروفایل مشتریان و کیف پول</p>
+
 <div id="login">
 <h3>ورود مدیر</h3>
 <input id="email" type="email" placeholder="ایمیل مدیر">
 <input id="password" type="password" placeholder="رمز عبور">
-<button onclick="login()">ورود</button>
+<button onclick="login()">ورود به مدیریت مشتریان</button>
 </div>
 
-<div id="app">
-<h3>ثبت مشتری جدید</h3>
-<input id="name" placeholder="نام و نام خانوادگی">
-<input id="phone" placeholder="شماره تماس">
-<input id="photo" type="file" accept="image/*">
-<button class="green" onclick="addCustomer()">ثبت مشتری</button>
-<p id="message"></p>
+<div id="panel" hidden>
 
-<h3>فهرست مشتریان</h3>
-<input id="search" placeholder="جستجو با نام، شماره یا کد مشتری" oninput="showCustomers()">
-<button onclick="showCustomers()">به‌روزرسانی فهرست</button>
-<div id="list">در حال بارگذاری...</div>
-<button class="red" onclick="logout()">خروج</button>
+<div class="section">
+<h3>👤 پروفایل مشتریان</h3>
+<input id="search" placeholder="جست‌وجو نام، شماره یا کد مشتری" oninput="filterCustomers()">
+<button onclick="loadCustomers()">تازه‌سازی مشتریان</button>
+<p id="message">در حال دریافت اطلاعات...</p>
+<div id="customers"></div>
+</div>
+
+<div class="section" id="profileSection" hidden>
+<h3>📋 مشخصات مشتری</h3>
+<div id="selectedCustomer"></div>
+</div>
+
+<div class="section">
+<h3>💰 کیف پول مشتری</h3>
+<p class="small">
+واحدهای موردنظر: تومان، افغانی، دلار، لیره ترکیه و کالدار پاکستان.
+<br>
+اتصال موجودی و ثبت تراکنش پس از بررسی جدول‌های فعلی کیف پول فعال می‌شود.
+</p>
+<div id="walletMessage" class="small">
+برای جلوگیری از تغییر اشتباه موجودی، فعلاً عملیات افزایش و کاهش موجودی غیرفعال است.
+</div>
+</div>
+
+<button class="red" onclick="logout()">خروج از پنل</button>
 </div>
 </div>
 
 <script>
-const db=supabase.createClient(
-"https://hxzwauvcxwktdnystejn.supabase.co",
-"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK"
-);
+const SB_URL="https://hxzwauvcxwktdnystejn.supabase.co";
+const SB_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const db=supabase.createClient(SB_URL,SB_KEY);
 
-let customers=[];
-
-function msg(t){document.getElementById('message').textContent=t;}
-
-async function checkAdmin(){
- const {data,error}=await db.rpc('is_admin');
- if(error || data!==true){
-  document.getElementById('app').style.display='none';
-  document.getElementById('login').style.display='block';
-  return false;
- }
- document.getElementById('login').style.display='none';
- document.getElementById('app').style.display='block';
- await showCustomers();
- return true;
-}
+let allCustomers=[];
 
 async function login(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
- if(!email || !password){alert('ایمیل و رمز را وارد کن');return;}
+
+ if(!email || !password){
+  alert('ایمیل و رمز عبور را وارد کنید');
+  return;
+ }
+
  const {error}=await db.auth.signInWithPassword({email,password});
- if(error){alert('خطا: '+error.message);return;}
- if(!await checkAdmin()){
+
+ if(error){
+  alert('خطا در ورود: '+error.message);
+  return;
+ }
+
+ await checkAdmin();
+}
+
+async function checkAdmin(){
+ const {data:sessionData}=await db.auth.getSession();
+
+ if(!sessionData.session){
+  document.getElementById('login').hidden=false;
+  document.getElementById('panel').hidden=true;
+  return false;
+ }
+
+ const {data,error}=await db.rpc('is_admin');
+
+ if(error || data!==true){
   await db.auth.signOut();
-  alert('این حساب مدیر نیست');
- }
-}
-
-async function addCustomer(){
- const name=document.getElementById('name').value.trim();
- const phone=document.getElementById('phone').value.trim();
- const file=document.getElementById('photo').files[0];
- if(!name || !phone){alert('نام و شماره تماس را وارد کن');return;}
-
- const btn=document.querySelector('.green');
- btn.disabled=true;
- msg('در حال ثبت مشتری...');
-
- const code='KB-'+Date.now().toString().slice(-9);
- let photoUrl=null;
-
- if(file){
-  const path=code+'/'+Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-  const {error}=await db.storage.from('customer-photos').upload(path,file);
-  if(error){
-   btn.disabled=false;
-   msg('خطای عکس: '+error.message);
-   return;
-  }
-  photoUrl=path;
+  document.getElementById('login').hidden=false;
+  document.getElementById('panel').hidden=true;
+  alert('این حساب دسترسی مدیریت ندارد');
+  return false;
  }
 
- const {error}=await db.from('customers').insert({
-  full_name:name,
-  phone:phone,
-  customer_code:code,
-  photo_url:photoUrl
- });
+ document.getElementById('login').hidden=true;
+ document.getElementById('panel').hidden=false;
 
- btn.disabled=false;
- if(error){msg('خطای ثبت: '+error.message);return;}
-
- document.getElementById('name').value='';
- document.getElementById('phone').value='';
- document.getElementById('photo').value='';
- msg('مشتری با موفقیت ثبت شد. کد: '+code);
- await showCustomers();
+ await loadCustomers();
+ return true;
 }
 
-async function showCustomers(){
- const area=document.getElementById('list');
- area.textContent='در حال دریافت فهرست...';
-
- const {data,error}=await db.from('customers')
- .select('full_name,phone,customer_code,photo_url,created_at')
- .order('created_at',{ascending:false});
-
- if(error){area.textContent='خطا: '+error.message;return;}
- customers=data||[];
- const q=document.getElementById('search').value.trim().toLowerCase();
- const found=customers.filter(c=>
-  [c.full_name,c.phone,c.customer_code].some(v=>
-   String(v||'').toLowerCase().includes(q)
-  )
- );
+async function loadCustomers(){
+ const area=document.getElementById('customers');
+ const message=document.getElementById('message');
 
  area.innerHTML='';
- if(!found.length){area.textContent='مشتری پیدا نشد';return;}
+ message.textContent='در حال دریافت مشتریان...';
 
- for(const c of found){
+ const {data,error}=await db
+  .from('customer_profiles')
+  .select('id,auth_user_id,customer_code,full_name,phone,photo_url,created_at')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  message.textContent='خطا در دریافت مشتریان: '+error.message;
+  return;
+ }
+
+ allCustomers=data||[];
+
+ if(!allCustomers.length){
+  message.textContent='هنوز مشتری ثبت نشده است.';
+  return;
+ }
+
+ message.textContent='تعداد مشتریان: '+allCustomers.length;
+ renderCustomers(allCustomers);
+}
+
+async function renderCustomers(list){
+ const area=document.getElementById('customers');
+ area.innerHTML='';
+
+ for(const c of list){
   const div=document.createElement('div');
-  div.className='item';
+  div.className='customer';
 
-  const title=document.createElement('b');
-  title.textContent=c.full_name;
+  const title=document.createElement('h3');
+  title.textContent=c.full_name||'بدون نام';
   div.appendChild(title);
 
   const info=document.createElement('p');
-  info.textContent='شماره: '+c.phone+' | کد: '+c.customer_code;
+  info.textContent='کد مشتری: '+(c.customer_code||'-');
   div.appendChild(info);
 
+  const phone=document.createElement('p');
+  phone.textContent='شماره تماس: '+(c.phone||'-');
+  div.appendChild(phone);
+
+  const date=document.createElement('p');
+  date.textContent='تاریخ ثبت: '+(
+   c.created_at?
+   new Date(c.created_at).toLocaleString('fa-IR'):'-'
+  );
+  div.appendChild(date);
+
   if(c.photo_url){
-   const {data}=await db.storage.from('customer-photos')
-    .createSignedUrl(c.photo_url,3600);
-   if(data?.signedUrl){
-    const img=document.createElement('img');
-    img.src=data.signedUrl;
-    div.appendChild(img);
+   const img=document.createElement('img');
+   img.alt='عکس پروفایل مشتری';
+   img.src='';
+
+   const path=getPhotoPath(c.photo_url);
+
+   if(path){
+    const {data:photo,error:photoError}=await db.storage
+     .from('customer-photos')
+     .createSignedUrl(path,3600);
+
+    if(!photoError && photo && photo.signedUrl){
+     img.src=photo.signedUrl;
+     div.appendChild(img);
+    }else{
+     const note=document.createElement('p');
+     note.className='small';
+     note.textContent='عکس مشتری قابل دریافت نیست: '+(photoError?.message||'');
+     div.appendChild(note);
+    }
    }
   }
 
-  const edit=document.createElement('button');
-  edit.textContent='ویرایش مشتری';
-  edit.onclick=()=>editCustomer(c);
-  div.appendChild(edit);
-
-  const del=document.createElement('button');
-  del.textContent='حذف مشتری';
-  del.className='red';
-  del.onclick=()=>deleteCustomer(c);
-  div.appendChild(del);
+  const btn=document.createElement('button');
+  btn.textContent='مشاهده پروفایل و انتخاب مشتری';
+  btn.onclick=()=>showCustomer(c);
+  div.appendChild(btn);
 
   area.appendChild(div);
  }
 }
 
-async function editCustomer(c){
- const name=prompt('نام جدید:',c.full_name);
- if(name===null)return;
- const phone=prompt('شماره جدید:',c.phone);
- if(phone===null)return;
- if(!name.trim() || !phone.trim()){alert('نام و شماره خالی نباشد');return;}
+function getPhotoPath(url){
+ if(!url)return null;
 
- const {error}=await db.from('customers').update({
-  full_name:name.trim(),phone:phone.trim()
- }).eq('customer_code',c.customer_code);
+ const marker='/customer-photos/';
 
- if(error){alert('خطا: '+error.message);return;}
- alert('اطلاعات ویرایش شد');
- await showCustomers();
+ if(url.includes(marker)){
+  return decodeURIComponent(
+   url.split(marker).pop().split('?')[0]
+  );
+ }
+
+ if(!url.startsWith('http')){
+  return url.replace(/^\/+/,'');
+ }
+
+ return null;
 }
 
-async function deleteCustomer(c){
- if(!confirm('مشتری '+c.full_name+' حذف شود؟'))return;
- const {error}=await db.from('customers')
- .delete().eq('customer_code',c.customer_code);
- if(error){alert('خطا: '+error.message);return;}
- alert('مشتری حذف شد');
- await showCustomers();
+function showCustomer(c){
+ const section=document.getElementById('profileSection');
+ const area=document.getElementById('selectedCustomer');
+
+ section.hidden=false;
+ area.innerHTML='';
+
+ const fields=[
+  ['نام مشتری',c.full_name],
+  ['کد مشتری',c.customer_code],
+  ['شماره تماس',c.phone],
+  ['شناسه پروفایل',c.id],
+  ['شناسه حساب کاربری',c.auth_user_id],
+  ['تاریخ ثبت',c.created_at?new Date(c.created_at).toLocaleString('fa-IR'):'-']
+ ];
+
+ for(const item of fields){
+  const p=document.createElement('p');
+  p.textContent=item[0]+': '+(item[1]||'-');
+  area.appendChild(p);
+ }
+
+ document.getElementById('walletMessage').textContent=
+  'مشتری انتخاب‌شده: '+(c.full_name||'بدون نام')+
+  ' | کد مشتری: '+(c.customer_code||'-')+
+  '. برای فعال‌سازی کیف پول باید ساختار جدول‌های موجود بررسی شود.';
+
+ section.scrollIntoView({behavior:'smooth'});
+}
+
+function filterCustomers(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+
+ const filtered=allCustomers.filter(c=>{
+  return [
+   c.full_name,
+   c.phone,
+   c.customer_code
+  ].some(v=>String(v||'').toLowerCase().includes(q));
+ });
+
+ renderCustomers(filtered);
+ document.getElementById('message').textContent=
+  'تعداد نتایج: '+filtered.length;
 }
 
 async function logout(){
@@ -209,8 +280,7 @@ async function logout(){
 }
 
 (async()=>{
- const {data}=await db.auth.getSession();
- if(data.session)await checkAdmin();
+ await checkAdmin();
 })();
 </script>
 </body>
