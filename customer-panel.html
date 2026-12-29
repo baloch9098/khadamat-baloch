@@ -1,282 +1,92 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#063b78">
 <title>پنل مشتریان | خدمات بلوچ</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 16px;
-  background: #edf4fc;
-  color: #17324d;
-  font-family: Tahoma, Arial, sans-serif;
-}
-
-.wrap {
-  max-width: 480px;
-  margin: 25px auto;
-}
-
-header {
-  background: linear-gradient(135deg,#063b78,#0878cf);
-  color: white;
-  padding: 25px 15px;
-  text-align: center;
-  border-radius: 17px;
-  margin-bottom: 18px;
-}
-
-header h1 {
-  margin: 0 0 9px;
-  font-size: 24px;
-}
-
-header p {
-  margin: 5px 0;
-  font-size: 13px;
-}
-
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #0000000c;
-  margin-bottom: 15px;
-}
-
-h2 {
-  color: #063b78;
-  font-size: 19px;
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  font-size: 13px;
-  margin: 14px 0 7px;
-}
-
-input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd9e8;
-  border-radius: 9px;
-  font-family: inherit;
-  font-size: 14px;
-}
-
-input:focus {
-  outline: none;
-  border-color: #0878cf;
-}
-
-.btn {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin-top: 15px;
-  border: none;
-  border-radius: 9px;
-  background: #0878cf;
-  color: white;
-  font-family: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.btn:disabled {
-  opacity: .6;
-}
-
-.secondary {
-  background: #e8f0f8;
-  color: #17466e;
-}
-
-.result {
-  display: none;
-  padding: 12px;
-  margin-top: 14px;
-  border-radius: 9px;
-  font-size: 13px;
-  line-height: 1.9;
-  overflow-wrap: anywhere;
-}
-
-.error {
-  display: block;
-  background: #fff0f0;
-  color: #a32626;
-}
-
-.success {
-  display: block;
-  background: #e5f8ed;
-  color: #17683b;
-}
-
-#dashboard {
-  display: none;
-}
-
-.profile-item {
-  padding: 12px;
-  margin-top: 10px;
-  background: #f1f6fc;
-  border-radius: 9px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.profile-item strong {
-  color: #063b78;
-}
-
-.customer-code {
-  background: #e5f2ff;
-  color: #07508b;
-  text-align: center;
-  padding: 15px;
-  border-radius: 10px;
-  font-size: 18px;
-  font-weight: bold;
-  direction: ltr;
-}
-
-footer {
-  text-align: center;
-  color: #71849a;
-  font-size: 12px;
-  margin: 20px 0;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#edf4fc;color:#17324d;font-family:Tahoma,Arial}
+.wrap{max-width:480px;margin:25px auto}
+header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;padding:25px;text-align:center;border-radius:17px;margin-bottom:18px}
+.card{background:white;padding:20px;border-radius:15px;margin-bottom:15px}
+h2{color:#063b78;font-size:19px}
+label{display:block;font-size:13px;margin:14px 0 7px}
+input{width:100%;padding:13px;border:1px solid #cbd9e8;border-radius:9px;font-size:16px}
+.btn{display:block;width:100%;padding:13px;margin-top:15px;border:0;border-radius:9px;background:#0878cf;color:white;font-size:14px}
+.secondary{background:#e8f0f8;color:#17466e}
+.result{display:none;padding:12px;margin-top:14px;border-radius:9px;font-size:13px;line-height:1.9}
+.error{display:block;background:#fff0f0;color:#a32626}
+.success{display:block;background:#e5f8ed;color:#17683b}
+#dashboard{display:none}
+.profile-item{padding:12px;margin-top:10px;background:#f1f6fc;border-radius:9px;font-size:14px}
+.customer-code{background:#e5f2ff;color:#07508b;text-align:center;padding:15px;border-radius:10px;font-size:18px}
+footer{text-align:center;color:#71849a;font-size:12px;margin:20px}
 </style>
 </head>
-
 <body>
-
 <div class="wrap">
-
 <header>
-  <h1>خدمات بلوچ</h1>
-  <p>اعتماد شما، اعتبار ماست</p>
-  <p>پنل اختصاصی مشتریان</p>
+<h1>خدمات بلوچ</h1>
+<p>اعتماد شما، اعتبار ماست</p>
+<p>پنل اختصاصی مشتریان</p>
 </header>
 
-<!-- فرم ورود -->
 <section class="card" id="loginBox">
-
-  <h2>ورود مشتری</h2>
-
-  <p style="font-size:13px;line-height:1.9">
-    کد اختصاصی مشتری و رمز عبور خود را وارد کنید.
-  </p>
-
-  <form id="loginForm">
-
-    <label for="customerCode">کد مشتری</label>
-    <input
-      id="customerCode"
-      type="text"
-      placeholder="مثلاً KB1001"
-      autocomplete="username"
-      required
-    >
-
-    <label for="customerPassword">رمز عبور</label>
-    <input
-      id="customerPassword"
-      type="password"
-      placeholder="رمز عبور حساب"
-      autocomplete="current-password"
-      required
-    >
-
-    <button class="btn" id="loginButton" type="submit">
-      ورود به حساب
-    </button>
-
-  </form>
-
-  <div id="loginResult" class="result"></div>
-
-  <button class="btn secondary" type="button"
-    onclick="location.href='customer-register.html'">
-    ثبت‌نام مشتری جدید
-  </button>
-
-  <button class="btn secondary" type="button"
-    onclick="location.href='index.html'">
-    بازگشت به صفحه اصلی
-  </button>
-
+<h2>ورود مشتری</h2>
+<p>شماره موبایل و رمز ۴ رقمی را وارد کنید.</p>
+<form id="loginForm">
+<label>شماره موبایل</label>
+<input id="customerPhone" type="tel" placeholder="شماره موبایل" required>
+<label>رمز ۴ رقمی</label>
+<input id="customerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
+<button class="btn" id="loginButton" type="submit">ورود به حساب</button>
+</form>
+<div id="loginResult" class="result"></div>
+<button class="btn secondary" onclick="location.href='customer-register.html'">ثبت‌نام مشتری جدید</button>
+<button class="btn secondary" onclick="location.href='index.html'">بازگشت به صفحه اصلی</button>
 </section>
 
-<!-- پنل مشتری -->
 <section class="card" id="dashboard">
+<h2>حساب مشتری من</h2>
+<div class="customer-code" id="profileCode">-</div>
 
-  <h2>حساب مشتری من</h2>
-
-  <div class="customer-code" id="profileCode">
-    در حال دریافت کد مشتری...
-  </div>
-
-  <div class="profile-item">
-    <strong>نام و نام خانوادگی:</strong>
-    <span id="profileName">-</span>
-  </div>
-
-  <div class="profile-item">
-    <strong>شماره موبایل:</strong>
-    <span id="profilePhone">-</span>
-  </div>
-
-  <div class="profile-item">
-    <strong>وضعیت حساب:</strong>
-    <span>فعال</span>
-  </div>
-
-  <div id="profileResult" class="result"></div>
-
-  <button class="btn" type="button"
-    onclick="location.href='index.html'">
-    مشاهده خدمات
-  </button>
-
-  <button class="btn secondary" id="logoutButton" type="button">
-    خروج از حساب
-  </button>
-
-</section>
-
-<footer>
-  خدمات بلوچ | پشتیبانی مشتریان
-</footer>
-
+<div class="profile-item">
+<strong>نام و نام خانوادگی:</strong>
+<span id="profileName">-</span>
 </div>
 
-<!-- ادامه کد در بخش دوم --><script>
-const SUPABASE_URL =
-  "https://hxzwauvcxwktdnystejn.supabase.co";
+<div class="profile-item">
+<strong>شماره موبایل:</strong>
+<span id="profilePhone">-</span>
+</div>
 
-const SUPABASE_KEY =
-  "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+<div class="profile-item">
+<strong>وضعیت حساب:</strong>
+<span>فعال</span>
+</div>
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+<div id="profileResult" class="result"></div>
 
-const loginForm = document.getElementById("loginForm");
-const loginButton = document.getElementById("loginButton");
+<button class="btn" onclick="location.href='index.html'">مشاهده خدمات</button>
+<button class="btn secondary" id="logoutButton">خروج از حساب</button>
+</section>
+
+<footer>خدمات بلوچ | پشتیبانی مشتریان</footer>
+</div>
+</body>
+</html>
+
+<script>
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("loginForm");
+const button = document.getElementById("loginButton");
 
 function showMessage(id, message, success = false) {
   const box = document.getElementById(id);
@@ -284,27 +94,19 @@ function showMessage(id, message, success = false) {
   box.className = "result " + (success ? "success" : "error");
 }
 
-function normalizeCustomerCode(code) {
-  return code.trim().toUpperCase();
-}
-
-loginForm.addEventListener("submit", async function(event) {
+form.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  const customerCode = normalizeCustomerCode(
-    document.getElementById("customerCode").value
-  );
+  const phone = document.getElementById("customerPhone").value.trim();
+  const pin = document.getElementById("customerPin").value.trim();
 
-  const password =
-    document.getElementById("customerPassword").value;
-
-  if (!customerCode || !password) {
-    showMessage("loginResult", "کد مشتری و رمز عبور را وارد کنید.");
+  if (!/^[0-9]{4}$/.test(pin)) {
+    showMessage("loginResult", "رمز باید دقیقاً ۴ رقم باشد.");
     return;
   }
 
-  loginButton.disabled = true;
-  loginButton.textContent = "در حال ورود...";
+  button.disabled = true;
+  button.textContent = "در حال ورود...";
 
   try {
     const response = await fetch(
@@ -313,97 +115,67 @@ loginForm.addEventListener("submit", async function(event) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": SUPABASE_KEY
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
         },
-        body: JSON.stringify({
-          customer_code: customerCode,
-          password: password
-        })
+        body: JSON.stringify({phone: phone, pin: pin})
       }
     );
 
     const data = await response.json();
 
     if (!response.ok || data.error || data.success === false) {
-      throw new Error(
-        data.message || data.error || "ورود انجام نشد."
-      );
+      throw new Error(data.message || data.error || "شماره یا رمز اشتباه است.");
     }
 
     if (!data.access_token || !data.refresh_token) {
-      throw new Error("اطلاعات ورود از سرور کامل دریافت نشد.");
+      throw new Error("اطلاعات ورود کامل دریافت نشد.");
     }
 
-    const { error: sessionError } =
-      await db.auth.setSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token
-      });
+    const {error} = await db.auth.setSession({
+      access_token: data.access_token,
+      refresh_token: data.refresh_token
+    });
 
-    if (sessionError) throw sessionError;
+    if (error) throw error;
 
-    const userId =
-      data.user?.id ||
-      data.data?.user?.id;
+    const {data: userData, error: userError} = await db.auth.getUser();
+    if (userError) throw userError;
 
-    if (!userId) {
-      throw new Error("شناسه حساب مشتری دریافت نشد.");
-    }
-
-    await loadCustomer(userId);
+    await loadCustomer(userData.user.id);
 
   } catch (error) {
-    showMessage(
-      "loginResult",
-      "خطا: " + error.message
-    );
-
-    loginButton.disabled = false;
-    loginButton.textContent = "ورود به حساب";
+    showMessage("loginResult", "خطا: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "ورود به حساب";
   }
 });
 
 async function loadCustomer(userId) {
-  const { data, error } = await db
+  const {data, error} = await db
     .from("customer_profiles")
     .select("customer_code,full_name,phone")
     .eq("auth_user_id", userId)
     .maybeSingle();
 
-  if (error) {
-    throw error;
-  }
+  if (error) throw error;
+  if (!data) throw new Error("اطلاعات مشتری پیدا نشد.");
 
-  if (!data) {
-    throw new Error("اطلاعات مشتری پیدا نشد.");
-  }
-
-  document.getElementById("profileCode").textContent =
-    data.customer_code || "-";
-
-  document.getElementById("profileName").textContent =
-    data.full_name || "-";
-
-  document.getElementById("profilePhone").textContent =
-    data.phone || "-";
+  document.getElementById("profileCode").textContent = data.customer_code || "-";
+  document.getElementById("profileName").textContent = data.full_name || "-";
+  document.getElementById("profilePhone").textContent = data.phone || "-";
 
   document.getElementById("loginBox").style.display = "none";
   document.getElementById("dashboard").style.display = "block";
 }
 
-document.getElementById("logoutButton")
-  .addEventListener("click", async function() {
-
-    const { error } = await db.auth.signOut();
-
-    if (error) {
-      alert("خروج انجام نشد: " + error.message);
-      return;
-    }
-
-    location.reload();
-  });
+document.getElementById("logoutButton").addEventListener("click", async function() {
+  const {error} = await db.auth.signOut();
+  if (error) {
+    alert("خروج انجام نشد: " + error.message);
+    return;
+  }
+  location.reload();
+});
 </script>
-
-</body>
-</html>
