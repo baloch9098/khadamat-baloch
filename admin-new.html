@@ -221,3 +221,305 @@ th {
 }
 </style>
 </head>
+<body>
+
+<header>
+  <h1>خدمات بلوچ</h1>
+  <p>پنل مدیریت مرکزی</p>
+  <p>اعتماد شما، اعتبار ماست</p>
+</header>
+
+<div class="container">
+
+<div id="message"></div>
+
+<!-- ورود مدیر -->
+<section id="loginPanel" class="panel">
+  <h2>🔐 ورود مدیر</h2>
+
+  <label>ایمیل مدیر</label>
+  <input
+    type="email"
+    id="adminEmail"
+    placeholder="ایمیل مدیر را وارد کنید"
+    autocomplete="username"
+  >
+
+  <label>رمز عبور</label>
+  <input
+    type="password"
+    id="adminPassword"
+    placeholder="رمز عبور"
+    autocomplete="current-password"
+  >
+
+  <button class="btn full" type="button" onclick="adminLogin()">
+    ورود به پنل مدیریت
+  </button>
+</section>
+
+<!-- داشبورد -->
+<section id="dashboard" class="hidden">
+
+  <div class="panel">
+    <h2>📊 داشبورد مدیریت</h2>
+    <div class="info">
+      به پنل مدیریت خدمات بلوچ خوش آمدید.
+    </div>
+
+    <div class="menu">
+      <button onclick="showSection('customersSection')">
+        👥 مشتریان
+      </button>
+
+      <button onclick="showSection('ratesSection')">
+        💱 نرخ ارز
+      </button>
+
+      <button onclick="showSection('remittanceSection')">
+        💸 حواله‌ها
+      </button>
+
+      <button onclick="showSection('profileSection')">
+        👤 حساب مدیر
+      </button>
+    </div>
+
+    <button class="btn-red full" onclick="adminLogout()">
+      خروج از حساب مدیر
+    </button>
+  </div>
+
+  <!-- مشتریان -->
+  <section id="customersSection" class="panel hidden">
+    <h2>👥 مدیریت مشتریان</h2>
+
+    <input
+      id="customerSearch"
+      type="search"
+      placeholder="جستجوی نام، شماره یا کد مشتری"
+      oninput="searchCustomers()"
+    >
+
+    <button class="btn full" onclick="loadCustomers()">
+      بارگذاری مشتریان
+    </button>
+
+    <div id="customersList"></div>
+  </section>
+
+  <!-- نرخ ارز -->
+  <section id="ratesSection" class="panel hidden">
+    <h2>💱 مدیریت نرخ ارز</h2>
+
+    <div id="ratesList"></div>
+
+    <button class="btn full" onclick="loadRates()">
+      بارگذاری نرخ‌ها
+    </button>
+  </section>
+
+  <!-- حواله -->
+  <section id="remittanceSection" class="panel hidden">
+    <h2>💸 مدیریت حواله‌ها</h2>
+
+    <button class="btn full" onclick="loadRemittances()">
+      مشاهده حواله‌ها
+    </button>
+
+    <div id="remittanceList"></div>
+  </section>
+
+  <!-- حساب مدیر -->
+  <section id="profileSection" class="panel hidden">
+    <h2>👤 حساب مدیر</h2>
+    <div id="adminProfile"></div>
+  </section>
+
+</section>
+
+</div><script>
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+
+// کلید عمومی پروژه Supabase را اینجا قرار بده
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+let allCustomers = [];
+
+function showMessage(message, success = false) {
+  const box = document.getElementById("message");
+  box.style.display = "block";
+  box.style.background = success ? "#e4f7eb" : "#ffe9e9";
+  box.style.color = success ? "#14733e" : "#a52222";
+  box.textContent = message;
+}
+
+function showSection(id) {
+  document.querySelectorAll(
+    "#dashboard > section"
+  ).forEach(section => section.classList.add("hidden"));
+
+  document.getElementById(id).classList.remove("hidden");
+}
+
+async function adminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  if (!email || !password) {
+    showMessage("ایمیل و رمز عبور را وارد کنید.");
+    return;
+  }
+
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const { data: admin, error: adminError } = await db
+      .from("admin_users")
+      .select("user_id, role")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (adminError) throw adminError;
+
+    if (!admin) {
+      await db.auth.signOut();
+      throw new Error("این حساب دسترسی مدیریت ندارد.");
+    }
+
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    document.getElementById("adminProfile").textContent =
+      "ایمیل مدیر: " + data.user.email +
+      " | نقش: " + admin.role;
+
+    showMessage("ورود مدیر موفق بود.", true);
+
+  } catch (error) {
+    showMessage(error.message || "خطا در ورود مدیر");
+  }
+}
+
+async function adminLogout() {
+  await db.auth.signOut();
+  location.reload();
+}
+
+async function checkSession() {
+  const { data } = await db.auth.getSession();
+
+  if (!data.session) return;
+
+  const { data: admin, error } = await db
+    .from("admin_users")
+    .select("user_id, role")
+    .eq("user_id", data.session.user.id)
+    .maybeSingle();
+
+  if (error || !admin) {
+    await db.auth.signOut();
+    return;
+  }
+
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  document.getElementById("adminProfile").textContent =
+    "ایمیل مدیر: " + data.session.user.email +
+    " | نقش: " + admin.role;
+}
+
+async function loadCustomers() {
+  const list = document.getElementById("customersList");
+  list.textContent = "در حال دریافت اطلاعات...";
+
+  try {
+    const { data, error } = await db
+      .from("customers")
+      .select("*")
+      .limit(200);
+
+    if (error) throw error;
+
+    allCustomers = data || [];
+    renderCustomers(allCustomers);
+
+  } catch (error) {
+    list.textContent = "خطا در دریافت مشتریان: " + error.message;
+  }
+}
+
+function renderCustomers(customers) {
+  const list = document.getElementById("customersList");
+  list.innerHTML = "";
+
+  if (!customers.length) {
+    list.textContent = "مشتری‌ای پیدا نشد.";
+    return;
+  }
+
+  customers.forEach(customer => {
+    const card = document.createElement("div");
+    card.className = "customer-card";
+
+    const name = customer.full_name ||
+      customer.name || "بدون نام";
+
+    const code = customer.customer_code ||
+      customer.code || "ثبت نشده";
+
+    const phone = customer.phone ||
+      customer.mobile || "ثبت نشده";
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const codeText = document.createElement("p");
+    codeText.textContent = "کد مشتری: " + code;
+
+    const phoneText = document.createElement("p");
+    phoneText.textContent = "شماره: " + phone;
+
+    card.append(title, codeText, phoneText);
+    list.appendChild(card);
+  });
+}
+
+function searchCustomers() {
+  const query = document
+    .getElementById("customerSearch")
+    .value.trim().toLowerCase();
+
+  const filtered = allCustomers.filter(customer =>
+    JSON.stringify(customer).toLowerCase().includes(query)
+  );
+
+  renderCustomers(filtered);
+}
+
+async function loadRates() {
+  document.getElementById("ratesList").textContent =
+    "ساختار جدول نرخ ارز هنوز باید بررسی شود.";
+}
+
+async function loadRemittances() {
+  document.getElementById("remittanceList").textContent =
+    "ساختار جدول حواله‌ها هنوز باید بررسی شود.";
+}
+
+checkSession();
+</script>
+
+</body>
+</html>
