@@ -2,810 +2,222 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>پنل مدیریت خدمات بلوچ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت | خدمات بلوچ</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
-font-family:Tahoma,Arial,sans-serif;
-background:#edf4fc;
-margin:0;
-padding:12px;
-color:#17324d
+* {
+  box-sizing: border-box;
 }
-.box{max-width:850px;margin:15px auto}
-.header{
-background:linear-gradient(120deg,#063b78,#0878cf);
-color:white;
-padding:22px;
-border-radius:16px;
-text-align:center;
-margin-bottom:18px
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #edf3fa;
+  color: #17324d;
 }
-.panel{
-background:white;
-padding:16px;
-border-radius:14px;
-margin-bottom:16px;
-box-shadow:0 3px 12px #0000000c
+
+header {
+  background: linear-gradient(135deg,#063b78,#0878cf);
+  color: white;
+  padding: 22px 15px;
+  text-align: center;
+  border-radius: 0 0 20px 20px;
 }
-h2,h3{margin-top:0}
-input,select,textarea{
-width:100%;
-padding:12px;
-margin:7px 0 12px;
-border:1px solid #ccd9e8;
-border-radius:9px;
-font-family:Tahoma;
-font-size:14px;
-background:white
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
 }
-textarea{min-height:75px}
-button{
-border:0;
-border-radius:9px;
-padding:12px 16px;
-background:#0878cf;
-color:white;
-font-family:Tahoma;
-font-size:14px;
-cursor:pointer;
-margin:4px 0
+
+header p {
+  margin: 10px 0 0;
+  font-size: 13px;
 }
-button:hover{opacity:.9}
-button.danger{background:#d94343}
-button.gray{background:#60758b}
-button.green{background:#16834b}
-button.full{width:100%}
-.small{font-size:12px;color:#718096}
-.message{
-padding:10px;
-border-radius:8px;
-margin:8px 0;
-background:#edf4fc;
-overflow-wrap:anywhere
+
+.container {
+  width: 94%;
+  max-width: 1000px;
+  margin: 20px auto;
 }
-.item{
-border:1px solid #e1e9f2;
-border-radius:10px;
-padding:12px;
-margin:10px 0;
-background:#fbfdff;
-overflow-wrap:anywhere
+
+.panel {
+  background: white;
+  padding: 18px;
+  margin-bottom: 15px;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #0000000d;
 }
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1;min-width:120px}
-.hidden{display:none!important}
-hr{
-border:0;
-border-top:1px solid #e5edf5;
-margin:16px 0
+
+h2 {
+  font-size: 18px;
+  color: #07539a;
+  margin-top: 0;
 }
-a{color:#0878cf}
+
+label {
+  display: block;
+  margin: 12px 0 7px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd8e5;
+  border-radius: 9px;
+  font-family: Tahoma;
+  font-size: 14px;
+  background: white;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #0878cf;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-family: Tahoma;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn {
+  background: #0878cf;
+  color: white;
+}
+
+.btn-green {
+  background: #15965b;
+  color: white;
+}
+
+.btn-red {
+  background: #d93636;
+  color: white;
+}
+
+.btn-gray {
+  background: #e5edf5;
+  color: #17324d;
+}
+
+.full {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.menu button {
+  background: white;
+  color: #07539a;
+  border: 1px solid #d5e3f1;
+  font-weight: bold;
+  min-height: 55px;
+}
+
+.menu button:active {
+  background: #dceeff;
+}
+
+.info {
+  background: #eaf5ff;
+  padding: 12px;
+  border-radius: 9px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 480px;
+}
+
+th, td {
+  border-bottom: 1px solid #e3eaf1;
+  padding: 11px 8px;
+  text-align: right;
+}
+
+th {
+  background: #eaf3fc;
+  color: #07539a;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+.customer-card {
+  padding: 13px;
+  border: 1px solid #dce6f0;
+  border-radius: 10px;
+  margin-top: 10px;
+}
+
+.customer-card p {
+  font-size: 13px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+.status {
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: #e8f4ff;
+  color: #07539a;
+}
+
+#message {
+  padding: 12px;
+  margin: 12px 0;
+  border-radius: 8px;
+  font-size: 13px;
+  display: none;
+  overflow-wrap: anywhere;
+}
+
+.photo {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #d7e8f8;
+}
+
+@media(max-width:480px) {
+  header h1 {
+    font-size: 21px;
+  }
+
+  .container {
+    width: 95%;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
 </style>
 </head>
-
-<body>
-<div class="box">
-
-<div class="header">
-<h2>خدمات بلوچ</h2>
-<p>پنل مدیریت خدمات بلوچ</p>
-</div>
-
-<!-- ورود مدیر -->
-<div class="panel" id="loginPanel">
-<h3>🔐 ورود مدیر</h3>
-
-<label>ایمیل مدیر</label>
-<input id="loginEmail" type="email"
-placeholder="ایمیل خود را وارد کنید">
-
-<label>رمز عبور</label>
-<input id="loginPassword" type="password"
-placeholder="رمز عبور">
-
-<button class="full" onclick="loginAdmin()">
-ورود به پنل مدیریت
-</button>
-
-<button class="gray full" onclick="resetPassword()">
-بازیابی رمز عبور
-</button>
-
-<div id="loginMessage" class="message"></div>
-</div>
-
-<!-- داشبورد مدیر -->
-<div id="dashboard" class="hidden">
-
-<div class="panel">
-<h3>مدیریت خدمات بلوچ</h3>
-<p id="adminInfo">مدیر وارد شده است.</p>
-
-<button class="gray" onclick="refreshAll()">
-تازه‌سازی اطلاعات
-</button>
-
-<button class="danger" onclick="logoutAdmin()">
-خروج از حساب
-</button>
-</div>
-
-<main>
-
-<!-- مدیریت نرخ ارز -->
-<section class="panel">
-<h3>💱 مدیریت نرخ ارز</h3>
-
-<p class="small">
-نرخ خرید و فروش هر ارز را وارد کن و ذخیره بزن.
-</p>
-
-<h4>افزودن نرخ جدید</h4>
-
-<input id="newCurrency"
-placeholder="نام ارز یا مسیر تبدیل">
-
-<div class="row">
-<input id="newBuy" type="number"
-placeholder="نرخ خرید">
-
-<input id="newSell" type="number"
-placeholder="نرخ فروش">
-</div>
-
-<button onclick="addRate()">
-افزودن نرخ جدید
-</button>
-
-<button class="gray" onclick="loadRates()">
-تازه‌سازی نرخ‌ها
-</button>
-
-<div id="ratesList"></div>
-<div id="rateMessage" class="message"></div>
-</section><!-- مدیریت مشتریان -->
-<section class="panel">
-<h3>👥 مدیریت مشتریان</h3>
-
-<input
-  id="customerSearch"
-  type="search"
-  placeholder="جست‌وجو با نام، شماره تماس یا کد مشتری"
-  oninput="filterCustomers()"
->
-
-<button onclick="loadCustomers()">تازه‌سازی مشتریان</button>
-
-<div id="customerMessage"></div>
-<div id="customersList"></div>
-
-<button onclick="loadCustomers()">
-تازه‌سازی مشتریان
-</button>
-
-<div id="customersList"></div>
-<div id="customerMessage" class="message"></div>
-</section>
-
-<!-- مدیریت کیف پول -->
-<section class="panel">
-<h3>💰 مدیریت کیف پول مشتری</h3>
-
-<label>شناسه مشتری</label>
-<input id="walletCustomer"
-placeholder="شناسه مشتری را از فهرست انتخاب کن">
-
-<button class="green full" onclick="loadWallets()">
-نمایش موجودی فعلی
-</button>
-
-<div id="walletBalances"></div>
-<div id="walletMessage" class="message"></div>
-
-<hr>
-
-<h4>📜 تاریخچه تراکنش‌های کیف پول</h4>
-
-<button class="gray full" onclick="loadWalletHistory()">
-نمایش تاریخچه تراکنش‌ها
-</button>
-
-<div id="walletHistory"></div>
-<div id="historyMessage" class="message"></div>
-
-<hr>
-
-<h4>ثبت تغییر موجودی</h4>
-
-<label>واحد پول</label>
-<select id="walletCurrency">
-<option value="TOMAN">تومان</option>
-<option value="AFN">افغانی</option>
-<option value="USD">دلار</option>
-<option value="TRY">لیر ترکیه</option>
-<option value="PKR">روپیه پاکستان</option>
-</select>
-
-<label>نوع عملیات</label>
-<select id="walletDirection">
-<option value="credit">افزایش موجودی</option>
-<option value="debit">کاهش موجودی</option>
-</select>
-
-<label>مبلغ</label>
-<input id="walletAmount" type="number"
-min="0" placeholder="مبلغ">
-
-<label>توضیحات</label>
-<textarea id="walletDescription"
-placeholder="توضیحات عملیات"></textarea>
-
-<button class="full" onclick="adjustWallet()">
-ثبت تغییر موجودی
-</button>
-</section>
-
-<!-- سفارش‌های حواله -->
-<section class="panel">
-<h3>📦 سفارش‌های حواله</h3>
-
-<button onclick="loadRemittances()">
-تازه‌سازی سفارش‌های حواله
-</button>
-
-<div id="remittanceList"></div>
-<div id="remittanceMessage" class="message"></div>
-</section>
-
-</main>
-</div>
-</div>
-
-<script>
-const SUPABASE_URL =
-"https://hxzwauvcxwktdnystejn.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
-
-const supabaseClient = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-let currentAdmin = null;
-
-function msg(id,text){
-const el=document.getElementById(id);
-if(el) el.textContent=text;
-}
-
-function escapeHTML(value){
-return String(value ?? "").replace(/[&<>"']/g,function(c){
-return {
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
-}[c];
-});
-}// ورود مدیر
-async function loginAdmin(){
-const email=document.getElementById("loginEmail").value.trim();
-const password=document.getElementById("loginPassword").value;
-
-if(!email || !password){
-msg("loginMessage","ایمیل و رمز عبور را وارد کن.");
-return;
-}
-
-msg("loginMessage","در حال ورود...");
-
-const {data,error}=await supabaseClient.auth.signInWithPassword({
-email:email,
-password:password
-});
-
-if(error){
-msg("loginMessage","خطا: "+error.message);
-return;
-}
-
-currentAdmin=data.user;
-
-const {data:isAdmin,error:adminError}=
-await supabaseClient.rpc("is_admin");
-
-if(adminError || !isAdmin){
-await supabaseClient.auth.signOut();
-currentAdmin=null;
-msg("loginMessage","این حساب دسترسی مدیریت ندارد.");
-return;
-}
-
-showDashboard();
-}
-
-function showDashboard(){
-document.getElementById("loginPanel").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-
-msg("adminInfo","مدیر وارد شده: "+(currentAdmin.email || ""));
-
-refreshAll();
-}
-
-async function logoutAdmin(){
-await supabaseClient.auth.signOut();
-
-currentAdmin=null;
-
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("loginPanel").classList.remove("hidden");
-
-msg("loginMessage","از حساب خارج شدی.");
-}
-
-async function resetPassword(){
-const email=document.getElementById("loginEmail").value.trim();
-
-if(!email){
-msg("loginMessage","ابتدا ایمیل را وارد کن.");
-return;
-}
-
-const {error}=await supabaseClient.auth.resetPasswordForEmail(email);
-
-msg("loginMessage",error ?
-"خطا: "+error.message :
-"درخواست بازیابی رمز ارسال شد. ایمیلت را بررسی کن.");
-}
-
-// تازه‌سازی همه اطلاعات
-async function refreshAll(){
-await loadRates();
-await loadCustomers();
-await loadRemittances();
-}
-
-// دریافت نرخ ارز
-async function loadRates(){
-msg("rateMessage","در حال دریافت نرخ‌ها...");
-
-const {data,error}=await supabaseClient
-.from("exchange_rates")
-.select("*")
-.order("id",{ascending:true});
-
-if(error){
-msg("rateMessage","خطا در دریافت نرخ‌ها: "+error.message);
-return;
-}
-
-const list=document.getElementById("ratesList");
-list.innerHTML="";
-
-(data || []).forEach(rate=>{
-const item=document.createElement("div");
-item.className="item";
-
-item.innerHTML=`
-<strong>${escapeHTML(rate.currency_name)}</strong>
-
-<div class="row">
-<input type="number"
-id="buy_${rate.id}"
-value="${escapeHTML(rate.buy_rate)}"
-placeholder="نرخ خرید">
-
-<input type="number"
-id="sell_${rate.id}"
-value="${escapeHTML(rate.sell_rate)}"
-placeholder="نرخ فروش">
-</div>
-
-<button onclick="saveRate(${Number(rate.id)})">
-ذخیره تغییرات
-</button>
-`;
-
-list.appendChild(item);
-});
-
-msg("rateMessage","نرخ‌ها دریافت شدند.");
-}
-
-// ذخیره نرخ ارز
-async function saveRate(id){
-const buy=Number(document.getElementById("buy_"+id).value);
-const sell=Number(document.getElementById("sell_"+id).value);
-
-if(!Number.isFinite(buy) || !Number.isFinite(sell) || buy<0 || sell<0){
-msg("rateMessage","نرخ واردشده معتبر نیست.");
-return;
-}
-
-const {error}=await supabaseClient
-.from("exchange_rates")
-.update({
-buy_rate:buy,
-sell_rate:sell,
-updated_at:new Date().toISOString()
-})
-.eq("id",id);
-
-if(error){
-msg("rateMessage","خطا در ذخیره: "+error.message);
-return;
-}
-
-msg("rateMessage","نرخ با موفقیت ذخیره شد.");
-await loadRates();
-}
-
-// افزودن نرخ جدید
-async function addRate(){
-const name=document.getElementById("newCurrency").value.trim();
-const buy=Number(document.getElementById("newBuy").value);
-const sell=Number(document.getElementById("newSell").value);
-
-if(!name ||
-document.getElementById("newBuy").value==="" ||
-document.getElementById("newSell").value==="" ||
-!Number.isFinite(buy) ||
-!Number.isFinite(sell) ||
-buy<0 || sell<0){
-
-msg("rateMessage","نام ارز و نرخ‌های معتبر را وارد کن.");
-return;
-}
-
-const {error}=await supabaseClient
-.from("exchange_rates")
-.insert({
-currency_name:name,
-buy_rate:buy,
-sell_rate:sell
-});
-
-if(error){
-msg("rateMessage","خطا: "+error.message);
-return;
-}
-
-document.getElementById("newCurrency").value="";
-document.getElementById("newBuy").value="";
-document.getElementById("newSell").value="";
-
-msg("rateMessage","نرخ جدید اضافه شد.");
-await loadRates();
-}
-
-// دریافت مشتریان
-async function loadCustomers(){
-msg("customerMessage","در حال دریافت مشتریان...");
-
-const {data,error}=await supabaseClient
-.from("customer_profiles")
-.select("id,customer_code,full_name,phone")
-.order("created_at",{ascending:false});
-
-if(error){
-msg("customerMessage","خطا: "+error.message);
-return;
-}
-
-const list=document.getElementById("customersList");
-list.innerHTML="";
-
-(data || []).forEach(c=>{
-const item=document.createElement("div");
-item.className="item";
-
-item.innerHTML=`
-<strong>${escapeHTML(c.full_name)}</strong>
-<p>کد مشتری: ${escapeHTML(c.customer_code)}</p>
-<p>شماره تماس: ${escapeHTML(c.phone)}</p>
-
-<button class="green"
-onclick="selectWalletCustomer('${escapeHTML(c.id)}')">
-انتخاب این مشتری برای کیف پول
-</button>
-`;
-
-list.appendChild(item);
-});
-
-msg("customerMessage","تعداد مشتریان: "+(data || []).length);
-}
-
-// انتخاب مشتری
-function selectWalletCustomer(id){
-document.getElementById("walletCustomer").value=id;
-loadWallets();
-loadWalletHistory();
-  }// نمایش موجودی کیف پول
-async function loadWallets(){
-const customerId=document.getElementById("walletCustomer").value.trim();
-
-if(!customerId){
-msg("walletMessage","ابتدا مشتری را انتخاب کن.");
-return;
-}
-
-msg("walletMessage","در حال دریافت موجودی...");
-
-const {data,error}=await supabaseClient
-.from("wallet_balances")
-.select("currency,balance")
-.eq("customer_id",customerId);
-
-if(error){
-msg("walletMessage","خطا در دریافت موجودی: "+error.message);
-return;
-}
-
-const list=document.getElementById("walletBalances");
-list.innerHTML="";
-
-if(!data || data.length===0){
-list.innerHTML="<p>برای این مشتری موجودی ثبت نشده است.</p>";
-}else{
-data.forEach(w=>{
-const item=document.createElement("div");
-item.className="item";
-
-item.innerHTML=`
-<strong>${escapeHTML(w.currency)}</strong>
-<p>موجودی: ${escapeHTML(w.balance)}</p>
-`;
-
-list.appendChild(item);
-});
-}
-
-msg("walletMessage","موجودی دریافت شد.");
-}
-
-// ثبت تغییر موجودی کیف پول
-async function adjustWallet(){
-const customerId=document.getElementById("walletCustomer").value.trim();
-const currency=document.getElementById("walletCurrency").value;
-const direction=document.getElementById("walletDirection").value;
-const amount=Number(document.getElementById("walletAmount").value);
-const description=document.getElementById("walletDescription").value.trim();
-
-if(!customerId ||
-document.getElementById("walletAmount").value==="" ||
-!Number.isFinite(amount) ||
-amount<=0){
-msg("walletMessage","مشتری و مبلغ معتبر لازم است.");
-return;
-}
-
-if(!confirm("آیا از ثبت این تغییر واقعی در کیف پول مطمئن هستی؟")){
-return;
-}
-
-msg("walletMessage","در حال ثبت عملیات...");
-
-const {error}=await supabaseClient.rpc("admin_adjust_wallet",{
-p_customer_id:customerId,
-p_currency:currency,
-p_direction:direction,
-p_amount:amount,
-p_description:description
-});
-
-if(error){
-msg("walletMessage","خطا در ثبت: "+error.message);
-return;
-}
-
-document.getElementById("walletAmount").value="";
-document.getElementById("walletDescription").value="";
-
-msg("walletMessage","تغییر موجودی با موفقیت ثبت شد.");
-
-await loadWallets();
-await loadWalletHistory();
-}
-
-// دریافت تاریخچه تراکنش‌های کیف پول
-async function loadWalletHistory(){
-const customerId=document.getElementById("walletCustomer").value.trim();
-
-if(!customerId){
-msg("historyMessage","ابتدا مشتری را انتخاب کن.");
-return;
-}
-
-msg("historyMessage","در حال دریافت تاریخچه...");
-
-const {data,error}=await supabaseClient.rpc(
-"admin_wallet_history",
-{p_customer_id:customerId}
-);
-
-if(error){
-msg("historyMessage","خطا در دریافت تاریخچه: "+error.message);
-return;
-}
-
-const list=document.getElementById("walletHistory");
-list.innerHTML="";
-
-if(!data || data.length===0){
-list.innerHTML="<p>هنوز تراکنشی برای این مشتری ثبت نشده است.</p>";
-msg("historyMessage","تاریخچه خالی است.");
-return;
-}
-
-data.forEach(t=>{
-const item=document.createElement("div");
-item.className="item";
-
-const type=t.direction==="credit"
-?"افزایش موجودی"
-:"کاهش موجودی";
-
-const sign=t.direction==="credit"?"+":"-";
-
-item.innerHTML=`
-<strong>${type}</strong>
-<p>مبلغ: ${sign}${escapeHTML(t.amount)} ${escapeHTML(t.currency)}</p>
-<p>موجودی بعد از عملیات: ${escapeHTML(t.balance_after)}</p>
-<p>توضیحات: ${escapeHTML(t.description || "بدون توضیحات")}</p>
-<p>تاریخ: ${escapeHTML(new Date(t.created_at).toLocaleString("fa-IR"))}</p>
-`;
-
-list.appendChild(item);
-});
-
-msg("historyMessage","تعداد تراکنش‌ها: "+data.length);
-  }// دریافت سفارش‌های حواله
-async function loadRemittances(){
-msg("remittanceMessage","در حال دریافت سفارش‌ها...");
-
-const {data,error}=await supabaseClient
-.from("remittance_requests")
-.select("*")
-.order("created_at",{ascending:false});
-
-if(error){
-msg("remittanceMessage","خطا در دریافت سفارش‌ها: "+error.message);
-return;
-}
-
-const list=document.getElementById("remittanceList");
-list.innerHTML="";
-
-(data || []).forEach(r=>{
-const item=document.createElement("div");
-item.className="item";
-
-const customer=r.customer_name || r.sender_name || "نامشخص";
-const phone=r.phone || r.sender_phone || "نامشخص";
-const destination=r.destination_city || r.city || "نامشخص";
-const status=r.status || "pending";
-
-const statusLabels={
-pending:"در انتظار بررسی",
-processing:"در حال انجام",
-completed:"تکمیل شده",
-rejected:"رد شده"
-};
-
-const statusLabel=statusLabels[status] || status;
-
-item.innerHTML=`
-<strong>سفارش حواله شماره ${escapeHTML(r.id)}</strong>
-
-<p>مشتری: ${escapeHTML(customer)}</p>
-<p>تلفن: ${escapeHTML(phone)}</p>
-<p>مبلغ: ${escapeHTML(r.amount)} ${escapeHTML(r.currency)}</p>
-<p>مقصد: ${escapeHTML(destination)}</p>
-<p>وضعیت فعلی: ${escapeHTML(statusLabel)}</p>
-<p>شماره حواله: ${escapeHTML(r.remittance_number || "ثبت نشده")}</p>
-
-<label>شماره حواله</label>
-<input id="remno_${Number(r.id)}"
-value="${escapeHTML(r.remittance_number || "")}">
-
-<label>وضعیت سفارش</label>
-<select id="status_${Number(r.id)}">
-<option value="pending" ${status==="pending"?"selected":""}>
-در انتظار بررسی
-</option>
-
-<option value="processing" ${status==="processing"?"selected":""}>
-در حال انجام
-</option>
-
-<option value="completed" ${status==="completed"?"selected":""}>
-تکمیل شده
-</option>
-
-<option value="rejected" ${status==="rejected"?"selected":""}>
-رد شده
-</option>
-</select>
-
-<button onclick="updateRemittance(${Number(r.id)})">
-ذخیره وضعیت و شماره حواله
-</button>
-
-${r.receipt_url ?
-`<p><a href="${escapeHTML(r.receipt_url)}"
-target="_blank" rel="noopener">مشاهده رسید پرداخت</a></p>`
-: ""}
-`;
-
-list.appendChild(item);
-});
-
-msg("remittanceMessage","تعداد سفارش‌ها: "+(data || []).length);
-}
-
-// ذخیره وضعیت سفارش حواله
-async function updateRemittance(id){
-const numberInput=document.getElementById("remno_"+id);
-const statusInput=document.getElementById("status_"+id);
-
-if(!numberInput || !statusInput){
-msg("remittanceMessage","اطلاعات سفارش پیدا نشد.");
-return;
-}
-
-const remittanceNumber=numberInput.value.trim();
-const status=statusInput.value;
-
-const {error}=await supabaseClient
-.from("remittance_requests")
-.update({
-remittance_number:remittanceNumber,
-status:status
-})
-.eq("id",id);
-
-if(error){
-msg("remittanceMessage","خطا در ذخیره سفارش: "+error.message);
-return;
-}
-
-msg("remittanceMessage","سفارش با موفقیت به‌روزرسانی شد.");
-await loadRemittances();
-}
-
-// بررسی نشست قبلی مدیر
-async function checkSession(){
-const {data,error}=await supabaseClient.auth.getSession();
-
-if(error || !data.session){
-return;
-}
-
-currentAdmin=data.session.user;
-
-const {data:isAdmin,error:adminError}=
-await supabaseClient.rpc("is_admin");
-
-if(!adminError && isAdmin){
-showDashboard();
-}else{
-await supabaseClient.auth.signOut();
-currentAdmin=null;
-}
-}
-
-// اجرای بررسی نشست
-checkSession();
-
-</script>
-</body>
-</html>
