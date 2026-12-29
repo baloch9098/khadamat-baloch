@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ثبت‌نام مشتری | خدمات بلوچ</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#edf4fc;font-family:Tahoma,Arial;color:#17324d}
+.wrap{max-width:480px;margin:35px auto}
+header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;padding:25px;border-radius:17px;text-align:center}
+.card{background:white;padding:22px;border-radius:15px;margin-top:16px;box-shadow:0 5px 20px #17324d12}
+h2{color:#075da8}
+label{display:block;font-weight:bold;margin:15px 0 7px}
+input{width:100%;padding:14px;border:1px solid #cbd8e6;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#0878cf;color:white;font-size:16px;font-weight:bold;margin-top:15px}
+button:disabled{opacity:.6}
+.note{font-size:13px;color:#65798d;line-height:2}
+.error,.success{display:none;padding:13px;border-radius:9px;margin-top:13px;line-height:2;overflow-wrap:anywhere}
+.error{background:#fff1f0;color:#b42318}
+.success{background:#eaf8ef;color:#176b3a}
+.code{font-size:23px;font-weight:bold;text-align:center;direction:ltr;color:#075da8;padding:12px}
+a{color:#075da8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>خدمات بلوچ</h1>
+<p>اعتماد شما، اعتبار ماست</p>
+<p>ثبت‌نام مشتری جدید</p>
+</header>
+
+<section class="card">
+<h2>ایجاد حساب مشتری</h2>
+<p class="note">مشخصات خود را وارد کنید و حساب اختصاصی بسازید.</p>
+
+<label>نام و نام خانوادگی</label>
+<input id="name" placeholder="نام کامل">
+
+<label>شماره موبایل</label>
+<input id="phone" type="tel" placeholder="شماره موبایل">
+
+<label>رمز عبور جدید</label>
+<input id="password" type="password" placeholder="حداقل ۸ کاراکتر">
+
+<label>تکرار رمز عبور</label>
+<input id="confirm" type="password" placeholder="تکرار رمز عبور">
+
+<button id="registerBtn">ثبت‌نام و دریافت کد مشتری</button>
+
+<div id="error" class="error"></div>
+<div id="success" class="success">
+ثبت‌نام شما موفق شد.
+<p>کد اختصاصی مشتری شما:</p>
+<div id="code" class="code"></div>
+<p>این کد و رمز عبور را برای ورود نگه دارید.</p>
+<button id="copyBtn">کپی کد مشتری</button>
+<button id="loginBtn">رفتن به صفحه ورود مشتری</button>
+</div>
+<p class="note">اگر قبلاً حساب دارید، از <a href="customer-panel.html">صفحه ورود مشتری</a> استفاده کنید.</p>
+</section>
+</div>
+
+<script>
+const URL="https://hxzwauvcxwktdnystejn.supabase.co";
+const KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const $=id=>document.getElementById(id);
+let customerCode="";
+
+function showError(text){
+$("error").textContent=text;
+$("error").style.display="block";
+}
+
+$("registerBtn").onclick=async()=>{
+$("error").style.display="none";
+$("success").style.display="none";
+
+const name=$("name").value.trim();
+const phone=$("phone").value.trim();
+const password=$("password").value;
+const confirm=$("confirm").value;
+
+if(name.length<2)return showError("نام کامل را وارد کنید.");
+if(phone.replace(/\D/g,"").length<8)return showError("شماره موبایل معتبر وارد کنید.");
+if(password.length<8)return showError("رمز عبور باید حداقل ۸ کاراکتر باشد.");
+if(password!==confirm)return showError("رمزهای عبور یکسان نیستند.");
+
+$("registerBtn").disabled=true;
+$("registerBtn").textContent="در حال ثبت‌نام...";
+
+try{
+const response=await fetch(URL+"/functions/v1/customer-register",{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":KEY,
+"Authorization":"Bearer "+KEY
+},
+body:JSON.stringify({name,phone,password})
+});
+
+const result=await response.json();
+
+if(!response.ok)throw new Error(result.error||"ثبت‌نام ناموفق بود.");
+if(!result.customer_code)throw new Error("کد مشتری از سرور دریافت نشد.");
+
+customerCode=result.customer_code;
+$("code").textContent=customerCode;
+$("success").style.display="block";
+$("registerBtn").style.display="none";
+
+}catch(e){
+showError(e.message||"ارتباط با سرور برقرار نشد.");
+}finally{
+$("registerBtn").disabled=false;
+$("registerBtn").textContent="ثبت‌نام و دریافت کد مشتری";
+}
+};
+
+$("copyBtn").onclick=async()=>{
+try{
+await navigator.clipboard.writeText(customerCode);
+$("copyBtn").textContent="کد کپی شد ✓";
+}catch(e){
+showError("کپی خودکار ممکن نیست؛ کد را دستی یادداشت کنید.");
+}
+};
+
+$("loginBtn").onclick=()=>{
+location.href="customer-panel.html";
+};
+</script>
+</body>
+</html>
