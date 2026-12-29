@@ -1,347 +1,5 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>پنل مدیریت | خدمات بلوچ</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  font-family: Tahoma, Arial, sans-serif;
-  background: #edf3fa;
-  color: #17324d;
-}
-
-header {
-  background: linear-gradient(135deg,#063b78,#0878cf);
-  color: white;
-  padding: 22px 15px;
-  text-align: center;
-  border-radius: 0 0 20px 20px;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-
-header p {
-  margin: 10px 0 0;
-  font-size: 13px;
-}
-
-.container {
-  width: 94%;
-  max-width: 1000px;
-  margin: 20px auto;
-}
-
-.panel {
-  background: white;
-  padding: 18px;
-  margin-bottom: 15px;
-  border-radius: 14px;
-  box-shadow: 0 3px 12px #0000000d;
-}
-
-h2 {
-  font-size: 18px;
-  color: #07539a;
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  margin: 12px 0 7px;
-  font-size: 13px;
-  font-weight: bold;
-}
-
-input, select, textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccd8e5;
-  border-radius: 9px;
-  font-family: Tahoma;
-  font-size: 14px;
-  background: white;
-  outline: none;
-}
-
-input:focus, select:focus, textarea:focus {
-  border-color: #0878cf;
-}
-
-button {
-  border: 0;
-  border-radius: 9px;
-  padding: 12px 16px;
-  font-family: Tahoma;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.btn {
-  background: #0878cf;
-  color: white;
-}
-
-.btn-green {
-  background: #15965b;
-  color: white;
-}
-
-.btn-red {
-  background: #d93636;
-  color: white;
-}
-
-.btn-gray {
-  background: #e5edf5;
-  color: #17324d;
-}
-
-.full {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.hidden {
-  display: none !important;
-}
-
-.menu {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.menu button {
-  background: white;
-  color: #07539a;
-  border: 1px solid #d5e3f1;
-  font-weight: bold;
-  min-height: 55px;
-}
-
-.menu button:active {
-  background: #dceeff;
-}
-
-.info {
-  background: #eaf5ff;
-  padding: 12px;
-  border-radius: 9px;
-  margin-top: 10px;
-  font-size: 13px;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
-  min-width: 480px;
-}
-
-th, td {
-  border-bottom: 1px solid #e3eaf1;
-  padding: 11px 8px;
-  text-align: right;
-}
-
-th {
-  background: #eaf3fc;
-  color: #07539a;
-}
-
-.table-wrap {
-  overflow-x: auto;
-  margin-top: 12px;
-}
-
-.customer-card {
-  padding: 13px;
-  border: 1px solid #dce6f0;
-  border-radius: 10px;
-  margin-top: 10px;
-}
-
-.customer-card p {
-  font-size: 13px;
-  margin: 8px 0;
-  overflow-wrap: anywhere;
-}
-
-.status {
-  padding: 5px 9px;
-  border-radius: 6px;
-  font-size: 11px;
-  background: #e8f4ff;
-  color: #07539a;
-}
-
-#message {
-  padding: 12px;
-  margin: 12px 0;
-  border-radius: 8px;
-  font-size: 13px;
-  display: none;
-  overflow-wrap: anywhere;
-}
-
-.photo {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #d7e8f8;
-}
-
-@media(max-width:480px) {
-  header h1 {
-    font-size: 21px;
-  }
-
-  .container {
-    width: 95%;
-  }
-
-  .panel {
-    padding: 14px;
-  }
-}
-</style>
-</head>
-<body>
-
-<header>
-  <h1>خدمات بلوچ</h1>
-  <p>پنل مدیریت مرکزی</p>
-  <p>اعتماد شما، اعتبار ماست</p>
-</header>
-
-<div class="container">
-
-<div id="message"></div>
-
-<!-- ورود مدیر -->
-<section id="loginPanel" class="panel">
-  <h2>🔐 ورود مدیر</h2>
-
-  <label>ایمیل مدیر</label>
-  <input
-    type="email"
-    id="adminEmail"
-    placeholder="ایمیل مدیر را وارد کنید"
-    autocomplete="username"
-  >
-
-  <label>رمز عبور</label>
-  <input
-    type="password"
-    id="adminPassword"
-    placeholder="رمز عبور"
-    autocomplete="current-password"
-  >
-
-  <button class="btn full" type="button" onclick="adminLogin()">
-    ورود به پنل مدیریت
-  </button>
-</section>
-
-<!-- داشبورد -->
-<section id="dashboard" class="hidden">
-
-  <div class="panel">
-    <h2>📊 داشبورد مدیریت</h2>
-    <div class="info">
-      به پنل مدیریت خدمات بلوچ خوش آمدید.
-    </div>
-
-    <div class="menu">
-      <button onclick="showSection('customersSection')">
-        👥 مشتریان
-      </button>
-
-      <button onclick="showSection('ratesSection')">
-        💱 نرخ ارز
-      </button>
-
-      <button onclick="showSection('remittanceSection')">
-        💸 حواله‌ها
-      </button>
-
-      <button onclick="showSection('profileSection')">
-        👤 حساب مدیر
-      </button>
-    </div>
-
-    <button class="btn-red full" onclick="adminLogout()">
-      خروج از حساب مدیر
-    </button>
-  </div>
-
-  <!-- مشتریان -->
-  <section id="customersSection" class="panel hidden">
-    <h2>👥 مدیریت مشتریان</h2>
-
-    <input
-      id="customerSearch"
-      type="search"
-      placeholder="جستجوی نام، شماره یا کد مشتری"
-      oninput="searchCustomers()"
-    >
-
-    <button class="btn full" onclick="loadCustomers()">
-      بارگذاری مشتریان
-    </button>
-
-    <div id="customersList"></div>
-  </section>
-
-  <!-- نرخ ارز -->
-  <section id="ratesSection" class="panel hidden">
-    <h2>💱 مدیریت نرخ ارز</h2>
-
-    <div id="ratesList"></div>
-
-    <button class="btn full" onclick="loadRates()">
-      بارگذاری نرخ‌ها
-    </button>
-  </section>
-
-  <!-- حواله -->
-  <section id="remittanceSection" class="panel hidden">
-    <h2>💸 مدیریت حواله‌ها</h2>
-
-    <button class="btn full" onclick="loadRemittances()">
-      مشاهده حواله‌ها
-    </button>
-
-    <div id="remittanceList"></div>
-  </section>
-
-  <!-- حساب مدیر -->
-  <section id="profileSection" class="panel hidden">
-    <h2>👤 حساب مدیر</h2>
-    <div id="adminProfile"></div>
-  </section>
-
-</section>
-
-</div><script>
+<script>
 const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
-
-// کلید عمومی پروژه Supabase را اینجا قرار بده
 const SUPABASE_ANON_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 
 const db = window.supabase.createClient(
@@ -350,6 +8,7 @@ const db = window.supabase.createClient(
 );
 
 let allCustomers = [];
+let currentAdmin = null;
 
 function showMessage(message, success = false) {
   const box = document.getElementById("message");
@@ -357,13 +16,13 @@ function showMessage(message, success = false) {
   box.style.background = success ? "#e4f7eb" : "#ffe9e9";
   box.style.color = success ? "#14733e" : "#a52222";
   box.textContent = message;
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function showSection(id) {
-  document.querySelectorAll(
-    "#dashboard > section"
-  ).forEach(section => section.classList.add("hidden"));
-
+  document.querySelectorAll("#dashboard > section").forEach(section => {
+    section.classList.add("hidden");
+  });
   document.getElementById(id).classList.remove("hidden");
 }
 
@@ -377,17 +36,13 @@ async function adminLogin() {
   }
 
   try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const {data,error} = await db.auth.signInWithPassword({email,password});
     if (error) throw error;
 
-    const { data: admin, error: adminError } = await db
+    const {data:admin,error:adminError} = await db
       .from("admin_users")
-      .select("user_id, role")
-      .eq("user_id", data.user.id)
+      .select("user_id,role")
+      .eq("user_id",data.user.id)
       .maybeSingle();
 
     if (adminError) throw adminError;
@@ -397,18 +52,21 @@ async function adminLogin() {
       throw new Error("این حساب دسترسی مدیریت ندارد.");
     }
 
-    document.getElementById("loginPanel").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
+    currentAdmin = data.user;
+    openDashboard(data.user,admin);
+    showMessage("ورود مدیر موفق بود.",true);
 
-    document.getElementById("adminProfile").textContent =
-      "ایمیل مدیر: " + data.user.email +
-      " | نقش: " + admin.role;
-
-    showMessage("ورود مدیر موفق بود.", true);
-
-  } catch (error) {
+  } catch(error) {
     showMessage(error.message || "خطا در ورود مدیر");
   }
+}
+
+function openDashboard(user,admin) {
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("adminProfile").textContent =
+    "ایمیل مدیر: " + (user.email || "") +
+    " | نقش: " + (admin.role || "مدیر");
 }
 
 async function adminLogout() {
@@ -417,27 +75,22 @@ async function adminLogout() {
 }
 
 async function checkSession() {
-  const { data } = await db.auth.getSession();
+  const {data,error} = await db.auth.getSession();
+  if (error || !data.session) return;
 
-  if (!data.session) return;
-
-  const { data: admin, error } = await db
+  const {data:admin,error:adminError} = await db
     .from("admin_users")
-    .select("user_id, role")
-    .eq("user_id", data.session.user.id)
+    .select("user_id,role")
+    .eq("user_id",data.session.user.id)
     .maybeSingle();
 
-  if (error || !admin) {
+  if (adminError || !admin) {
     await db.auth.signOut();
     return;
   }
 
-  document.getElementById("loginPanel").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-
-  document.getElementById("adminProfile").textContent =
-    "ایمیل مدیر: " + data.session.user.email +
-    " | نقش: " + admin.role;
+  currentAdmin = data.session.user;
+  openDashboard(data.session.user,admin);
 }
 
 async function loadCustomers() {
@@ -445,18 +98,17 @@ async function loadCustomers() {
   list.textContent = "در حال دریافت اطلاعات...";
 
   try {
-    const { data, error } = await db
+    const {data,error} = await db
       .from("customers")
       .select("*")
       .limit(200);
 
     if (error) throw error;
-
     allCustomers = data || [];
     renderCustomers(allCustomers);
 
-  } catch (error) {
-    list.textContent = "خطا در دریافت مشتریان: " + error.message;
+  } catch(error) {
+    list.textContent = "خطا: " + error.message;
   }
 }
 
@@ -473,14 +125,9 @@ function renderCustomers(customers) {
     const card = document.createElement("div");
     card.className = "customer-card";
 
-    const name = customer.full_name ||
-      customer.name || "بدون نام";
-
-    const code = customer.customer_code ||
-      customer.code || "ثبت نشده";
-
-    const phone = customer.phone ||
-      customer.mobile || "ثبت نشده";
+    const name = customer.full_name || customer.name || "بدون نام";
+    const code = customer.customer_code || customer.code || "ثبت نشده";
+    const phone = customer.phone || customer.mobile || "ثبت نشده";
 
     const title = document.createElement("h3");
     title.textContent = name;
@@ -491,35 +138,655 @@ function renderCustomers(customers) {
     const phoneText = document.createElement("p");
     phoneText.textContent = "شماره: " + phone;
 
-    card.append(title, codeText, phoneText);
+    card.append(title,codeText,phoneText);
     list.appendChild(card);
   });
 }
 
 function searchCustomers() {
-  const query = document
-    .getElementById("customerSearch")
+  const query = document.getElementById("customerSearch")
     .value.trim().toLowerCase();
 
-  const filtered = allCustomers.filter(customer =>
+  renderCustomers(allCustomers.filter(customer =>
     JSON.stringify(customer).toLowerCase().includes(query)
-  );
-
-  renderCustomers(filtered);
+  ));
 }
+
+/* مدیریت نرخ ارز */
 
 async function loadRates() {
-  document.getElementById("ratesList").textContent =
-    "ساختار جدول نرخ ارز هنوز باید بررسی شود.";
+  const list = document.getElementById("ratesList");
+  list.textContent = "در حال دریافت نرخ‌ها...";
+
+  try {
+    const {data,error} = await db
+      .from("exchange_rates")
+      .select("*")
+      .order("id",{ascending:false});
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "هنوز نرخی ثبت نشده است.";
+      return;
+    }
+
+    data.forEach(rate => {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const name = document.createElement("h3");
+      name.textContent = rate.currency_name;
+
+      const buy = document.createElement("p");
+      buy.textContent = "خرید: " + rate.buy_rate;
+
+      const sell = document.createElement("p");
+      sell.textContent = "فروش: " + rate.sell_rate;
+
+      const buyInput = document.createElement("input");
+      buyInput.type = "number";
+      buyInput.step = "any";
+      buyInput.value = rate.buy_rate;
+
+      const sellInput = document.createElement("input");
+      sellInput.type = "number";
+      sellInput.step = "any";
+      sellInput.value = rate.sell_rate;
+
+      const save = document.createElement("button");
+      save.className = "btn-green full";
+      save.textContent = "ذخیره تغییرات";
+
+      save.onclick = () => updateRate(
+        rate.id,
+        buyInput.value,
+        sellInput.value
+      );
+
+      const remove = document.createElement("button");
+      remove.className = "btn-red full";
+      remove.textContent = "حذف نرخ";
+      remove.onclick = () => deleteRate(rate.id);
+
+      card.append(name,buy,sell,buyInput,sellInput,save,remove);
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "خطا در دریافت نرخ‌ها: " + error.message;
+  }
 }
+
+async function updateRate(id,buy,sell) {
+  if (buy === "" || sell === "" || Number(buy) < 0 || Number(sell) < 0) {
+    showMessage("نرخ خرید و فروش را درست وارد کنید.");
+    return;
+  }
+
+  try {
+    const {error} = await db
+      .from("exchange_rates")
+      .update({
+        buy_rate:Number(buy),
+        sell_rate:Number(sell),
+        updated_at:new Date().toISOString()
+      })
+      .eq("id",id);
+
+    if (error) throw error;
+    showMessage("نرخ با موفقیت تغییر کرد.",true);
+    loadRates();
+
+  } catch(error) {
+    showMessage("خطا در تغییر نرخ: " + error.message);
+  }
+}
+
+async function addRate() {
+  const name = document.getElementById("newCurrency").value.trim();
+  const buy = document.getElementById("newBuyRate").value;
+  const sell = document.getElementById("newSellRate").value;
+
+  if (!name || buy === "" || sell === "") {
+    showMessage("تمام اطلاعات نرخ را وارد کنید.");
+    return;
+  }
+
+  try {
+    const {error} = await db.from("exchange_rates").insert({
+      currency_name:name,
+      buy_rate:Number(buy),
+      sell_rate:Number(sell),
+      updated_at:new Date().toISOString()
+    });
+
+    if (error) throw error;
+
+    document.getElementById("newCurrency").value = "";
+    document.getElementById("newBuyRate").value = "";
+    document.getElementById("newSellRate").value = "";
+
+    showMessage("نرخ جدید ثبت شد.",true);
+    loadRates();
+
+  } catch(error) {
+    showMessage("خطا در ثبت نرخ: " + error.message);
+  }
+}
+
+async function deleteRate(id) {
+  if (!confirm("آیا از حذف این نرخ مطمئن هستید؟")) return;
+
+  try {
+    const {error} = await db
+      .from("exchange_rates")
+      .delete()
+      .eq("id",id);
+
+    if (error) throw error;
+
+    showMessage("نرخ حذف شد.",true);
+    loadRates();
+
+  } catch(error) {
+    showMessage("خطا در حذف نرخ: " + error.message);
+  }
+}
+
+/* مدیریت حواله‌ها */
 
 async function loadRemittances() {
-  document.getElementById("remittanceList").textContent =
-    "ساختار جدول حواله‌ها هنوز باید بررسی شود.";
+  const list = document.getElementById("remittanceList");
+  list.textContent = "در حال دریافت حواله‌ها...";
+
+  try {
+    const {data,error} = await db
+      .from("remittance_requests")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(200);
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "حواله‌ای وجود ندارد.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "حواله شماره: " +
+        (item.remittance_number || item.id);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "فرستنده: " + (item.sender_name || item.customer_name || "-") +
+        " | گیرنده: " + (item.receiver_name || "-") +
+        " | مبلغ: " + (item.amount || 0) + " " + (item.currency || "");
+
+      const destination = document.createElement("p");
+      destination.textContent =
+        "مقصد: " + (item.destination_country || "") +
+        " " + (item.destination_province || "") +
+        " " + (item.destination_city || "");
+
+      const phone = document.createElement("p");
+      phone.textContent = "شماره تماس: " +
+        (item.sender_phone || item.phone || "-");
+
+      const status = document.createElement("p");
+      status.textContent = "وضعیت فعلی: " + (item.status || "pending");
+
+      const select = document.createElement("select");
+
+      ["pending","processing","completed","rejected"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = {
+          pending:"در انتظار",
+          processing:"در حال انجام",
+          completed:"تکمیل شده",
+          rejected:"رد شده"
+        }[value];
+
+        if (value === item.status) option.selected = true;
+        select.appendChild(option);
+      });
+
+      const save = document.createElement("button");
+      save.className = "btn-green full";
+      save.textContent = "ثبت وضعیت حواله";
+      save.onclick = () => updateRemittanceStatus(item.id,select.value);
+
+      card.append(title,details,destination,phone,status,select,save);
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "خطا در دریافت حواله‌ها: " + error.message;
+  }
 }
 
-checkSession();
-</script>
+async function updateRemittanceStatus(id,status) {
+  if (!confirm("وضعیت این حواله تغییر کند؟")) return;
 
+  try {
+    const {error} = await db
+      .from("remittance_requests")
+      .update({status})
+      .eq("id",id);
+
+    if (error) throw error;
+
+    showMessage("وضعیت حواله تغییر کرد.",true);
+    loadRemittances();
+
+  } catch(error) {
+    showMessage("خطا در تغییر وضعیت حواله: " + error.message);
+  }
+}
+
+/* مدیریت سفارش شارژ و بسته */
+
+async function loadTopups() {
+  const list = document.getElementById("topupList");
+  list.textContent = "در حال دریافت سفارش‌ها...";
+
+  try {
+    const {data,error} = await db
+      .from("topup_orders")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(200);
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "سفارشی وجود ندارد.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "سفارش " + (item.tracking_code || item.id);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "مشتری: " + (item.customer_name || "-") +
+        " | شماره: " + (item.phone || "-");
+
+      const service = document.createElement("p");
+      service.textContent =
+        "کشور: " + (item.country || "-") +
+        " | اپراتور: " + (item.operator || "-") +
+        " | نوع: " + (item.service_type || "-");
+
+      const amount = document.createElement("p");
+      amount.textContent =
+        "مبلغ: " + (item.amount || 0) + " " + (item.currency || "");
+
+      const status = document.createElement("p");
+      status.textContent = "وضعیت: " + (item.status || "pending");
+
+      const select = document.createElement("select");
+
+      ["pending","processing","completed","rejected"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = {
+          pending:"در انتظار",
+          processing:"در حال انجام",
+          completed:"تکمیل شده",
+          rejected:"رد شده"
+        }[value];
+        if (value === item.status) option.selected = true;
+        select.appendChild(option);
+      });
+
+      const save = document.createElement("button");
+      save.className = "btn-green full";
+      save.textContent = "ثبت وضعیت سفارش";
+      save.onclick = () => updateTopupStatus(item.id,select.value);
+
+      card.append(title,details,service,amount,status,select,save);
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "خطا در دریافت سفارش‌ها: " + error.message;
+  }
+}
+
+async function updateTopupStatus(id,status) {
+  if (!confirm("وضعیت سفارش تغییر کند؟")) return;
+
+  try {
+    const {error} = await db
+      .from("topup_orders")
+      .update({status})
+      .eq("id",id);
+
+    if (error) throw error;
+
+    showMessage("وضعیت سفارش تغییر کرد.",true);
+    loadTopups();
+
+  } catch(error) {
+    showMessage("خطا در تغییر وضعیت سفارش: " + error.message);
+  }
+}
+
+/* پایان قسمت دوم */
+</script><script>
+/* مدیریت کیف پول */
+
+async function adjustWallet() {
+  const customerId = document.getElementById("walletCustomerId").value.trim();
+  const currency = document.getElementById("walletCurrency").value;
+  const amount = Number(document.getElementById("walletAmount").value);
+  const direction = document.getElementById("walletDirection").value;
+  const description = document.getElementById("walletDescription").value.trim();
+
+  if (!customerId || !amount || amount <= 0) {
+    showMessage("شناسه مشتری و مبلغ معتبر وارد کنید.");
+    return;
+  }
+
+  if (!confirm("آیا از تغییر موجودی کیف پول مطمئن هستید؟")) return;
+
+  try {
+    const {data,error} = await db.rpc("admin_adjust_wallet", {
+      p_customer_id:customerId,
+      p_currency:currency,
+      p_direction:direction,
+      p_amount:amount,
+      p_description:description
+    });
+
+    if (error) throw error;
+
+    showMessage("تغییر موجودی با موفقیت انجام شد. موجودی جدید: " + data,true);
+    document.getElementById("walletAmount").value = "";
+    document.getElementById("walletDescription").value = "";
+
+  } catch(error) {
+    showMessage("خطا در تغییر کیف پول: " + error.message);
+  }
+}
+
+/* تاریخچه تراکنش‌ها */
+
+async function loadWalletHistory() {
+  const customerId = document.getElementById("historyCustomerId").value.trim();
+  const list = document.getElementById("walletHistory");
+
+  if (!customerId) {
+    showMessage("شناسه مشتری را وارد کنید.");
+    return;
+  }
+
+  list.textContent = "در حال دریافت تراکنش‌ها...";
+
+  try {
+    const {data,error} = await db.rpc("admin_wallet_history", {
+      p_customer_id:customerId
+    });
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "تراکنشی پیدا نشد.";
+      return;
+    }
+
+    const table = document.createElement("table");
+    const header = document.createElement("tr");
+
+    ["تاریخ","ارز","نوع","مبلغ","مانده","توضیحات"].forEach(value => {
+      const th = document.createElement("th");
+      th.textContent = value;
+      header.appendChild(th);
+    });
+
+    table.appendChild(header);
+
+    data.forEach(item => {
+      const tr = document.createElement("tr");
+
+      [
+        item.created_at ? new Date(item.created_at).toLocaleString("fa-IR") : "-",
+        item.currency,
+        item.direction,
+        item.amount,
+        item.balance_after,
+        item.description
+      ].forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value ?? "-";
+        tr.appendChild(td);
+      });
+
+      table.appendChild(tr);
+    });
+
+    const wrap = document.createElement("div");
+    wrap.className = "table-wrap";
+    wrap.appendChild(table);
+    list.appendChild(wrap);
+
+  } catch(error) {
+    list.textContent = "خطا در تاریخچه: " + error.message;
+  }
+}
+
+/* درخواست‌های واریز */
+
+async function loadDeposits() {
+  const list = document.getElementById("depositList");
+  list.textContent = "در حال دریافت درخواست‌ها...";
+
+  try {
+    const {data,error} = await db
+      .from("wallet_deposit_requests")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(200);
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "درخواست واریزی وجود ندارد.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const title = document.createElement("h3");
+      title.textContent = "درخواست واریز: " + item.id;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "شناسه مشتری: " + item.customer_id +
+        " | مبلغ: " + item.amount +
+        " " + item.currency;
+
+      const status = document.createElement("p");
+      status.textContent = "وضعیت: " + item.status;
+
+      const note = document.createElement("input");
+      note.placeholder = "یادداشت مدیر";
+
+      const approve = document.createElement("button");
+      approve.className = "btn-green full";
+      approve.textContent = "تأیید واریز";
+      approve.onclick = () => reviewDeposit(item.id,true,note.value);
+
+      const reject = document.createElement("button");
+      reject.className = "btn-red full";
+      reject.textContent = "رد درخواست";
+      reject.onclick = () => reviewDeposit(item.id,false,note.value);
+
+      card.append(title,details,status,note,approve,reject);
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "خطا در دریافت درخواست‌ها: " + error.message;
+  }
+}
+
+async function reviewDeposit(id,approve,note) {
+  if (!confirm(approve ? "واریز تأیید شود؟" : "درخواست رد شود؟")) return;
+
+  try {
+    const {error} = await db.rpc("admin_review_wallet_deposit", {
+      p_request_id:id,
+      p_approve:approve,
+      p_note:note || ""
+    });
+
+    if (error) throw error;
+
+    showMessage("درخواست بررسی شد.",true);
+    loadDeposits();
+
+  } catch(error) {
+    showMessage("خطا در بررسی درخواست: " + error.message);
+  }
+}
+
+/* کارت‌های بانکی */
+
+async function loadBankCards() {
+  const list = document.getElementById("bankList");
+  list.textContent = "در حال دریافت کارت‌ها...";
+
+  try {
+    const {data,error} = await db
+      .from("bank_cards")
+      .select("*")
+      .order("sort_order",{ascending:true});
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || !data.length) {
+      list.textContent = "کارتی ثبت نشده است.";
+      return;
+    }
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const title = document.createElement("h3");
+      title.textContent = item.bank_name || "بانک";
+
+      const holder = document.createElement("p");
+      holder.textContent = "صاحب حساب: " + (item.account_holder || "-");
+
+      const number = document.createElement("p");
+      number.textContent = "شماره کارت: " + (item.card_number || "-");
+
+      const iban = document.createElement("p");
+      iban.textContent = "شبا: " + (item.iban || "-");
+
+      const status = document.createElement("p");
+      status.textContent = item.is_active ? "فعال" : "غیرفعال";
+
+      const toggle = document.createElement("button");
+      toggle.className = "btn";
+      toggle.textContent = item.is_active ? "غیرفعال کردن" : "فعال کردن";
+      toggle.onclick = () => toggleBankCard(item.id,!item.is_active);
+
+      card.append(title,holder,number,iban,status,toggle);
+      list.appendChild(card);
+    });
+
+  } catch(error) {
+    list.textContent = "خطا در دریافت کارت‌ها: " + error.message;
+  }
+}
+
+async function addBankCard() {
+  const bank = document.getElementById("bankName").value.trim();
+  const holder = document.getElementById("bankHolder").value.trim();
+  const number = document.getElementById("bankNumber").value.trim();
+  const iban = document.getElementById("bankIban").value.trim();
+
+  if (!bank || !holder || !number) {
+    showMessage("نام بانک، صاحب حساب و شماره کارت ضروری است.");
+    return;
+  }
+
+  try {
+    const {error} = await db.from("bank_cards").insert({
+      bank_name:bank,
+      account_holder:holder,
+      card_number:number,
+      iban:iban,
+      is_active:true
+    });
+
+    if (error) throw error;
+
+    showMessage("کارت بانکی ثبت شد.",true);
+
+    document.getElementById("bankName").value = "";
+    document.getElementById("bankHolder").value = "";
+    document.getElementById("bankNumber").value = "";
+    document.getElementById("bankIban").value = "";
+
+    loadBankCards();
+
+  } catch(error) {
+    showMessage("خطا در ثبت کارت: " + error.message);
+  }
+}
+
+async function toggleBankCard(id,active) {
+  if (!confirm(active ? "کارت فعال شود؟" : "کارت غیرفعال شود؟")) return;
+
+  try {
+    const {error} = await db
+      .from("bank_cards")
+      .update({is_active:active})
+      .eq("id",id);
+
+    if (error) throw error;
+
+    showMessage("وضعیت کارت تغییر کرد.",true);
+    loadBankCards();
+
+  } catch(error) {
+    showMessage("خطا: " + error.message);
+  }
+}
+
+/* شروع برنامه */
+
+checkSession();
+
+</script>
 </body>
 </html>
