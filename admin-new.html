@@ -62,7 +62,38 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="section">
-<h3>📦 سفارش‌های حواله</h3>
+<h3>📦 سفارش‌های حواله</h3><section class="panel">
+  <h3>💰 مدیریت کیف پول مشتریان</h3>
+
+  <input id="walletCustomer"
+    placeholder="شناسه مشتری (UUID)">
+
+  <select id="walletCurrency">
+    <option value="TOMAN">تومان</option>
+    <option value="AFN">افغانی</option>
+    <option value="USD">دلار</option>
+    <option value="TRY">لیر</option>
+    <option value="PKR">روپیه</option>
+  </select>
+
+  <select id="walletDirection">
+    <option value="credit">افزایش موجودی</option>
+    <option value="debit">کاهش موجودی</option>
+  </select>
+
+  <input id="walletAmount"
+    type="number" min="1"
+    placeholder="مبلغ">
+
+  <input id="walletDescription"
+    placeholder="توضیحات">
+
+  <button type="button" onclick="adjustWallet()">
+    ثبت تغییر موجودی
+  </button>
+
+  <p id="walletMessage"></p>
+</section>
 <div id="orders">در حال بارگذاری...</div>
 </div>
 
