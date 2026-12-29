@@ -171,6 +171,18 @@ placeholder="نرخ فروش">
 <section class="panel">
 <h3>👥 مدیریت مشتریان</h3>
 
+<input
+  id="customerSearch"
+  type="search"
+  placeholder="جست‌وجو با نام، شماره تماس یا کد مشتری"
+  oninput="filterCustomers()"
+>
+
+<button onclick="loadCustomers()">تازه‌سازی مشتریان</button>
+
+<div id="customerMessage"></div>
+<div id="customersList"></div>
+
 <button onclick="loadCustomers()">
 تازه‌سازی مشتریان
 </button>
