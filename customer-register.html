@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -19,22 +20,31 @@ a{color:#0878cf}
 <body>
 <div class="wrap">
 <h2>ثبت‌نام مشتری خدمات بلوچ</h2>
+
 <form id="registerForm">
 <label>نام کامل</label>
 <input id="full_name" required placeholder="نام و نام خانوادگی">
+
 <label>شماره موبایل</label>
 <input id="phone" required type="tel" placeholder="شماره موبایل">
-<label>رمز عبور</label>
-<input id="password" required type="password" minlength="6" placeholder="حداقل ۶ حرف یا عدد">
+
+<label>انتخاب رمز ۴ رقمی</label>
+<input id="pin" required type="password" inputmode="numeric" maxlength="4" placeholder="چهار رقم">
+
+<label>تکرار رمز ۴ رقمی</label>
+<input id="pin_confirm" required type="password" inputmode="numeric" maxlength="4" placeholder="تکرار رمز">
+
 <label>شهر</label>
 <input id="city" placeholder="نام شهر">
-<label>ایمیل (اختیاری)</label>
-<input id="email" type="email" placeholder="ایمیل">
+
 <button id="submitBtn" type="submit">ثبت‌نام</button>
 </form>
+
 <div id="msg"></div>
 <p style="text-align:center"><a href="customer-panel.html">ورود مشتریان</a></p>
-</div><script>
+</div>
+
+<script>
 const SUPABASE_URL="https://hxzwauvcxwktdnystejn.supabase.co";
 const SUPABASE_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 
@@ -43,41 +53,53 @@ document.getElementById("registerForm").addEventListener("submit",async function
 
  const btn=document.getElementById("submitBtn");
  const msg=document.getElementById("msg");
+
+ const full_name=document.getElementById("full_name").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const pin=document.getElementById("pin").value.trim();
+ const pin_confirm=document.getElementById("pin_confirm").value.trim();
+ const city=document.getElementById("city").value.trim();
+
+ msg.textContent="";
+ msg.style.color="red";
+
+ if(!/^[0-9]{4}$/.test(pin)){
+  msg.textContent="رمز باید دقیقاً ۴ رقم باشد.";
+  return;
+ }
+
+ if(pin!==pin_confirm){
+  msg.textContent="رمز و تکرار آن یکسان نیست.";
+  return;
+ }
+
  btn.disabled=true;
  btn.textContent="در حال ثبت‌نام...";
- msg.textContent="";
-
- const body={
-  full_name:document.getElementById("full_name").value.trim(),
-  phone:document.getElementById("phone").value.trim(),
-  password:document.getElementById("password").value,
-  city:document.getElementById("city").value.trim(),
-  email:document.getElementById("email").value.trim()
- };
 
  try{
   const response=await fetch(SUPABASE_URL+"/functions/v1/customer-register",{
    method:"POST",
    headers:{
     "Content-Type":"application/json",
-    "apikey":SUPABASE_KEY
+    "apikey":SUPABASE_KEY,
+    "Authorization":"Bearer "+SUPABASE_KEY
    },
-   body:JSON.stringify(body)
+   body:JSON.stringify({full_name:full_name,phone:phone,pin:pin,city:city})
   });
 
   const data=await response.json();
 
-  if(!response.ok){
-   throw new Error(data.error||data.message||"ثبت‌نام انجام نشد");
+  if(!response.ok || !data.success){
+   throw new Error(data.message||data.error||"ثبت‌نام انجام نشد.");
   }
 
   msg.style.color="green";
-  msg.textContent="ثبت‌نام موفق بود. کد مشتری شما: "+data.customer_code+" . این کد را نگه دارید.";
+  msg.textContent="ثبت‌نام موفق بود. کد مشتری شما: "+(data.customer_code||"ثبت شد");
   document.getElementById("registerForm").reset();
 
  }catch(err){
   msg.style.color="red";
-  msg.textContent=err.message;
+  msg.textContent="خطا: "+err.message;
  }finally{
   btn.disabled=false;
   btn.textContent="ثبت‌نام";
