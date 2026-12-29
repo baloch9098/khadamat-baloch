@@ -1,138 +1,346 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#063b78">
 <title>ثبت‌نام مشتری | خدمات بلوچ</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;background:#edf4fc;font-family:Tahoma,Arial;color:#17324d}
-.wrap{max-width:480px;margin:35px auto}
-header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;padding:25px;border-radius:17px;text-align:center}
-.card{background:white;padding:22px;border-radius:15px;margin-top:16px;box-shadow:0 5px 20px #17324d12}
-h2{color:#075da8}
-label{display:block;font-weight:bold;margin:15px 0 7px}
-input{width:100%;padding:14px;border:1px solid #cbd8e6;border-radius:10px;font-size:16px}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#0878cf;color:white;font-size:16px;font-weight:bold;margin-top:15px}
-button:disabled{opacity:.6}
-.note{font-size:13px;color:#65798d;line-height:2}
-.error,.success{display:none;padding:13px;border-radius:9px;margin-top:13px;line-height:2;overflow-wrap:anywhere}
-.error{background:#fff1f0;color:#b42318}
-.success{background:#eaf8ef;color:#176b3a}
-.code{font-size:23px;font-weight:bold;text-align:center;direction:ltr;color:#075da8;padding:12px}
-a{color:#075da8}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 18px;
+  background: #edf4fc;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #17324d;
+}
+
+.wrap {
+  max-width: 460px;
+  margin: 30px auto;
+}
+
+header {
+  background: linear-gradient(135deg,#063b78,#0878cf);
+  color: white;
+  padding: 25px 15px;
+  text-align: center;
+  border-radius: 17px;
+  margin-bottom: 18px;
+}
+
+header h1 {
+  margin: 0 0 10px;
+  font-size: 24px;
+}
+
+header p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #0000000c;
+}
+
+h2 {
+  color: #063b78;
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.info {
+  background: #e7f3ff;
+  color: #07508b;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.9;
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin: 14px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd9e8;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #0878cf;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin-top: 18px;
+  border: none;
+  border-radius: 9px;
+  background: #0878cf;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.back {
+  background: #e8f0f8;
+  color: #17466e;
+}
+
+.result {
+  display: none;
+  padding: 13px;
+  margin-top: 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.success {
+  display: block;
+  background: #e5f8ed;
+  color: #17683b;
+}
+
+.error {
+  display: block;
+  background: #fff0f0;
+  color: #a32626;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #71849a;
+  margin-top: 20px;
+}
 </style>
 </head>
+
 <body>
+
 <div class="wrap">
+
 <header>
-<h1>خدمات بلوچ</h1>
-<p>اعتماد شما، اعتبار ماست</p>
-<p>ثبت‌نام مشتری جدید</p>
+  <h1>خدمات بلوچ</h1>
+  <p>اعتماد شما، اعتبار ماست</p>
+  <p>پنل اختصاصی مشتریان</p>
 </header>
 
-<section class="card">
-<h2>ایجاد حساب مشتری</h2>
-<p class="note">مشخصات خود را وارد کنید و حساب اختصاصی بسازید.</p>
+<div class="card">
 
-<label>نام و نام خانوادگی</label>
-<input id="name" placeholder="نام کامل">
+<h2>ثبت‌نام مشتری جدید</h2>
 
-<label>شماره موبایل</label>
-<input id="phone" type="tel" placeholder="شماره موبایل">
-
-<label>رمز عبور جدید</label>
-<input id="password" type="password" placeholder="حداقل ۸ کاراکتر">
-
-<label>تکرار رمز عبور</label>
-<input id="confirm" type="password" placeholder="تکرار رمز عبور">
-
-<button id="registerBtn">ثبت‌نام و دریافت کد مشتری</button>
-
-<div id="error" class="error"></div>
-<div id="success" class="success">
-ثبت‌نام شما موفق شد.
-<p>کد اختصاصی مشتری شما:</p>
-<div id="code" class="code"></div>
-<p>این کد و رمز عبور را برای ورود نگه دارید.</p>
-<button id="copyBtn">کپی کد مشتری</button>
-<button id="loginBtn">رفتن به صفحه ورود مشتری</button>
-</div>
-<p class="note">اگر قبلاً حساب دارید، از <a href="customer-panel.html">صفحه ورود مشتری</a> استفاده کنید.</p>
-</section>
+<div class="info">
+برای ساخت حساب مشتری، اطلاعات زیر را با دقت وارد کنید.
+پس از ثبت موفق، کد اختصاصی مشتری برای شما نمایش داده می‌شود.
 </div>
 
-<script>
-const URL="https://hxzwauvcxwktdnystejn.supabase.co";
-const KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+<form id="registerForm">
 
-const $=id=>document.getElementById(id);
-let customerCode="";
+  <label for="fullName">نام و نام خانوادگی</label>
+  <input
+    id="fullName"
+    type="text"
+    placeholder="نام کامل خود را وارد کنید"
+    autocomplete="name"
+    required
+  >
 
-function showError(text){
-$("error").textContent=text;
-$("error").style.display="block";
+  <label for="phone">شماره موبایل</label>
+  <input
+    id="phone"
+    type="tel"
+    placeholder="مثلاً 09139098226"
+    autocomplete="tel"
+    required
+  >
+
+  <label for="password">رمز عبور</label>
+  <input
+    id="password"
+    type="password"
+    placeholder="حداقل ۶ کاراکتر"
+    autocomplete="new-password"
+    minlength="6"
+    required
+  >
+
+  <label for="confirmPassword">تکرار رمز عبور</label>
+  <input
+    id="confirmPassword"
+    type="password"
+    placeholder="رمز عبور را دوباره وارد کنید"
+    autocomplete="new-password"
+    minlength="6"
+    required
+  >
+
+  <button class="btn" id="registerButton" type="submit">
+    ثبت‌نام و ساخت حساب
+  </button>
+
+</form>
+
+<div id="result" class="result"></div>
+
+<button class="btn back" type="button"
+  onclick="location.href='customer-panel.html'">
+  ورود به حساب مشتری
+</button>
+
+<button class="btn back" type="button"
+  onclick="location.href='index.html'">
+  بازگشت به صفحه اصلی
+</button>
+
+</div>
+
+<footer>
+خدمات بلوچ | پشتیبانی مشتریان
+</footer><script>
+const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+
+const registerForm = document.getElementById("registerForm");
+const registerButton = document.getElementById("registerButton");
+const resultBox = document.getElementById("result");
+
+function showResult(message, success) {
+  resultBox.textContent = message;
+  resultBox.className = "result " + (success ? "success" : "error");
 }
 
-$("registerBtn").onclick=async()=>{
-$("error").style.display="none";
-$("success").style.display="none";
+function normalizePhone(phone) {
+  let value = phone.replace(/[\s-]/g, "");
 
-const name=$("name").value.trim();
-const phone=$("phone").value.trim();
-const password=$("password").value;
-const confirm=$("confirm").value;
+  if (value.startsWith("+98")) {
+    value = "0" + value.slice(3);
+  } else if (value.startsWith("0098")) {
+    value = "0" + value.slice(4);
+  }
 
-if(name.length<2)return showError("نام کامل را وارد کنید.");
-if(phone.replace(/\D/g,"").length<8)return showError("شماره موبایل معتبر وارد کنید.");
-if(password.length<8)return showError("رمز عبور باید حداقل ۸ کاراکتر باشد.");
-if(password!==confirm)return showError("رمزهای عبور یکسان نیستند.");
+  return value;
+}
 
-$("registerBtn").disabled=true;
-$("registerBtn").textContent="در حال ثبت‌نام...";
+registerForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-try{
-const response=await fetch(URL+"/functions/v1/customer-register",{
-method:"POST",
-headers:{
-"Content-Type":"application/json",
-"apikey":KEY,
-"Authorization":"Bearer "+KEY
-},
-body:JSON.stringify({name,phone,password})
+  const name = document.getElementById("fullName").value.trim();
+  const phone = normalizePhone(
+    document.getElementById("phone").value.trim()
+  );
+  const password = document.getElementById("password").value;
+  const confirmPassword =
+    document.getElementById("confirmPassword").value;
+
+  if (!name || !phone || !password || !confirmPassword) {
+    showResult("لطفاً تمام اطلاعات را وارد کنید.", false);
+    return;
+  }
+
+  if (!/^09\d{9}$/.test(phone)) {
+    showResult("شماره موبایل ایران را به‌صورت ۱۱ رقمی وارد کنید.", false);
+    return;
+  }
+
+  if (password.length < 6) {
+    showResult("رمز عبور باید حداقل ۶ کاراکتر باشد.", false);
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    showResult("رمز عبور و تکرار آن یکسان نیستند.", false);
+    return;
+  }
+
+  registerButton.disabled = true;
+  registerButton.textContent = "در حال ثبت‌نام...";
+  resultBox.style.display = "none";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/customer-register",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          name: name,
+          phone: phone,
+          password: password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || data.success === false || data.error) {
+      throw new Error(
+        data.message || data.error || "ثبت‌نام انجام نشد."
+      );
+    }
+
+    const customerCode =
+      data.customer_code ||
+      data.customer?.customer_code ||
+      data.data?.customer_code;
+
+    if (!customerCode) {
+      throw new Error(
+        "پاسخ سرور کد مشتری ندارد. با پشتیبانی تماس بگیرید."
+      );
+    }
+
+    registerForm.reset();
+
+    resultBox.className = "result success";
+    resultBox.style.display = "block";
+    resultBox.textContent =
+      "ثبت‌نام شما با موفقیت انجام شد. کد اختصاصی مشتری: " +
+      customerCode;
+
+    registerButton.textContent = "ثبت‌نام انجام شد";
+
+  } catch (error) {
+    showResult(
+      "خطا در ثبت‌نام: " + error.message,
+      false
+    );
+
+    registerButton.disabled = false;
+    registerButton.textContent = "ثبت‌نام و ساخت حساب";
+  }
 });
-
-const result=await response.json();
-
-if(!response.ok)throw new Error(result.error||"ثبت‌نام ناموفق بود.");
-if(!result.customer_code)throw new Error("کد مشتری از سرور دریافت نشد.");
-
-customerCode=result.customer_code;
-$("code").textContent=customerCode;
-$("success").style.display="block";
-$("registerBtn").style.display="none";
-
-}catch(e){
-showError(e.message||"ارتباط با سرور برقرار نشد.");
-}finally{
-$("registerBtn").disabled=false;
-$("registerBtn").textContent="ثبت‌نام و دریافت کد مشتری";
-}
-};
-
-$("copyBtn").onclick=async()=>{
-try{
-await navigator.clipboard.writeText(customerCode);
-$("copyBtn").textContent="کد کپی شد ✓";
-}catch(e){
-showError("کپی خودکار ممکن نیست؛ کد را دستی یادداشت کنید.");
-}
-};
-
-$("loginBtn").onclick=()=>{
-location.href="customer-panel.html";
-};
 </script>
+
 </body>
 </html>
