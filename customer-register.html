@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -10,9 +9,11 @@
 body{margin:0;padding:18px;background:#edf4fc;font-family:Tahoma,Arial;color:#17324d}
 .wrap{max-width:460px;margin:25px auto;background:white;padding:22px;border-radius:16px;box-shadow:0 5px 25px #0001}
 h2{text-align:center;color:#0756a0}
+.info{background:#eaf4ff;padding:12px;border-radius:9px;line-height:1.9;font-size:13px}
 label{display:block;margin:14px 0 7px}
 input{width:100%;padding:13px;border:1px solid #ccd8e5;border-radius:9px;font-size:15px}
 button{width:100%;padding:14px;margin-top:18px;border:0;border-radius:9px;background:#0878cf;color:white;font-size:16px}
+button:disabled{opacity:.6}
 #msg{text-align:center;margin-top:15px;line-height:1.8}
 a{color:#0878cf}
 </style>
@@ -21,23 +22,21 @@ a{color:#0878cf}
 <div class="wrap">
 <h2>ثبت‌نام مشتری خدمات بلوچ</h2>
 
+<div class="info">
+برای ثبت‌نام، مشخصات خود را وارد کنید. پس از ارسال درخواست، مدیر خدمات بلوچ اطلاعات شما را بررسی می‌کند. پس از تأیید، کد مشتری و کدهای دسترسی خدمات در اختیار شما قرار می‌گیرد.
+</div>
+
 <form id="registerForm">
 <label>نام کامل</label>
 <input id="full_name" required placeholder="نام و نام خانوادگی">
 
 <label>شماره موبایل</label>
-<input id="phone" required type="tel" placeholder="شماره موبایل">
-
-<label>انتخاب رمز ۴ رقمی</label>
-<input id="pin" required type="password" inputmode="numeric" maxlength="4" placeholder="چهار رقم">
-
-<label>تکرار رمز ۴ رقمی</label>
-<input id="pin_confirm" required type="password" inputmode="numeric" maxlength="4" placeholder="تکرار رمز">
+<input id="phone" required type="tel" inputmode="tel" placeholder="شماره موبایل">
 
 <label>شهر</label>
 <input id="city" placeholder="نام شهر">
 
-<button id="submitBtn" type="submit">ثبت‌نام</button>
+<button id="submitBtn" type="submit">ارسال درخواست ثبت‌نام</button>
 </form>
 
 <div id="msg"></div>
@@ -56,25 +55,18 @@ document.getElementById("registerForm").addEventListener("submit",async function
 
  const full_name=document.getElementById("full_name").value.trim();
  const phone=document.getElementById("phone").value.trim();
- const pin=document.getElementById("pin").value.trim();
- const pin_confirm=document.getElementById("pin_confirm").value.trim();
  const city=document.getElementById("city").value.trim();
 
  msg.textContent="";
  msg.style.color="red";
 
- if(!/^[0-9]{4}$/.test(pin)){
-  msg.textContent="رمز باید دقیقاً ۴ رقم باشد.";
-  return;
- }
-
- if(pin!==pin_confirm){
-  msg.textContent="رمز و تکرار آن یکسان نیست.";
+ if(!full_name || !phone){
+  msg.textContent="نام و شماره موبایل را وارد کنید.";
   return;
  }
 
  btn.disabled=true;
- btn.textContent="در حال ثبت‌نام...";
+ btn.textContent="در حال ارسال درخواست...";
 
  try{
   const response=await fetch(SUPABASE_URL+"/functions/v1/customer-register",{
@@ -84,17 +76,21 @@ document.getElementById("registerForm").addEventListener("submit",async function
     "apikey":SUPABASE_KEY,
     "Authorization":"Bearer "+SUPABASE_KEY
    },
-   body:JSON.stringify({full_name:full_name,phone:phone,pin:pin,city:city})
+   body:JSON.stringify({
+    full_name:full_name,
+    phone:phone,
+    city:city
+   })
   });
 
   const data=await response.json();
 
   if(!response.ok || !data.success){
-   throw new Error(data.message||data.error||"ثبت‌نام انجام نشد.");
+   throw new Error(data.message||data.error||"ثبت درخواست انجام نشد.");
   }
 
   msg.style.color="green";
-  msg.textContent="ثبت‌نام موفق بود. کد مشتری شما: "+(data.customer_code||"ثبت شد");
+  msg.textContent="درخواست شما ارسال شد. پس از بررسی و تأیید مدیر، کد مشتری برای شما صادر می‌شود.";
   document.getElementById("registerForm").reset();
 
  }catch(err){
@@ -102,7 +98,7 @@ document.getElementById("registerForm").addEventListener("submit",async function
   msg.textContent="خطا: "+err.message;
  }finally{
   btn.disabled=false;
-  btn.textContent="ثبت‌نام";
+  btn.textContent="ارسال درخواست ثبت‌نام";
  }
 });
 </script>
