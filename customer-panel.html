@@ -29,6 +29,7 @@ footer{text-align:center;color:#71849a;font-size:12px;margin:20px}
 </head>
 <body>
 <div class="wrap">
+
 <header>
 <h1>خدمات بلوچ</h1>
 <p>اعتماد شما، اعتبار ماست</p>
@@ -37,29 +38,50 @@ footer{text-align:center;color:#71849a;font-size:12px;margin:20px}
 
 <section class="card" id="loginBox">
 <h2>ورود مشتری</h2>
-<p>شماره موبایل و رمز ۴ رقمی را وارد کنید.</p>
+<p>شماره موبایل خود را وارد کنید.</p>
+
 <form id="loginForm">
 <label>شماره موبایل</label>
 <input id="customerPhone" type="tel" placeholder="شماره موبایل" required>
-<label>رمز ۴ رقمی</label>
-<input id="customerPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
 <button class="btn" id="loginButton" type="submit">ورود به حساب</button>
 </form>
+
 <div id="loginResult" class="result"></div>
-<button class="btn secondary" onclick="location.href='customer-register.html'">ثبت‌نام مشتری جدید</button>
-<button class="btn secondary" onclick="location.href='index.html'">بازگشت به صفحه اصلی</button>
+
+<button class="btn secondary" onclick="location.href='customer-register.html'">
+ثبت‌نام مشتری جدید
+</button>
+
+<button class="btn secondary" onclick="location.href='index.html'">
+بازگشت به صفحه اصلی
+</button>
 </section>
 
 <section class="card" id="dashboard">
 <h2>حساب مشتری من</h2>
 <div class="customer-code" id="profileCode">-</div>
-<div class="profile-item"><strong>نام و نام خانوادگی:</strong> <span id="profileName">-</span></div>
-<div class="profile-item"><strong>شماره موبایل:</strong> <span id="profilePhone">-</span></div>
-<div class="profile-item"><strong>وضعیت حساب:</strong> فعال</div>
+<div class="profile-item">
+<strong>نام و نام خانوادگی:</strong>
+<span id="profileName">-</span>
+</div>
+<div class="profile-item">
+<strong>شماره موبایل:</strong>
+<span id="profilePhone">-</span>
+</div>
+<div class="profile-item">
+<strong>وضعیت حساب:</strong> فعال
+</div>
 <div id="profileResult" class="result"></div>
-<button class="btn" onclick="location.href='index.html'">مشاهده خدمات</button>
-<button class="btn secondary" id="logoutButton">خروج از حساب</button>
+
+<button class="btn" onclick="location.href='index.html'">
+مشاهده خدمات
+</button>
+
+<button class="btn secondary" id="logoutButton">
+خروج از حساب
+</button>
 </section>
+
 <footer>خدمات بلوچ | پشتیبانی مشتریان</footer>
 </div>
 
@@ -67,103 +89,66 @@ footer{text-align:center;color:#71849a;font-size:12px;margin:20px}
 const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const form = document.getElementById("loginForm");
 const button = document.getElementById("loginButton");
 
-function showMessage(id, message, success = false) {
-  const box = document.getElementById(id);
-  box.textContent = message;
-  box.className = "result " + (success ? "success" : "error");
+function showMessage(id,message,success=false){
+  const box=document.getElementById(id);
+  box.textContent=message;
+  box.className="result "+(success?"success":"error");
 }
 
-form.addEventListener("submit", async function(event) {
+form.addEventListener("submit",async function(event){
   event.preventDefault();
 
-  const phone = document.getElementById("customerPhone").value.trim();
-  const pin = document.getElementById("customerPin").value.trim();
+  const phone=document.getElementById("customerPhone").value.trim();
 
-  if (!/^[0-9]{4}$/.test(pin)) {
-    showMessage("loginResult", "رمز باید دقیقاً ۴ رقم باشد.");
+  if(!/^\+?[0-9]{10,15}$/.test(phone)){
+    showMessage("loginResult","شماره موبایل معتبر وارد کنید.");
     return;
   }
 
-  button.disabled = true;
-  button.textContent = "در حال ورود...";
-
-  try {
-    const response = await fetch(SUPABASE_URL + "/functions/v1/customer-login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      },
-      body: JSON.stringify({phone: phone, pin: pin})
-    });
-
-    const responseText = await response.text();
-    let data;
-
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error("پاسخ سرور قابل خواندن نیست. کد: " + response.status);
-    }
-
-    if (!response.ok || data.error || data.success === false) {
-      throw new Error(data.message || data.error || "شماره یا رمز اشتباه است.");
-    }
-
-    if (!data.access_token || !data.refresh_token) {
-      throw new Error("توکن ورود دریافت نشد؛ تابع ورود سرور باید بررسی شود.");
-    }
-
-    const {error} = await db.auth.setSession({
-      access_token: data.access_token,
-      refresh_token: data.refresh_token
-    });
-
-    if (error) throw error;
-
-    const {data: userData, error: userError} = await db.auth.getUser();
-    if (userError) throw userError;
-
-    await loadCustomer(userData.user.id);
-
-  } catch (error) {
-    showMessage("loginResult", "خطا: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "ورود به حساب";
-  }
+  showMessage(
+    "loginResult",
+    "برای ورود امن، روش احراز هویت حساب باید فعال شود. شماره موبایل به‌تنهایی برای ورود کافی نیست."
+  );
 });
 
-async function loadCustomer(userId) {
-  const {data, error} = await db
+async function loadCustomer(userId){
+  const {data,error}=await db
     .from("customer_profiles")
-    .select("customer_code,full_name,phone")
-    .eq("auth_user_id", userId)
+    .select("customer_code,full_name,phone,registration_status")
+    .eq("auth_user_id",userId)
     .maybeSingle();
 
-  if (error) throw error;
-  if (!data) throw new Error("اطلاعات مشتری پیدا نشد.");
+  if(error) throw error;
+  if(!data) throw new Error("اطلاعات مشتری پیدا نشد.");
 
-  document.getElementById("profileCode").textContent = data.customer_code || "-";
-  document.getElementById("profileName").textContent = data.full_name || "-";
-  document.getElementById("profilePhone").textContent = data.phone || "-";
+  if(data.registration_status!=="approved"){
+    throw new Error("ثبت‌نام شما هنوز توسط مدیر تأیید نشده است.");
+  }
 
-  document.getElementById("loginBox").style.display = "none";
-  document.getElementById("dashboard").style.display = "block";
+  document.getElementById("profileCode").textContent=data.customer_code||"-";
+  document.getElementById("profileName").textContent=data.full_name||"-";
+  document.getElementById("profilePhone").textContent=data.phone||"-";
+
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("dashboard").style.display="block";
 }
 
-document.getElementById("logoutButton").addEventListener("click", async function() {
-  const {error} = await db.auth.signOut();
-  if (error) {
-    alert("خروج انجام نشد: " + error.message);
+document.getElementById("logoutButton").addEventListener("click",async function(){
+  const {error}=await db.auth.signOut();
+
+  if(error){
+    alert("خروج انجام نشد: "+error.message);
     return;
   }
+
   location.reload();
 });
 </script>
