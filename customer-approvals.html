@@ -8,18 +8,17 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#eef4fb;font-family:Tahoma,Arial,sans-serif;color:#17324f}
-header{background:linear-gradient(120deg,#063b78,#0878cf);color:white;padding:22px;border-radius:16px;margin-bottom:18px}
-h2{margin:0 0 8px;font-size:21px}
-p{line-height:1.8}
-button{border:0;border-radius:9px;padding:11px 16px;font-weight:bold;cursor:pointer;margin:4px}
+body{margin:0;padding:16px;background:#eef4fb;font-family:Tahoma,Arial;color:#17324f}
+header{background:linear-gradient(120deg,#063b78,#0878cf);color:white;padding:22px;border-radius:16px}
+h2{margin:0 0 8px}
+button{border:0;border-radius:9px;padding:12px 16px;font-weight:bold;margin:5px;cursor:pointer}
 #reload{background:#0878cf;color:white}
 .approve{background:#13834b;color:white}
 .reject{background:#b83232;color:white}
 .card{background:white;border-radius:13px;padding:16px;margin:12px 0;box-shadow:0 3px 12px #16395b12}
+input{display:block;width:100%;padding:13px;border:1px solid #ccd8e5;border-radius:9px;margin:12px 0;font-size:18px}
+#message{background:white;padding:13px;border-radius:9px;margin:14px 0;line-height:1.8}
 .muted{color:#657b91;font-size:13px}
-#message{padding:12px;border-radius:9px;background:#fff;margin:12px 0;line-height:1.8}
-#list{margin-top:14px}
 </style>
 </head>
 <body>
@@ -51,26 +50,24 @@ function showMessage(text) {
 
 async function loadCustomers() {
   list.innerHTML = "";
-  showMessage("در حال دریافت فهرست مشتریان...");
+  showMessage("در حال دریافت مشتریان...");
 
   const {data: sessionData, error: sessionError} =
     await db.auth.getSession();
 
-  const session = sessionData?.session;
-
-  if (sessionError || !session) {
-    showMessage("وارد حساب مدیر نشده‌ای. ابتدا از پنل مدیریت وارد شو.");
+  if (sessionError || !sessionData.session) {
+    showMessage("ابتدا با حساب مدیر وارد شو.");
     return;
   }
 
   const {data, error} = await db
     .from("customer_profiles")
-    .select("id, full_name, phone, customer_code, created_at, registration_status")
+    .select("id,full_name,phone,customer_code,created_at,registration_status")
     .eq("registration_status", "pending")
     .order("created_at", {ascending:false});
 
   if (error) {
-    showMessage("خطا در دریافت مشتریان: " + error.message);
+    showMessage("خطا: " + error.message);
     return;
   }
 
@@ -79,7 +76,7 @@ async function loadCustomers() {
     return;
   }
 
-  showMessage("تعداد ثبت‌نام‌های در انتظار: " + data.length);
+  showMessage("تعداد مشتریان در انتظار: " + data.length);
 
   data.forEach(customer => {
     const card = document.createElement("div");
@@ -89,7 +86,7 @@ async function loadCustomers() {
     name.textContent = customer.full_name || "بدون نام";
 
     const phone = document.createElement("p");
-    phone.textContent = "شماره موبایل: " + (customer.phone || "ثبت نشده");
+    phone.textContent = "شماره: " + (customer.phone || "ثبت نشده");
 
     const code = document.createElement("p");
     code.textContent = "کد مشتری: " + (customer.customer_code || "ثبت نشده");
@@ -101,51 +98,72 @@ async function loadCustomers() {
         ? new Date(customer.created_at).toLocaleString("fa-IR")
         : "نامشخص");
 
+    const pinLabel = document.createElement("p");
+    pinLabel.textContent = "رمز چهاررقمی سفارش مشتری:";
+
+    const pin = document.createElement("input");
+    pin.type = "password";
+    pin.inputMode = "numeric";
+    pin.maxLength = 4;
+    pin.placeholder = "رمز چهاررقمی را تعیین کن";
+    pin.autocomplete = "new-password";
+
     const approve = document.createElement("button");
     approve.className = "approve";
-    approve.textContent = "تأیید ثبت‌نام";
-    approve.onclick = () => updateStatus(customer.id, "approved");
+    approve.textContent = "تأیید و ثبت رمز";
+    approve.onclick = () =>
+      reviewCustomer(customer.id, "approve", pin.value);
 
     const reject = document.createElement("button");
     reject.className = "reject";
     reject.textContent = "رد ثبت‌نام";
-    reject.onclick = () => updateStatus(customer.id, "rejected");
+    reject.onclick = () =>
+      reviewCustomer(customer.id, "reject", "");
 
-    card.append(name, phone, code, date, approve, reject);
+    card.append(name, phone, code, date, pinLabel, pin, approve, reject);
     list.appendChild(card);
   });
 }
 
-async function updateStatus(customerId, newStatus) {
-  const action = newStatus === "approved" ? "تأیید" : "رد";
-
-  if (!confirm("آیا از " + action + " ثبت‌نام این مشتری مطمئن هستی؟")) {
+async function reviewCustomer(customerId, action, pin) {
+  if (action === "approve" && !/^\d{4}$/.test(pin)) {
+    showMessage("رمز سفارش باید دقیقاً چهار رقم باشد.");
     return;
   }
 
-  showMessage("در حال ثبت تغییر...");
+  const confirmText = action === "approve"
+    ? "ثبت‌نام تأیید و رمز سفارش تنظیم شود؟"
+    : "ثبت‌نام این مشتری رد شود؟";
 
-  const {data, error} = await db
-    .from("customer_profiles")
-    .update({registration_status: newStatus})
-    .eq("id", customerId)
-    .eq("registration_status", "pending")
-    .select("id");
+  if (!confirm(confirmText)) return;
+
+  showMessage("در حال ارسال درخواست امن به سرور...");
+
+  const body = {
+    customer_id: customerId,
+    action: action
+  };
+
+  if (action === "approve") {
+    body.order_pin = pin;
+  }
+
+  const {data, error} = await db.functions.invoke(
+    "swift-function",
+    {body}
+  );
 
   if (error) {
-    showMessage("ثبت تغییر انجام نشد: " + error.message);
+    showMessage("خطا در ارتباط با تابع سرور: " + error.message);
     return;
   }
 
-  if (!data || data.length === 0) {
-    showMessage("تغییری ثبت نشد. ممکن است وضعیت مشتری قبلاً تغییر کرده باشد یا دسترسی مدیر کافی نباشد.");
+  if (!data || !data.success) {
+    showMessage(data?.error || "عملیات انجام نشد.");
     return;
   }
 
-  showMessage(newStatus === "approved"
-    ? "ثبت‌نام مشتری تأیید شد."
-    : "ثبت‌نام مشتری رد شد.");
-
+  showMessage(data.message || "عملیات با موفقیت انجام شد.");
   await loadCustomers();
 }
 
