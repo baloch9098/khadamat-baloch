@@ -6,7 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#063b78">
 <title>ثبت مشتری | خدمات بلوچ</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5fb;color:#17324f;font-family:Tahoma,Arial;line-height:1.9}
@@ -29,6 +31,7 @@ button:disabled{opacity:.6}
 .back{display:block;text-align:center;margin:18px;color:#07539a;text-decoration:none}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -39,37 +42,51 @@ button:disabled{opacity:.6}
 
 <main class="container">
 <section class="card">
-<h2>📝 اطلاعات مشتری</h2>
+
+<h2>📝 ثبت‌نام مشتری</h2>
+
+<p class="note">
+مشخصات خود را وارد کنید. پس از ارسال، مدیر خدمات بلوچ درخواست شما را بررسی می‌کند.
+پس از تأیید، کد مشتری و رمز ورود توسط مدیر تعیین می‌شود.
+</p>
 
 <form id="registerForm">
 
 <label>نام و نام خانوادگی</label>
-<input name="full_name" required maxlength="100" placeholder="نام کامل مشتری">
+<input name="full_name" required maxlength="100"
+placeholder="نام کامل مشتری">
 
 <label>شماره موبایل</label>
-<input name="phone" type="tel" required maxlength="20" placeholder="شماره تماس مشتری">
+<input name="phone" type="tel" required maxlength="20"
+placeholder="شماره تماس مشتری">
 
 <label>شهر محل سکونت</label>
-<input name="city" maxlength="100" placeholder="نام شهر">
+<input name="city" maxlength="100"
+placeholder="نام شهر">
 
 <div class="photo">
 <label>📸 عکس چهره مشتری</label>
-<input id="customerPhoto" type="file" accept="image/*" capture="user" required>
+<input id="customerPhoto" type="file"
+accept="image/*" capture="user" required>
 <img id="facePreview" class="preview" alt="پیش‌نمایش چهره">
 </div>
 
 <div class="photo">
 <label>🪪 عکس کارت شناسایی</label>
-<input id="identityPhoto" type="file" accept="image/*" required>
+<input id="identityPhoto" type="file"
+accept="image/*" required>
 <img id="idPreview" class="preview" alt="پیش‌نمایش کارت شناسایی">
 </div>
 
 <p class="note">
-عکس‌ها را می‌توانید از گالری انتخاب کنید یا با دوربین بگیرید.
+عکس‌ها را از دوربین یا گالری انتخاب کنید.
 حداکثر حجم هر عکس ۱۰ مگابایت است.
 </p>
 
-<button id="submitBtn" type="submit">ثبت اطلاعات مشتری</button>
+<button id="submitBtn" type="submit">
+ارسال درخواست ثبت‌نام
+</button>
+
 <div id="message" class="message"></div>
 
 </form>
@@ -81,70 +98,87 @@ button:disabled{opacity:.6}
 <script>
 "use strict";
 
-const SUPABASE_URL="https://hxzwauvcxwktdnystejn.supabase.co";
-const SUPABASE_KEY="sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
+const SUPABASE_URL =
+"https://hxzwauvcxwktdnystejn.supabase.co";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 
-const form=document.getElementById("registerForm");
-const face=document.getElementById("customerPhoto");
-const identity=document.getElementById("identityPhoto");
-const message=document.getElementById("message");
-const button=document.getElementById("submitBtn");
+const form = document.getElementById("registerForm");
+const face = document.getElementById("customerPhoto");
+const identity = document.getElementById("identityPhoto");
+const message = document.getElementById("message");
+const button = document.getElementById("submitBtn");
+
+function showMessage(text,type){
+ message.textContent = text;
+ message.className = "message " + type;
+}
 
 function previewFile(input,imgId){
- const img=document.getElementById(imgId);
+ const img = document.getElementById(imgId);
+
  input.addEventListener("change",()=>{
-   const file=input.files[0];
-   img.style.display="none";
+   const file = input.files[0];
+
+   img.style.display = "none";
    img.removeAttribute("src");
-   if(!file)return;
+
+   if(!file) return;
 
    if(!file.type.startsWith("image/")){
-     alert("لطفاً عکس انتخاب کنید.");
-     input.value="";
+     alert("لطفاً فایل عکس انتخاب کنید.");
+     input.value = "";
      return;
    }
 
-   if(file.size>10*1024*1024){
+   if(file.size > 10*1024*1024){
      alert("حجم عکس نباید بیشتر از ۱۰ مگابایت باشد.");
-     input.value="";
+     input.value = "";
      return;
    }
 
-   img.src=URL.createObjectURL(file);
-   img.style.display="block";
+   img.src = URL.createObjectURL(file);
+   img.style.display = "block";
  });
 }
 
 previewFile(face,"facePreview");
 previewFile(identity,"idPreview");
 
-function showMessage(text,type){
- message.textContent=text;
- message.className="message "+type;
-}
-
 form.addEventListener("submit",async(e)=>{
  e.preventDefault();
 
- const fullName=form.elements.full_name.value.trim();
- const phone=form.elements.phone.value.trim();
- const city=form.elements.city.value.trim();
- const faceFile=face.files[0];
- const idFile=identity.files[0];
+ const fullName = form.elements.full_name.value.trim();
+ const phone = form.elements.phone.value.trim();
+ const city = form.elements.city.value.trim();
 
- if(!faceFile||!idFile){
+ const faceFile = face.files[0];
+ const idFile = identity.files[0];
+
+ if(!fullName || !phone){
+   showMessage("نام و شماره موبایل را وارد کنید.","error");
+   return;
+ }
+
+ if(!faceFile || !idFile){
    showMessage("لطفاً هر دو عکس را انتخاب کنید.","error");
    return;
  }
 
- button.disabled=true;
- button.textContent="در حال ثبت اطلاعات...";
+ if(faceFile.size > 10*1024*1024 ||
+    idFile.size > 10*1024*1024){
+   showMessage("حجم هر عکس باید کمتر از ۱۰ مگابایت باشد.","error");
+   return;
+ }
+
+ button.disabled = true;
+ button.textContent = "در حال ارسال درخواست...";
 
  try{
-   const response=await fetch(
-     SUPABASE_URL+"/functions/v1/customer-register",
+
+   const response = await fetch(
+     SUPABASE_URL + "/functions/v1/customer-register",
      {
        method:"POST",
        headers:{
@@ -159,28 +193,41 @@ form.addEventListener("submit",async(e)=>{
      }
    );
 
-   const result=await response.json();
+   const result = await response.json();
 
-   if(!response.ok||!result.success){
-     throw new Error(result.error||"ثبت مشتری انجام نشد.");
+   if(!response.ok || !result.success){
+     throw new Error(
+       result.error || result.message ||
+       "ثبت درخواست انجام نشد."
+     );
    }
 
    showMessage(
-     "اطلاعات اولیه مشتری ثبت شد. اما عکس‌ها هنوز در سرور ذخیره نشده‌اند. برای تکمیل ثبت، باید بخش امن ذخیره مدارک متصل شود.",
+     "درخواست ثبت‌نام شما با موفقیت ارسال شد. پس از بررسی و تأیید مدیر، کد مشتری و رمز ورود در اختیارتان قرار می‌گیرد.",
      "success"
    );
 
    form.reset();
+
    document.getElementById("facePreview").style.display="none";
    document.getElementById("idPreview").style.display="none";
 
  }catch(error){
-   showMessage("خطا در ثبت اطلاعات: "+error.message,"error");
+
+   showMessage(
+     "خطا در ثبت درخواست: " + error.message,
+     "error"
+   );
+
  }finally{
-   button.disabled=false;
-   button.textContent="ثبت اطلاعات مشتری";
+
+   button.disabled = false;
+   button.textContent = "ارسال درخواست ثبت‌نام";
+
  }
+
 });
 </script>
+
 </body>
 </html>
