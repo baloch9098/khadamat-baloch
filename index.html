@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -68,10 +67,10 @@ footer{text-align:center;padding:20px;color:#55718c;font-size:13px}
 <textarea id="kycAddress" required maxlength="500"></textarea>
 
 <label for="kycDocument">عکس تذکره یا پاسپورت</label>
-<input id="kycDocument" type="file" accept="image/*" required>
+<input id="kycDocument" type="file" accept="image/jpeg,image/png,image/webp" required>
 
 <label for="kycFace">عکس واضح چهره</label>
-<input id="kycFace" type="file" accept="image/*" required>
+<input id="kycFace" type="file" accept="image/jpeg,image/png,image/webp" required>
 
 <label for="kycAccountType">نوع حساب</label>
 <select id="kycAccountType" required>
@@ -233,16 +232,22 @@ function setBusy(button, busy, text) {
   }
 }
 
-/* ثبت مستقیم احراز هویت بدون Edge Function */
+/* ثبت احراز هویت */
 document.getElementById("kycForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const button = document.getElementById("kycSubmitButton");
   setBusy(button, true);
 
-  let uploadedPaths = [];
+  const uploadedPaths = [];
 
   try {
+    showMessage("kycMessage", "در حال بررسی اطلاعات...", true);
+
+    if (!window.supabase) {
+      throw new Error("کتابخانه Supabase بارگذاری نشده است. اینترنت را بررسی کنید.");
+    }
+
     const firstName = document.getElementById("kycFirstName").value.trim();
     const lastName = document.getElementById("kycLastName").value.trim();
     const phone = document.getElementById("kycPhone").value.trim();
@@ -259,8 +264,9 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
       throw new Error("عکس مدرک و عکس چهره هر دو الزامی هستند.");
     }
 
-    if (!documentFile.type.startsWith("image/") || !faceFile.type.startsWith("image/")) {
-      throw new Error("فایل‌ها باید تصویر باشند.");
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowedTypes.includes(documentFile.type) || !allowedTypes.includes(faceFile.type)) {
+      throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");
     }
 
     if (documentFile.size > 5 * 1024 * 1024 || faceFile.size > 5 * 1024 * 1024) {
@@ -268,30 +274,32 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
     }
 
     if (!crypto.randomUUID) {
-      throw new Error("مرورگر شما از ساخت شناسه امن پشتیبانی نمی‌کند.");
+      throw new Error("مرورگر از ساخت شناسه امن پشتیبانی نمی‌کند.");
     }
 
-    const folder = "kyc/" + crypto.randomUUID();
+    const folder = "pending/" + crypto.randomUUID();
     const documentPath = folder + "/document";
     const facePath = folder + "/face";
 
-    showMessage("kycMessage", "در حال بارگذاری تصاویر...", true);
+    showMessage("kycMessage", "در حال بارگذاری عکس مدرک...", true);
 
     const { error: documentError } = await supabase.storage
-      .from("customer-verification")
+      .from("customer-kyc")
       .upload(documentPath, documentFile, { upsert: false });
 
     if (documentError) throw documentError;
     uploadedPaths.push(documentPath);
 
+    showMessage("kycMessage", "عکس مدرک بارگذاری شد؛ عکس چهره در حال بارگذاری است...", true);
+
     const { error: faceError } = await supabase.storage
-      .from("customer-verification")
+      .from("customer-kyc")
       .upload(facePath, faceFile, { upsert: false });
 
     if (faceError) throw faceError;
     uploadedPaths.push(facePath);
 
-    showMessage("kycMessage", "تصاویر بارگذاری شد؛ در حال ثبت مشخصات...", true);
+    showMessage("kycMessage", "تصاویر بارگذاری شد؛ مشخصات در حال ثبت است...", true);
 
     const { error: insertError } = await supabase
       .from("customer_verification_requests")
@@ -308,7 +316,7 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
 
     if (insertError) throw insertError;
 
-    document.getElementById("kycForm").reset();
+    this.reset();
 
     showMessage(
       "kycMessage",
@@ -320,10 +328,14 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
     console.error("KYC registration error:", error);
 
     if (uploadedPaths.length) {
-      const { error: cleanupError } = await supabase.storage
-        .from("customer-verification")
-        .remove(uploadedPaths);
-      if (cleanupError) console.error("File cleanup error:", cleanupError);
+      try {
+        const { error: cleanupError } = await supabase.storage
+          .from("customer-kyc")
+          .remove(uploadedPaths);
+        if (cleanupError) console.error("File cleanup error:", cleanupError);
+      } catch (cleanupException) {
+        console.error("Cleanup exception:", cleanupException);
+      }
     }
 
     showMessage(
@@ -334,10 +346,7 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
   } finally {
     setBusy(button, false);
   }
-});
-
-
-/* ورود مشتری با کد تأییدشده */
+});/* ورود مشتری با کد تأییدشده */
 document.getElementById("verifyCodeButton").addEventListener("click", async function() {
   const button = this;
 
@@ -367,7 +376,7 @@ document.getElementById("verifyCodeButton").addEventListener("click", async func
     document.getElementById("welcomeMessage").textContent =
       "خوش آمدید " + currentCustomer.full_name;
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({top:0,behavior:"smooth"});
 
   } catch (error) {
     console.error("Customer login:", error);
@@ -384,7 +393,7 @@ function logoutCustomer() {
   document.getElementById("authGate").classList.remove("hidden");
   document.getElementById("customerCodeInput").value = "";
   document.getElementById("codeMessage").className = "message";
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top:0,behavior:"smooth"});
 }
 
 /* نمایش بخش خدمات */
@@ -396,7 +405,7 @@ function goSection(id) {
   const selected = document.getElementById(id);
   if (selected) {
     selected.classList.add("active");
-    selected.scrollIntoView({ behavior: "smooth", block: "start" });
+    selected.scrollIntoView({behavior:"smooth",block:"start"});
   }
 }
 
@@ -417,9 +426,9 @@ async function submitRemittance() {
     if (!currentCustomer) throw new Error("ابتدا وارد حساب شوید.");
 
     const fields = [
-      "sourceCountry", "senderName", "senderPhone", "amount",
-      "currency", "destinationProvince", "destinationCity",
-      "receiverName", "receiverPhone"
+      "sourceCountry","senderName","senderPhone","amount",
+      "currency","destinationProvince","destinationCity",
+      "receiverName","receiverPhone"
     ];
 
     for (const id of fields) {
@@ -437,7 +446,8 @@ async function submitRemittance() {
       }
 
       const path = "receipts/" + crypto.randomUUID();
-      const { error: uploadError } = await supabase.storage
+
+      const {error:uploadError} = await supabase.storage
         .from("remittance-receipts")
         .upload(path, receipt);
 
@@ -447,32 +457,32 @@ async function submitRemittance() {
 
     const trackingCode = "KB" + Date.now().toString().slice(-8);
 
-    const { error } = await supabase.from("remittance_requests").insert({
-      tracking_code: trackingCode,
-      customer_code: currentCustomer.customer_code,
-      source_country: document.getElementById("sourceCountry").value.trim(),
-      sender_name: document.getElementById("senderName").value.trim(),
-      sender_phone: document.getElementById("senderPhone").value.trim(),
-      amount: Number(document.getElementById("amount").value),
-      currency: document.getElementById("currency").value.trim(),
-      destination_province: document.getElementById("destinationProvince").value.trim(),
-      destination_city: document.getElementById("destinationCity").value.trim(),
-      receiver_name: document.getElementById("receiverName").value.trim(),
-      receiver_phone: document.getElementById("receiverPhone").value.trim(),
-      receipt_path: receiptPath,
-      status: "pending"
+    const {error} = await supabase.from("remittance_requests").insert({
+      tracking_code:trackingCode,
+      customer_code:currentCustomer.customer_code,
+      source_country:document.getElementById("sourceCountry").value.trim(),
+      sender_name:document.getElementById("senderName").value.trim(),
+      sender_phone:document.getElementById("senderPhone").value.trim(),
+      amount:Number(document.getElementById("amount").value),
+      currency:document.getElementById("currency").value.trim(),
+      destination_province:document.getElementById("destinationProvince").value.trim(),
+      destination_city:document.getElementById("destinationCity").value.trim(),
+      receiver_name:document.getElementById("receiverName").value.trim(),
+      receiver_phone:document.getElementById("receiverPhone").value.trim(),
+      receipt_path:receiptPath,
+      status:"pending"
     });
 
     if (error) throw error;
 
     showMessage("remittanceMessage",
-      "درخواست حواله ثبت شد. کد پیگیری: " + trackingCode, true);
+      "درخواست حواله ثبت شد. کد پیگیری: " + trackingCode,true);
 
   } catch (error) {
     console.error(error);
-    showMessage("remittanceMessage", "ثبت حواله ناموفق بود: " + error.message);
+    showMessage("remittanceMessage","ثبت حواله ناموفق بود: " + error.message);
   } finally {
-    setBusy(button, false);
+    setBusy(button,false);
   }
 }
 
@@ -481,7 +491,8 @@ async function submitTopup() {
   const button = document.getElementById("topupButton");
 
   try {
-    setBusy(button, true);
+    setBusy(button,true);
+
     if (!currentCustomer) throw new Error("ابتدا وارد حساب شوید.");
 
     const phone = document.getElementById("topupPhone").value.trim();
@@ -493,25 +504,25 @@ async function submitTopup() {
 
     const trackingCode = "KB" + Date.now().toString().slice(-8);
 
-    const { error } = await supabase.from("topup_orders").insert({
-      tracking_code: trackingCode,
-      customer_code: currentCustomer.customer_code,
-      phone: phone,
-      amount: amount,
-      order_type: "topup",
-      status: "pending"
+    const {error} = await supabase.from("topup_orders").insert({
+      tracking_code:trackingCode,
+      customer_code:currentCustomer.customer_code,
+      phone:phone,
+      amount:amount,
+      order_type:"topup",
+      status:"pending"
     });
 
     if (error) throw error;
 
     showMessage("topupMessage",
-      "درخواست شارژ ثبت شد. کد پیگیری: " + trackingCode, true);
+      "درخواست شارژ ثبت شد. کد پیگیری: " + trackingCode,true);
 
   } catch (error) {
     console.error(error);
-    showMessage("topupMessage", "ثبت شارژ ناموفق بود: " + error.message);
+    showMessage("topupMessage","ثبت شارژ ناموفق بود: " + error.message);
   } finally {
-    setBusy(button, false);
+    setBusy(button,false);
   }
 }
 
@@ -520,7 +531,8 @@ async function submitPubg() {
   const button = document.getElementById("pubgButton");
 
   try {
-    setBusy(button, true);
+    setBusy(button,true);
+
     if (!currentCustomer) throw new Error("ابتدا وارد حساب شوید.");
 
     const playerId = document.getElementById("pubgPlayerId").value.trim();
@@ -532,24 +544,24 @@ async function submitPubg() {
 
     const trackingCode = "KB" + Date.now().toString().slice(-8);
 
-    const { error } = await supabase.from("pubg_orders").insert({
-      tracking_code: trackingCode,
-      customer_code: currentCustomer.customer_code,
-      player_id: playerId,
-      amount: amount,
-      status: "pending"
+    const {error} = await supabase.from("pubg_orders").insert({
+      tracking_code:trackingCode,
+      customer_code:currentCustomer.customer_code,
+      player_id:playerId,
+      amount:amount,
+      status:"pending"
     });
 
     if (error) throw error;
 
     showMessage("pubgMessage",
-      "درخواست پابجی ثبت شد. کد پیگیری: " + trackingCode, true);
+      "درخواست پابجی ثبت شد. کد پیگیری: " + trackingCode,true);
 
   } catch (error) {
     console.error(error);
-    showMessage("pubgMessage", "ثبت درخواست پابجی ناموفق بود: " + error.message);
+    showMessage("pubgMessage","ثبت درخواست پابجی ناموفق بود: " + error.message);
   } finally {
-    setBusy(button, false);
+    setBusy(button,false);
   }
 }
 
@@ -561,27 +573,27 @@ async function trackOrder() {
     const code = document.getElementById("trackingCode").value.trim();
     if (!code) throw new Error("کد پیگیری را وارد کنید.");
 
-    const { data: remittance, error: e1 } = await supabase
+    const {data:remittance,error:e1} = await supabase
       .from("remittance_requests")
       .select("tracking_code,status")
-      .eq("tracking_code", code)
-      .eq("customer_code", currentCustomer.customer_code);
+      .eq("tracking_code",code)
+      .eq("customer_code",currentCustomer.customer_code);
 
     if (e1) throw e1;
 
-    const { data: topups, error: e2 } = await supabase
+    const {data:topups,error:e2} = await supabase
       .from("topup_orders")
       .select("tracking_code,status")
-      .eq("tracking_code", code)
-      .eq("customer_code", currentCustomer.customer_code);
+      .eq("tracking_code",code)
+      .eq("customer_code",currentCustomer.customer_code);
 
     if (e2) throw e2;
 
-    const { data: pubg, error: e3 } = await supabase
+    const {data:pubg,error:e3} = await supabase
       .from("pubg_orders")
       .select("tracking_code,status")
-      .eq("tracking_code", code)
-      .eq("customer_code", currentCustomer.customer_code);
+      .eq("tracking_code",code)
+      .eq("customer_code",currentCustomer.customer_code);
 
     if (e3) throw e3;
 
@@ -592,16 +604,16 @@ async function trackOrder() {
     ];
 
     if (!result.length) {
-      showMessage("trackingMessage", "سفارشی با این کد پیدا نشد.");
+      showMessage("trackingMessage","سفارشی با این کد پیدا نشد.");
       return;
     }
 
     showMessage("trackingMessage",
-      "وضعیت سفارش: " + result[0].status, true);
+      "وضعیت سفارش: " + result[0].status,true);
 
   } catch (error) {
     console.error(error);
-    showMessage("trackingMessage", "خطا در پیگیری سفارش: " + error.message);
+    showMessage("trackingMessage","خطا در پیگیری سفارش: " + error.message);
   }
 }
 
@@ -610,7 +622,7 @@ async function loadPublicRates() {
   const box = document.getElementById("ratesList");
 
   try {
-    const { data, error } = await supabase
+    const {data,error} = await supabase
       .from("exchange_rates")
       .select("*");
 
@@ -641,7 +653,7 @@ async function loadBankCards() {
   const box = document.getElementById("bankCardsList");
 
   try {
-    const { data, error } = await supabase
+    const {data,error} = await supabase
       .from("bank_cards")
       .select("*");
 
@@ -669,9 +681,6 @@ async function loadBankCards() {
 
 loadPublicRates();
 loadBankCards();
-</script>
-</body>
-</html>
 
 </script>
 </body>
