@@ -687,6 +687,7 @@ loadBankCards();
 const kycForm = document.getElementById("kycForm");
 
 if (kycForm) {
+  document.getElementById("kycMessage").textContent = "کد احراز هویت اجرا شد";
   kycForm.addEventListener("submit", async function(e) {
     e.preventDefault();
 
