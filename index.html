@@ -4,226 +4,363 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#063b78">
 <title>خدمات بلوچ</title>
-<link rel="manifest" href="manifest.json">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#eef4fb;color:#17324d}
-header{background:linear-gradient(135deg,#063b78,#0878cf);color:white;padding:25px 16px;text-align:center;border-radius:0 0 25px 25px}
-header h1{margin:5px;font-size:26px}
-header p{font-size:14px}
-.language{padding:9px;border:0;border-radius:8px;width:150px;margin-top:10px}
-.container{max-width:700px;margin:auto;padding:15px}
-.section-title{font-size:18px;margin:22px 0 12px;color:#063b78}
-.services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.service{background:white;padding:18px 10px;border-radius:14px;text-align:center;box-shadow:0 3px 10px #0000000c;cursor:pointer;border:1px solid #e0eaf5}
-.service .emoji{font-size:27px;display:block;margin-bottom:8px}
-.service strong{font-size:14px}
-.panel{display:none;background:white;padding:17px;border-radius:14px;margin-top:18px;box-shadow:0 3px 12px #00000010}
-.panel.active{display:block}
-.panel h2{font-size:17px;color:#063b78}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:15px}
-.panel-head h2{margin:0}
-label{display:block;font-size:13px;margin:12px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd9e8;border-radius:9px;font-family:inherit;font-size:14px;background:white}
+body{
+  margin:0;
+  background:#edf4fc;
+  color:#17324d;
+  font-family:Tahoma,Arial,sans-serif;
+}
+header{
+  background:linear-gradient(120deg,#063b78,#0878cf);
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+header h1{margin:0 0 10px;font-size:27px}
+header p{margin:7px 0}
+.container{max-width:650px;margin:20px auto;padding:12px}
+.card{
+  background:white;
+  border-radius:15px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 3px 14px #0000000c;
+}
+h2{font-size:20px;color:#07569a;margin-top:0}
+h3{font-size:17px}
+label{display:block;margin:14px 0 7px;font-weight:bold}
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd9e8;
+  border-radius:9px;
+  font-family:inherit;
+  font-size:15px;
+  background:white;
+}
+input[type=file]{background:#f5f8fc}
 textarea{min-height:85px;resize:vertical}
-button,.btn{font-family:inherit;cursor:pointer}
-.btn{display:block;background:#0878cf;color:white;border:0;padding:12px 17px;border-radius:9px;width:100%;margin-top:15px;font-size:14px;text-align:center;text-decoration:none}
+button,.btn{
+  display:block;
+  width:100%;
+  border:0;
+  border-radius:10px;
+  background:#0878cf;
+  color:white;
+  padding:13px;
+  margin-top:17px;
+  font-family:inherit;
+  font-size:15px;
+  cursor:pointer;
+}
 button:disabled{opacity:.6;cursor:not-allowed}
-.close{background:#edf3fa;color:#17466e;border:0;border-radius:8px;padding:8px 12px}
-.notice{background:#e5f2ff;color:#07508b;padding:13px;border-radius:10px;margin-top:15px;font-size:13px;line-height:1.9}
-.message{display:none;margin-top:12px;padding:12px;border-radius:9px;font-size:13px;line-height:1.8;overflow-wrap:anywhere}
-.message.success{display:block;background:#e6f7ed;color:#17663a}
-.message.error{display:block;background:#fff0f0;color:#a32222}
-.result,.rate-item,.bank-card{margin-top:10px;padding:12px;border-radius:9px;background:#f0f7ff;font-size:13px;overflow-wrap:anywhere}
-.auth-card{background:white;padding:18px;border-radius:14px;margin:18px auto;max-width:500px;box-shadow:0 3px 12px #00000010}
-.auth-card h2{color:#063b78;font-size:18px}
+.secondary{background:#e8f2fc;color:#07569a}
 .hidden{display:none!important}
-footer{text-align:center;padding:25px 10px;color:#60758b;font-size:12px}
-@media(max-width:360px){.services{grid-template-columns:1fr 1fr}}
+.message{
+  display:none;
+  margin-top:13px;
+  padding:12px;
+  border-radius:9px;
+  white-space:pre-wrap;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+.message.success{display:block;background:#e4f7eb;color:#176b36}
+.message.error{display:block;background:#ffeded;color:#a21c1c}
+.service-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.service-grid button{
+  margin:0;
+  min-height:65px;
+  background:#eaf4ff;
+  color:#07569a;
+  border:1px solid #d5e8fb;
+}
+.panel{display:none}
+.panel.active{display:block}
+.rate-item,.bank-card{
+  padding:12px;
+  border:1px solid #e0eaf4;
+  border-radius:9px;
+  margin:9px 0;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+}
+footer{text-align:center;padding:20px;color:#55718c;font-size:13px}
+.small{font-size:13px;color:#60758a;line-height:1.9}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>خدمات بلوچ</h1>
-<p>اعتماد شما، اعتبار ماست</p>
-<p>ارائه خدمات مالی و اینترنتی در ۲۴ ساعت</p>
-<select class="language" id="language" onchange="changeLanguage()">
-<option value="fa">فارسی</option>
-<option value="ps">پښتو</option>
-<option value="bc">بلوچی</option>
-<option value="en">English</option>
-</select>
+  <h1>خدمات بلوچ</h1>
+  <p>اعتماد شما، اعتبار ماست</p>
+  <p>ارائه خدمات مالی و اینترنتی در ۲۴ ساعت</p>
+  <select id="language" onchange="changeLanguage()" style="max-width:180px;margin-top:12px">
+    <option value="fa">فارسی</option>
+    <option value="ps">پښتو</option>
+    <option value="bc">بلوچی</option>
+    <option value="en">English</option>
+  </select>
 </header>
 
-<!-- صفحه احراز هویت و ورود -->
-<main class="container" id="authGate">
+<div class="container">
 
-<div class="auth-card" id="verificationCard">
-<h2>احراز هویت مشتریان</h2>
-<div class="notice">
-برای استفاده از خدمات خدمات بلوچ، ابتدا مشخصات و مدارک خود را ارسال کنید. پس از بررسی و تأیید مدیر، کد مشتری برای شما صادر می‌شود.
-</div>
+<!-- دروازه ورود و احراز هویت -->
+<section id="authGate">
 
-<form id="kycForm">
-<label for="kycFirstName">نام</label>
-<input id="kycFirstName" type="text" required placeholder="نام">
+  <div class="card">
+    <h2>احراز هویت مشتریان</h2>
+    <p class="small">
+      برای استفاده از خدمات خدمات بلوچ، ابتدا مشخصات و مدارک خود را ارسال کنید.
+      پس از بررسی و تأیید مدیر، کد مشتری برای شما صادر می‌شود.
+    </p>
 
-<label for="kycLastName">نام خانوادگی</label>
-<input id="kycLastName" type="text" required placeholder="نام خانوادگی">
+    <form id="kycForm">
 
-<label for="kycPhone">شماره موبایل</label>
-<input id="kycPhone" type="tel" required placeholder="شماره تماس">
+      <label for="kycFirstName">نام</label>
+      <input id="kycFirstName" type="text" required maxlength="60" placeholder="نام">
 
-<label for="kycAddress">آدرس فعلی</label>
-<textarea id="kycAddress" required placeholder="کشور، شهر و آدرس فعلی"></textarea>
+      <label for="kycLastName">نام خانوادگی</label>
+      <input id="kycLastName" type="text" required maxlength="60" placeholder="نام خانوادگی">
 
-<label for="kycDocument">عکس تذکره یا پاسپورت</label>
-<input id="kycDocument" type="file" accept="image/jpeg,image/png,image/webp" required>
+      <label for="kycPhone">شماره موبایل</label>
+      <input id="kycPhone" type="tel" required maxlength="20" placeholder="شماره موبایل">
 
-<label for="kycFace">عکس واضح چهره</label>
-<input id="kycFace" type="file" accept="image/jpeg,image/png,image/webp" capture="user" required>
+      <label for="kycAddress">آدرس فعلی</label>
+      <textarea id="kycAddress" required maxlength="500" placeholder="کشور، شهر و آدرس فعلی"></textarea>
 
-<label for="kycAccountType">نوع حساب</label>
-<select id="kycAccountType" required>
-<option value="">انتخاب کنید</option>
-<option value="wholesale">عمده‌فروش</option>
-<option value="business">کاری</option>
-</select>
+      <label for="kycDocument">عکس تذکره یا پاسپورت</label>
+      <input id="kycDocument" type="file" accept="image/*" required>
 
-<button class="btn" id="kycSubmitButton" type="submit">ارسال درخواست احراز هویت</button>
-<div id="kycMessage" class="message"></div>
-</form>
-</div>
+      <label for="kycFace">عکس واضح چهره</label>
+      <input id="kycFace" type="file" accept="image/*" required>
 
-<div class="auth-card" id="codeCard">
-<h2>ورود مشتری تأییدشده</h2>
-<p>اگر درخواست شما توسط مدیر تأیید شده است، کد مشتری را وارد کنید.</p>
-<label for="customerCodeInput">کد مشتری</label>
-<input id="customerCodeInput" type="text" placeholder="مثلاً KB1001">
-<button class="btn" id="verifyCodeButton" type="button" onclick="verifyCustomerCode()">تأیید کد و ورود</button>
-<div id="codeMessage" class="message"></div>
-</div>
+      <label for="kycAccountType">نوع حساب</label>
+      <select id="kycAccountType" required>
+        <option value="">انتخاب کنید</option>
+        <option value="wholesale">عمده‌فروش</option>
+        <option value="working">کاری</option>
+      </select>
+
+      <button id="kycSubmitButton" type="submit">
+        ارسال درخواست احراز هویت
+      </button>
+
+      <div id="kycMessage" class="message"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>ورود مشتری تأییدشده</h2>
+    <p class="small">
+      اگر درخواست شما توسط مدیر تأیید شده است، کد مشتری را وارد کنید.
+    </p>
+
+    <label for="customerCodeInput">کد مشتری</label>
+    <input id="customerCodeInput" type="text" placeholder="مثلاً KB1001">
+
+    <button id="verifyCodeButton" type="button">
+      تأیید کد و ورود
+    </button>
+
+    <div id="codeMessage" class="message"></div>
+  </div>
+
+</section>
+
+<!-- پنل مشتری؛ فقط پس از ورود نمایش داده می‌شود -->
+<main id="appArea" class="hidden">
+
+  <div class="card">
+    <h2 id="welcomeMessage">خوش آمدید</h2>
+    <button class="secondary" type="button" onclick="logoutCustomer()">خروج از حساب</button>
+  </div>
+
+  <div class="card">
+    <h2>خدمات مشتریان</h2>
+    <div class="service-grid">
+      <button onclick="goSection('remittance')">حواله پول</button>
+      <button onclick="goSection('rates')">نرخ ارز</button>
+      <button onclick="goSection('topup')">شارژ و اینترنت</button>
+      <button onclick="goSection('pubg')">پابجی UC</button>
+      <button onclick="goSection('travel')">سفر و ویزا</button>
+      <button onclick="goSection('cargo')">باربری</button>
+      <button onclick="goSection('tracking')">پیگیری سفارش</button>
+      <button onclick="goSection('bankcards')">کارت‌های بانکی</button>
+      <button onclick="goSection('support')">پشتیبانی</button>
+    </div>
+  </div>
+
+  <section id="remittance" class="card panel">
+    <h2>درخواست حواله</h2>
+
+    <label for="sourceCountry">کشور مبدأ</label>
+    <input id="sourceCountry" placeholder="مثلاً ایران">
+
+    <label for="senderName">نام فرستنده</label>
+    <input id="senderName">
+
+    <label for="senderPhone">شماره فرستنده</label>
+    <input id="senderPhone">
+
+    <label for="amount">مبلغ</label>
+    <input id="amount" type="number" min="1">
+
+    <label for="currency">واحد پول</label>
+    <input id="currency" placeholder="تومان، دلار و غیره">
+
+    <label for="destinationProvince">ولایت مقصد</label>
+    <input id="destinationProvince">
+
+    <label for="destinationCity">شهر مقصد</label>
+    <input id="destinationCity">
+
+    <label for="receiverName">نام گیرنده</label>
+    <input id="receiverName">
+
+    <label for="receiverPhone">شماره گیرنده</label>
+    <input id="receiverPhone">
+
+    <label for="receiptImage">تصویر رسید پرداخت</label>
+    <input id="receiptImage" type="file" accept="image/*">
+
+    <button class="btn" onclick="submitRemittance()">ثبت درخواست حواله</button>
+    <div id="remittanceMessage" class="message"></div>
+  </section>
+
+  <section id="rates" class="card panel">
+    <h2>نرخ ارز</h2>
+    <div id="ratesList">در حال دریافت نرخ‌ها...</div>
+  </section>
+
+  <section id="topup" class="card panel">
+    <h2>شارژ و اینترنت</h2>
+
+    <label for="topupCountry">کشور</label>
+    <select id="topupCountry">
+      <option value="افغانستان">افغانستان</option>
+      <option value="ایران">ایران</option>
+      <option value="ترکیه">ترکیه</option>
+      <option value="پاکستان">پاکستان</option>
+      <option value="تاجیکستان">تاجیکستان</option>
+    </select>
+
+    <label for="topupType">نوع خدمات</label>
+    <select id="topupType">
+      <option value="شارژ">شارژ</option>
+      <option value="اینترنت">بسته اینترنت</option>
+    </select>
+
+    <label for="topupOperator">اپراتور</label>
+    <input id="topupOperator">
+
+    <label for="topupPhone">شماره موبایل مقصد</label>
+    <input id="topupPhone">
+
+    <label for="topupAmount">مبلغ یا نام بسته</label>
+    <input id="topupAmount">
+
+    <button onclick="submitTopup()">ثبت سفارش</button>
+    <div id="topupMessage" class="message"></div>
+  </section>
+
+  <section id="pubg" class="card panel">
+    <h2>خرید پابجی UC</h2>
+
+    <label for="pubgPlayerId">شناسه بازیکن</label>
+    <input id="pubgPlayerId">
+
+    <label for="pubgAmount">مقدار UC</label>
+    <input id="pubgAmount" type="number" min="1">
+
+    <button onclick="submitPubg()">ثبت سفارش پابجی</button>
+    <div id="pubgMessage" class="message"></div>
+  </section>
+
+  <section id="travel" class="card panel">
+    <h2>درخواست سفر و ویزا</h2>
+
+    <label for="travelName">نام</label>
+    <input id="travelName">
+
+    <label for="travelPhone">شماره تماس</label>
+    <input id="travelPhone">
+
+    <label for="travelRoute">مسیر سفر</label>
+    <input id="travelRoute">
+
+    <label for="travelType">نوع درخواست</label>
+    <select id="travelType">
+      <option value="سفر">سفر</option>
+      <option value="ویزا">ویزا</option>
+    </select>
+
+    <button onclick="contactForRequest('travel')">ارسال درخواست</button>
+  </section>
+
+  <section id="cargo" class="card panel">
+    <h2>درخواست باربری</h2>
+
+    <label for="cargoName">نام</label>
+    <input id="cargoName">
+
+    <label for="cargoPhone">شماره تماس</label>
+    <input id="cargoPhone">
+
+    <label for="cargoOrigin">مبدأ</label>
+    <input id="cargoOrigin">
+
+    <label for="cargoDestination">مقصد</label>
+    <input id="cargoDestination">
+
+    <label for="cargoDescription">توضیحات بار</label>
+    <textarea id="cargoDescription"></textarea>
+
+    <button onclick="contactForRequest('cargo')">ارسال درخواست</button>
+  </section>
+
+  <section id="tracking" class="card panel">
+    <h2>پیگیری سفارش</h2>
+    <label for="trackingCode">کد پیگیری</label>
+    <input id="trackingCode" placeholder="کد پیگیری را وارد کنید">
+    <button onclick="trackOrder()">بررسی وضعیت</button>
+    <div id="trackingResult" class="message"></div>
+  </section>
+
+  <section id="bankcards" class="card panel">
+    <h2>کارت‌های بانکی</h2>
+    <div id="bankCardsList">در حال دریافت اطلاعات...</div>
+  </section>
+
+  <section id="support" class="card panel">
+    <h2>پشتیبانی خدمات بلوچ</h2>
+    <p>برای ارتباط با پشتیبانی خدمات بلوچ پیام ارسال کنید.</p>
+    <button onclick="window.open('https://wa.me/989139098226','_blank')">
+      ارتباط با واتساپ
+    </button>
+  </section>
+
 </main>
 
-<!-- خدمات فقط پس از تأیید کد نمایش داده می‌شود -->
-<main class="container hidden" id="appArea">
-
-<div class="notice" id="welcomeMessage">
-به سامانه خدمات بلوچ خوش آمدید.
 </div>
 
-<button class="btn" type="button" onclick="logoutCustomer()">خروج از حساب</button>
-
-<h2 class="section-title">خدمات ما</h2>
-<div class="services">
-<div class="service" onclick="goSection('remittance')"><span class="emoji">💸</span><strong>حواله پول</strong></div>
-<div class="service" onclick="goSection('rates')"><span class="emoji">💱</span><strong>نرخ ارز</strong></div>
-<div class="service" onclick="goSection('topup')"><span class="emoji">📱</span><strong>شارژ و اینترنت</strong></div>
-<div class="service" onclick="goSection('pubg')"><span class="emoji">🎮</span><strong>خرید یوسی PUBG</strong></div>
-<div class="service" onclick="goSection('travel')"><span class="emoji">✈️</span><strong>سفر و ویزا</strong></div>
-<div class="service" onclick="goSection('cargo')"><span class="emoji">📦</span><strong>باربری و حمل بار</strong></div>
-<div class="service" onclick="goSection('tracking')"><span class="emoji">🔎</span><strong>پیگیری سفارش</strong></div>
-<div class="service" onclick="goSection('bankcards')"><span class="emoji">💳</span><strong>کارت‌های بانکی</strong></div>
-<div class="service" onclick="goSection('support')"><span class="emoji">☎️</span><strong>پشتیبانی</strong></div>
-</div>
-
-<section class="panel" id="remittance">
-<div class="panel-head"><h2>ثبت درخواست حواله</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>کشور مبدأ</label>
-<select id="sourceCountry"><option value="ایران">ایران</option><option value="ترکیه">ترکیه</option><option value="سایر کشورها">سایر کشورها</option></select>
-<label>نام فرستنده</label><input id="senderName" placeholder="نام کامل فرستنده">
-<label>شماره موبایل فرستنده</label><input id="senderPhone" type="tel" placeholder="شماره موبایل">
-<label>مبلغ حواله</label><input id="amount" type="number" min="1" placeholder="مبلغ">
-<label>نوع ارز</label>
-<select id="currency"><option value="تومان">تومان</option><option value="دلار">دلار</option><option value="لیر">لیر</option><option value="یورو">یورو</option></select>
-<label>ولایت مقصد</label><input id="destinationProvince" placeholder="نام ولایت">
-<label>شهر مقصد</label><input id="destinationCity" placeholder="نام شهر">
-<label>نام گیرنده</label><input id="receiverName" placeholder="نام کامل گیرنده">
-<label>شماره تماس گیرنده</label><input id="receiverPhone" type="tel" placeholder="شماره تماس">
-<label>تصویر رسید پرداخت</label><input id="receiptImage" type="file" accept="image/*">
-<button class="btn" onclick="submitRemittance()">ارسال درخواست حواله</button>
-<div id="remittanceMessage" class="message"></div>
-</section>
-
-<section class="panel" id="rates">
-<div class="panel-head"><h2>نرخ ارز</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<div id="ratesList">در حال دریافت نرخ‌ها...</div>
-</section>
-
-<section class="panel" id="topup">
-<div class="panel-head"><h2>شارژ و بسته اینترنت</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>کشور</label>
-<select id="topupCountry"><option value="افغانستان">افغانستان</option><option value="ایران">ایران</option><option value="ترکیه">ترکیه</option><option value="پاکستان">پاکستان</option><option value="تاجیکستان">تاجیکستان</option></select>
-<label>نوع خدمات</label>
-<select id="topupType"><option value="شارژ">شارژ موبایل</option><option value="بسته اینترنت">بسته اینترنت</option><option value="TikTok">شارژ TikTok</option><option value="IMO">شارژ IMO</option></select>
-<label>اپراتور</label><input id="topupOperator" placeholder="نام اپراتور">
-<label>شماره موبایل یا حساب</label><input id="topupPhone" placeholder="شماره موبایل یا شناسه">
-<label>مبلغ یا بسته موردنظر</label><input id="topupAmount" placeholder="مبلغ یا نام بسته">
-<button class="btn" onclick="submitTopup()">ثبت درخواست</button>
-<div id="topupMessage" class="message"></div>
-</section>
-
-<section class="panel" id="pubg">
-<div class="panel-head"><h2>خرید یوسی پابجی</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>شناسه بازیکن (Player ID)</label><input id="pubgPlayerId" placeholder="شناسه پابجی">
-<label>تعداد UC</label>
-<select id="pubgAmount"><option value="60">60 UC</option><option value="325">325 UC</option><option value="660">660 UC</option><option value="1800">1800 UC</option><option value="3850">3850 UC</option><option value="8100">8100 UC</option></select>
-<button class="btn" onclick="submitPubg()">ثبت سفارش پابجی</button>
-<div id="pubgMessage" class="message"></div>
-</section>
-
-<section class="panel" id="travel">
-<div class="panel-head"><h2>خدمات سفر و ویزا</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>نام کامل</label><input id="travelName" placeholder="نام و نام خانوادگی">
-<label>شماره تماس</label><input id="travelPhone" type="tel" placeholder="شماره موبایل">
-<label>مسیر سفر</label><input id="travelRoute" placeholder="مثلاً ایران به ترکیه">
-<label>نوع درخواست</label>
-<select id="travelType"><option value="بلیط و مسافرت">بلیط و مسافرت</option><option value="مشاوره ویزا">مشاوره ویزا</option><option value="خدمات اقامت">خدمات اقامت</option><option value="سایر">سایر خدمات</option></select>
-<button class="btn" onclick="contactForRequest('travel')">ارسال درخواست</button>
-</section>
-
-<section class="panel" id="cargo">
-<div class="panel-head"><h2>خدمات باربری و حمل بار</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>نام فرستنده</label><input id="cargoName" placeholder="نام کامل">
-<label>شماره تماس</label><input id="cargoPhone" type="tel" placeholder="شماره موبایل">
-<label>مبدأ</label><input id="cargoOrigin" placeholder="شهر مبدأ">
-<label>مقصد</label><input id="cargoDestination" placeholder="شهر مقصد">
-<label>توضیحات بار</label><textarea id="cargoDescription" placeholder="نوع و مشخصات بار"></textarea>
-<button class="btn" onclick="contactForRequest('cargo')">ارسال درخواست باربری</button>
-</section>
-
-<section class="panel" id="tracking">
-<div class="panel-head"><h2>پیگیری سفارش</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<label>کد پیگیری</label><input id="trackingCode" placeholder="کد پیگیری خود را وارد کنید">
-<button class="btn" onclick="trackOrder()">پیگیری</button>
-<div id="trackingResult" class="message"></div>
-</section>
-
-<section class="panel" id="bankcards">
-<div class="panel-head"><h2>اطلاعات کارت‌های بانکی</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<div id="bankCardsList">در حال دریافت اطلاعات...</div>
-</section>
-
-<section class="panel" id="support">
-<div class="panel-head"><h2>پشتیبانی خدمات بلوچ</h2><button class="close" onclick="goSection('')">بستن</button></div>
-<p>برای راهنمایی و ثبت درخواست با پشتیبانی تماس بگیرید.</p>
-<a class="btn" href="tel:09139098226">تماس با پشتیبانی</a>
-<a class="btn" href="https://wa.me/989139098226">پیام در واتساپ</a>
-</section>
-
-</main>
-
-<footer>خدمات بلوچ | اعتماد شما، اعتبار ماست</footer>
-
-<!-- قسمت دوم کد را دقیقاً از اینجا زیر این خط قرار بده -->
+<footer>
+  خدمات بلوچ | اعتماد شما، اعتبار ماست
+</footer>
 
 <script>
-/* اتصال به Supabase */
+/* اتصال به پروژه Supabase */
 const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
 
@@ -234,52 +371,62 @@ const supabaseClient = window.supabase.createClient(
 
 let currentCustomer = null;
 
-/* پیام‌ها */
+/* نمایش پیام */
 function showMessage(id, message, success = false) {
   const box = document.getElementById(id);
   if (!box) return;
+
   box.textContent = message;
-  box.className = success ? "message success" : "message error";
+  box.className = success
+    ? "message success"
+    : "message error";
 }
 
-function setBusy(button, busy, text = "در حال ارسال...") {
+/* وضعیت دکمه */
+function setBusy(button, busy) {
   if (!button) return;
+  button.disabled = busy;
   if (busy) {
     button.dataset.oldText = button.textContent;
-    button.disabled = true;
-    button.textContent = text;
+    button.textContent = "لطفاً صبر کنید...";
   } else {
-    button.disabled = false;
-    button.textContent = button.dataset.oldText || "ارسال";
+    button.textContent = button.dataset.oldText || button.textContent;
   }
 }
 
+/* ساخت کد پیگیری */
 function makeCode() {
-  return "KB" + Date.now().toString().slice(-8) +
-    Math.floor(Math.random() * 90 + 10);
+  return "KB" + Date.now().toString().slice(-8);
 }
 
-/* تبدیل عکس به Base64 */
+/* تبدیل عکس به رشته Base64 خام */
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
 
     reader.onload = () => {
-      const result = String(reader.result);
-      resolve(result.split(",")[1]);
+      const result = String(reader.result || "");
+      const commaIndex = result.indexOf(",");
+
+      if (commaIndex < 0) {
+        reject(new Error("تبدیل عکس انجام نشد."));
+        return;
+      }
+
+      resolve(result.slice(commaIndex + 1));
     };
 
-    reader.onerror = () => reject(new Error("خواندن عکس انجام نشد."));
+    reader.onerror = () => reject(new Error("خواندن فایل عکس ناموفق بود."));
     reader.readAsDataURL(file);
   });
 }
 
-/* ارسال احراز هویت از طریق تابع swift-function */
+/* ارسال درخواست احراز هویت */
 document.getElementById("kycForm").addEventListener("submit", async function(event) {
   event.preventDefault();
 
   const button = document.getElementById("kycSubmitButton");
-  setBusy(button, true, "در حال ارسال مدارک...");
+  setBusy(button, true);
 
   try {
     const firstName = document.getElementById("kycFirstName").value.trim();
@@ -296,23 +443,26 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
     }
 
     if (!documentFile || !faceFile) {
-      throw new Error("عکس مدرک و عکس چهره الزامی است.");
+      throw new Error("عکس تذکره و عکس چهره هر دو الزامی هستند.");
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!documentFile.type.startsWith("image/") ||
+        !faceFile.type.startsWith("image/")) {
+      throw new Error("هر دو فایل باید تصویر باشند.");
+    }
+
     const maxSize = 5 * 1024 * 1024;
-
-    if (!allowedTypes.includes(documentFile.type) ||
-        !allowedTypes.includes(faceFile.type)) {
-      throw new Error("فقط عکس JPG، PNG یا WEBP قابل قبول است.");
-    }
 
     if (documentFile.size > maxSize || faceFile.size > maxSize) {
       throw new Error("حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.");
     }
 
+    showMessage("kycMessage", "در حال آماده‌سازی عکس‌ها...", true);
+
     const documentBase64 = await fileToBase64(documentFile);
     const faceBase64 = await fileToBase64(faceFile);
+
+    showMessage("kycMessage", "در حال ارسال درخواست به سرور...", true);
 
     const { data, error } = await supabaseClient.functions.invoke(
       "swift-function",
@@ -330,28 +480,36 @@ document.getElementById("kycForm").addEventListener("submit", async function(eve
       }
     );
 
-    if (error) throw error;
-    if (!data || data.success !== true) {
-      throw new Error(data?.message || "ثبت درخواست انجام نشد.");
+    if (error) {
+      console.error("KYC function error:", error);
+      throw new Error(
+        "ارتباط با سرور احراز هویت ناموفق بود. لطفاً اتصال اینترنت و گزارش تابع را بررسی کنید."
+      );
     }
 
-    showMessage(
-      "kycMessage",
-      data.message || "درخواست شما ثبت شد. پس از بررسی مدیر، کد مشتری صادر می‌شود.",
-      true
-    );
+    if (!data || data.success !== true) {
+      throw new Error(data?.message || "ثبت درخواست احراز هویت ناموفق بود.");
+    }
 
     document.getElementById("kycForm").reset();
 
+    showMessage(
+      "kycMessage",
+      data.message || "درخواست شما با موفقیت ارسال شد. پس از بررسی مدیر، نتیجه اعلام می‌شود.",
+      true
+    );
+
   } catch (error) {
-    console.error("KYC Error:", error);
+    console.error("KYC submit error:", error);
     showMessage("kycMessage", error.message || "ارسال درخواست انجام نشد.");
   } finally {
     setBusy(button, false);
   }
 });
 
-/* بررسی کد مشتری */
+/* ورود مشتری با کد مشتری */
+document.getElementById("verifyCodeButton").addEventListener("click", verifyCustomerCode);
+
 async function verifyCustomerCode() {
   const button = document.getElementById("verifyCodeButton");
   const code = document.getElementById("customerCodeInput").value.trim();
@@ -361,7 +519,7 @@ async function verifyCustomerCode() {
     return;
   }
 
-  setBusy(button, true, "در حال بررسی...");
+  setBusy(button, true);
 
   try {
     const { data, error } = await supabaseClient.functions.invoke(
@@ -385,15 +543,18 @@ async function verifyCustomerCode() {
     document.getElementById("authGate").classList.add("hidden");
     document.getElementById("appArea").classList.remove("hidden");
 
-    const welcome = document.getElementById("welcomeMessage");
-    welcome.textContent =
-      "خوش آمدید " + (currentCustomer.full_name || "مشتری خدمات بلوچ") +
-      " | کد مشتری: " + (currentCustomer.customer_code || code);
+    document.getElementById("welcomeMessage").textContent =
+      "خوش آمدید " +
+      (currentCustomer.full_name || "مشتری خدمات بلوچ") +
+      " | کد مشتری: " +
+      (currentCustomer.customer_code || code);
 
     showMessage("codeMessage", "ورود موفق بود.", true);
 
     loadPublicRates();
     loadBankCards();
+
+    goSection("");
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -408,9 +569,11 @@ async function verifyCustomerCode() {
 /* خروج از حساب */
 function logoutCustomer() {
   currentCustomer = null;
+
   document.getElementById("appArea").classList.add("hidden");
   document.getElementById("authGate").classList.remove("hidden");
   document.getElementById("customerCodeInput").value = "";
+
   goSection("");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -456,6 +619,7 @@ async function loadPublicRates() {
         (item.currency_name || "نرخ ارز") +
         " | خرید: " + (item.buy_rate ?? "-") +
         " | فروش: " + (item.sell_rate ?? "-");
+
       box.appendChild(row);
     });
 
@@ -519,11 +683,11 @@ async function submitRemittance() {
   try {
     if (!currentCustomer) throw new Error("ابتدا وارد حساب شوید.");
 
-    const source = document.getElementById("sourceCountry").value;
+    const source = document.getElementById("sourceCountry").value.trim();
     const sender = document.getElementById("senderName").value.trim();
     const senderPhone = document.getElementById("senderPhone").value.trim();
     const amount = Number(document.getElementById("amount").value);
-    const currency = document.getElementById("currency").value;
+    const currency = document.getElementById("currency").value.trim();
     const province = document.getElementById("destinationProvince").value.trim();
     const city = document.getElementById("destinationCity").value.trim();
     const receiver = document.getElementById("receiverName").value.trim();
@@ -579,8 +743,11 @@ async function submitRemittance() {
 
     if (error) throw error;
 
-    showMessage("remittanceMessage",
-      "درخواست حواله ثبت شد. کد پیگیری: " + trackingCode, true);
+    showMessage(
+      "remittanceMessage",
+      "درخواست حواله ثبت شد. کد پیگیری: " + trackingCode,
+      true
+    );
 
   } catch (error) {
     console.error(error);
@@ -632,8 +799,7 @@ async function submitTopup() {
 
     if (error) throw error;
 
-    showMessage("topupMessage",
-      "درخواست شارژ ثبت شد. کد پیگیری: " + trackingCode, true);
+    showMessage("topupMessage", "درخواست شارژ ثبت شد. کد پیگیری: " + trackingCode, true);
 
   } catch (error) {
     console.error(error);
@@ -654,7 +820,9 @@ async function submitPubg() {
     const playerId = document.getElementById("pubgPlayerId").value.trim();
     const amount = Number(document.getElementById("pubgAmount").value);
 
-    if (!playerId) throw new Error("شناسه بازیکن را وارد کنید.");
+    if (!playerId || !amount || amount <= 0) {
+      throw new Error("شناسه بازیکن و مقدار UC را درست وارد کنید.");
+    }
 
     const trackingCode = makeCode();
 
@@ -674,8 +842,7 @@ async function submitPubg() {
 
     if (error) throw error;
 
-    showMessage("pubgMessage",
-      "سفارش پابجی ثبت شد. کد پیگیری: " + trackingCode, true);
+    showMessage("pubgMessage", "سفارش پابجی ثبت شد. کد پیگیری: " + trackingCode, true);
 
   } catch (error) {
     console.error(error);
@@ -687,6 +854,8 @@ async function submitPubg() {
 
 /* پیگیری سفارش */
 async function trackOrder() {
+  if (!currentCustomer) return;
+
   const code = document.getElementById("trackingCode").value.trim();
 
   if (!code) {
@@ -710,9 +879,12 @@ async function trackOrder() {
       if (error) throw error;
 
       if (data) {
-        showMessage("trackingResult",
+        showMessage(
+          "trackingResult",
           "کد پیگیری: " + data.tracking_code +
-          "\nوضعیت سفارش: " + statusLabel(data.status), true);
+          "\nوضعیت سفارش: " + statusLabel(data.status),
+          true
+        );
         return;
       }
     }
@@ -733,6 +905,7 @@ function statusLabel(status) {
     rejected: "رد شده",
     processing: "در حال انجام"
   };
+
   return labels[status] || status || "نامشخص";
 }
 
@@ -793,11 +966,10 @@ function contactForRequest(type) {
 function changeLanguage() {
   const language = document.getElementById("language").value;
   document.documentElement.lang = language;
-
   document.documentElement.dir = language === "en" ? "ltr" : "rtl";
 }
 
-/* شروع برنامه: خدمات تا ورود مشتری مخفی می‌ماند */
+/* شروع برنامه */
 document.addEventListener("DOMContentLoaded", function() {
   document.getElementById("appArea").classList.add("hidden");
   document.getElementById("authGate").classList.remove("hidden");
@@ -806,3 +978,4 @@ document.addEventListener("DOMContentLoaded", function() {
 
 </body>
 </html>
+
