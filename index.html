@@ -682,6 +682,104 @@ async function loadBankCards() {
 loadPublicRates();
 loadBankCards();
 
+/* ثبت درخواست احراز هویت مشتری */
+
+const kycForm = document.getElementById("kycForm");
+
+if (kycForm) {
+  kycForm.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const button = document.getElementById("kycSubmitButton");
+    const message = document.getElementById("kycMessage");
+
+    button.disabled = true;
+    button.textContent = "در حال ارسال...";
+    message.textContent = "";
+
+    try {
+      const firstName = document.getElementById("kycFirstName").value.trim();
+      const lastName = document.getElementById("kycLastName").value.trim();
+      const phone = document.getElementById("kycPhone").value.trim();
+      const address = document.getElementById("kycAddress").value.trim();
+      const accountType = document.getElementById("kycAccountType").value;
+
+      const documentFile = document.getElementById("kycDocument").files[0];
+      const faceFile = document.getElementById("kycFace").files[0];
+
+      if (!documentFile || !faceFile) {
+        throw new Error("لطفاً هر دو عکس را انتخاب کنید.");
+      }
+
+      if (documentFile.size > 5 * 1024 * 1024 ||
+          faceFile.size > 5 * 1024 * 1024) {
+        throw new Error("حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.");
+      }
+
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+      if (!allowedTypes.includes(documentFile.type) ||
+          !allowedTypes.includes(faceFile.type)) {
+        throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");
+      }
+
+      const requestId = crypto.randomUUID();
+
+      const documentPath = "pending/" + requestId + "/document";
+      const facePath = "pending/" + requestId + "/face";
+
+      const documentUpload = await supabase.storage
+        .from("customer-kyc")
+        .upload(documentPath, documentFile);
+
+      if (documentUpload.error) throw documentUpload.error;
+
+      const faceUpload = await supabase.storage
+        .from("customer-kyc")
+        .upload(facePath, faceFile);
+
+      if (faceUpload.error) {
+        await supabase.storage.from("customer-kyc").remove([documentPath]);
+        throw faceUpload.error;
+      }
+
+      const { error } = await supabase
+        .from("customer_verification_requests")
+        .insert([{
+          first_name: firstName,
+          last_name: lastName,
+          phone: phone,
+          current_address: address,
+          account_type: accountType,
+          document_path: documentPath,
+          face_path: facePath,
+          status: "pending"
+        }]);
+
+      if (error) {
+        await supabase.storage.from("customer-kyc")
+          .remove([documentPath, facePath]);
+        throw error;
+      }
+
+      message.textContent =
+        "درخواست احراز هویت با موفقیت ثبت شد. پس از بررسی مدیر نتیجه اعلام می‌شود.";
+      message.style.color = "green";
+
+      kycForm.reset();
+
+    } catch (error) {
+      console.error("KYC Error:", error);
+      message.textContent = "خطا در ثبت درخواست: " + error.message;
+      message.style.color = "red";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "ارسال درخواست احراز هویت";
+    }
+  });
+}
+
 </script>
 </body>
 </html>
