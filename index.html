@@ -262,10 +262,120 @@ function fileToBase64(file) {
     reader.readAsDataURL(file);
   });
 }
+/* ثبت مستقیم درخواست احراز هویت در Supabase */
+document.getElementById("kycForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
 
-/* ارسال احراز هویت */
-document.getElementById("kycForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+  const button = document.getElementById("kycSubmitButton");
+  setBusy(button, true);
+
+  let documentPath = null;
+  let facePath = null;
+
+  try {
+    const firstName = document.getElementById("kycFirstName").value.trim();
+    const lastName = document.getElementById("kycLastName").value.trim();
+    const phone = document.getElementById("kycPhone").value.trim();
+    const address = document.getElementById("kycAddress").value.trim();
+    const accountType = document.getElementById("kycAccountType").value;
+    const documentFile = document.getElementById("kycDocument").files[0];
+    const faceFile = document.getElementById("kycFace").files[0];
+
+    if (!firstName || !lastName || !phone || !address || !accountType) {
+      throw new Error("لطفاً تمام اطلاعات را تکمیل کنید.");
+    }
+
+    if (!documentFile || !faceFile) {
+      throw new Error("عکس مدرک و عکس چهره هر دو الزامی هستند.");
+    }
+
+    if (!documentFile.type.startsWith("image/") ||
+        !faceFile.type.startsWith("image/")) {
+      throw new Error("فایل‌ها باید تصویر باشند.");
+    }
+
+    if (documentFile.size > 5 * 1024 * 1024 ||
+        faceFile.size > 5 * 1024 * 1024) {
+      throw new Error("حجم هر عکس نباید بیشتر از ۵ مگابایت باشد.");
+    }
+
+    const folder = "kyc/" + crypto.randomUUID();
+    const docExt = documentFile.name.split(".").pop().toLowerCase();
+    const faceExt = faceFile.name.split(".").pop().toLowerCase();
+
+    documentPath = folder + "/document." + docExt;
+    facePath = folder + "/face." + faceExt;
+
+    showMessage("kycMessage", "در حال بارگذاری مدارک...", true);
+
+    const { error: docError } = await supabaseClient.storage
+      .from("customer-verification")
+      .upload(documentPath, documentFile, {
+        upsert: false,
+        contentType: documentFile.type
+      });
+
+    if (docError) throw docError;
+
+    const { error: faceError } = await supabaseClient.storage
+      .from("customer-verification")
+      .upload(facePath, faceFile, {
+        upsert: false,
+        contentType: faceFile.type
+      });
+
+    if (faceError) throw faceError;
+
+    showMessage("kycMessage", "در حال ثبت مشخصات مشتری...", true);
+
+    const { error: insertError } = await supabaseClient
+      .from("customer_verification_requests")
+      .insert([{
+        first_name: firstName,
+        last_name: lastName,
+        phone: phone,
+        current_address: address,
+        account_type: accountType,
+        document_path: documentPath,
+        face_path: facePath,
+        status: "pending"
+      }]);
+
+    if (insertError) throw insertError;
+
+    document.getElementById("kycForm").reset();
+
+    showMessage(
+      "kycMessage",
+      "درخواست شما با موفقیت ثبت شد و پس از بررسی مدیر نتیجه اعلام می‌شود.",
+      true
+    );
+
+  } catch (error) {
+    console.error("KYC registration error:", error);
+
+    if (documentPath) {
+      await supabaseClient.storage
+        .from("customer-verification")
+        .remove([documentPath]);
+    }
+
+    if (facePath) {
+      await supabaseClient.storage
+        .from("customer-verification")
+        .remove([facePath]);
+    }
+
+    showMessage(
+      "kycMessage",
+      "ثبت درخواست ناموفق بود: " + (error.message || "خطای نامشخص")
+    );
+
+  } finally {
+    setBusy(button, false);
+  }
+});
+
 
   const button = document.getElementById("kycSubmitButton");
 
