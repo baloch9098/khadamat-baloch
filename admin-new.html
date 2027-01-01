@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -87,6 +86,40 @@ table{width:100%;border-collapse:collapse;min-width:500px}
 th,td{border:1px solid #d5e0eb;padding:9px;text-align:center}
 th{background:#e8f2fc}
 label{display:block;margin-top:10px;font-size:14px}
+
+.kyc-images{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.kyc-image-box{
+  background:#fff;
+  border:1px solid #d5e0eb;
+  border-radius:10px;
+  padding:8px;
+  text-align:center;
+}
+.kyc-image-box img{
+  width:100%;
+  height:180px;
+  object-fit:contain;
+  background:#edf4fc;
+  border-radius:8px;
+}
+.kyc-image-box a{
+  display:block;
+  color:#07559b;
+  margin-top:8px;
+  font-size:13px;
+}
+.kyc-status{
+  font-weight:bold;
+  color:#07559b;
+}
+@media(max-width:420px){
+  .kyc-images{grid-template-columns:1fr}
+}
 @media(min-width:700px){
   body{max-width:900px;margin:auto}
   nav{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -132,6 +165,9 @@ label{display:block;margin-top:10px;font-size:14px}
   </div>
 
   <nav>
+    <button onclick="showSection('kycSection');loadKycRequests()">
+      احراز هویت مشتریان
+    </button>
     <button onclick="showSection('customersSection');loadCustomers()">
       مشتریان
     </button>
@@ -157,6 +193,16 @@ label{display:block;margin-top:10px;font-size:14px}
       کارت‌های بانکی
     </button>
   </nav>
+
+  <!-- احراز هویت مشتریان -->
+  <section id="kycSection" class="panel hidden">
+    <h2>احراز هویت مشتریان</h2>
+    <p>درخواست‌های ثبت‌شده و منتظر بررسی مدیر</p>
+    <button class="full" onclick="loadKycRequests()">
+      بارگذاری دوباره درخواست‌ها
+    </button>
+    <div id="kycList">برای مشاهده درخواست‌ها دکمه بالا را بزنید.</div>
+  </section>
 
   <!-- بخش مشتریان -->
   <section id="customersSection" class="panel hidden">
@@ -245,6 +291,7 @@ label{display:block;margin-top:10px;font-size:14px}
   </section>
 
 </div>
+
 <script>
 const SUPABASE_URL = "https://hxzwauvcxwktdnystejn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_ysDuF8I3L90AASkGs0idww_l6eYoeWK";
@@ -258,7 +305,6 @@ let allCustomers = [];
 let currentAdmin = null;
 
 /* پیام‌های پنل */
-
 function showMessage(message, success = false) {
   const box = document.getElementById("message");
   box.style.display = "block";
@@ -278,7 +324,6 @@ function showSection(id) {
 }
 
 /* ورود مدیر */
-
 async function adminLogin() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
@@ -353,7 +398,6 @@ async function checkSession() {
 }
 
 /* مدیریت مشتریان */
-
 async function loadCustomers() {
   const list = document.getElementById("customersList");
   list.textContent = "در حال دریافت اطلاعات...";
@@ -412,10 +456,7 @@ function searchCustomers() {
   renderCustomers(allCustomers.filter(customer =>
     JSON.stringify(customer).toLowerCase().includes(query)
   ));
-}
-
-/* مدیریت نرخ ارز */
-
+}/* مدیریت نرخ ارز */
 async function loadRates() {
   const list = document.getElementById("ratesList");
   list.textContent = "در حال دریافت نرخ‌ها...";
@@ -461,11 +502,8 @@ async function loadRates() {
       const save = document.createElement("button");
       save.className = "btn-green full";
       save.textContent = "ذخیره تغییرات";
-
       save.onclick = () => updateRate(
-        rate.id,
-        buyInput.value,
-        sellInput.value
+        rate.id,buyInput.value,sellInput.value
       );
 
       const remove = document.createElement("button");
@@ -503,11 +541,9 @@ async function addRate() {
     if (error) throw error;
 
     showMessage("نرخ جدید ثبت شد.",true);
-
     document.getElementById("newCurrency").value = "";
     document.getElementById("newBuyRate").value = "";
     document.getElementById("newSellRate").value = "";
-
     loadRates();
 
   } catch(error) {
@@ -530,10 +566,7 @@ async function updateRate(id,buy,sell) {
   try {
     const {error} = await db
       .from("exchange_rates")
-      .update({
-        buy_rate:buy,
-        sell_rate:sell
-      })
+      .update({buy_rate:buy,sell_rate:sell})
       .eq("id",id);
 
     if (error) throw error;
@@ -564,14 +597,8 @@ async function deleteRate(id) {
     showMessage("خطا در حذف نرخ: " + error.message);
   }
 }
-</script>
 
-<script>
-
-/* =========================
-   مدیریت حواله‌ها
-========================= */
-
+/* مدیریت حواله‌ها */
 async function loadRemittances() {
   const list = document.getElementById("remittanceList");
   list.textContent = "در حال دریافت حواله‌ها...";
@@ -626,7 +653,6 @@ async function loadRemittances() {
       ["pending","processing","completed","rejected"].forEach(value => {
         const option = document.createElement("option");
         option.value = value;
-
         option.textContent = {
           pending:"در انتظار",
           processing:"در حال انجام",
@@ -641,26 +667,15 @@ async function loadRemittances() {
       const save = document.createElement("button");
       save.className = "btn-green full";
       save.textContent = "ثبت وضعیت حواله";
-
       save.onclick = () =>
         updateRemittanceStatus(item.id,select.value);
 
-      card.append(
-        title,
-        details,
-        destination,
-        phone,
-        status,
-        select,
-        save
-      );
-
+      card.append(title,details,destination,phone,status,select,save);
       list.appendChild(card);
     });
 
   } catch(error) {
-    list.textContent =
-      "خطا در دریافت حواله‌ها: " + error.message;
+    list.textContent = "خطا در دریافت حواله‌ها: " + error.message;
   }
 }
 
@@ -679,17 +694,11 @@ async function updateRemittanceStatus(id,status) {
     loadRemittances();
 
   } catch(error) {
-    showMessage(
-      "خطا در تغییر وضعیت حواله: " + error.message
-    );
+    showMessage("خطا در تغییر وضعیت حواله: " + error.message);
   }
 }
 
-
-/* =========================
-   مدیریت سفارش شارژ و بسته
-========================= */
-
+/* مدیریت سفارش شارژ و بسته */
 async function loadTopups() {
   const list = document.getElementById("topupList");
   list.textContent = "در حال دریافت سفارش‌ها...";
@@ -715,8 +724,7 @@ async function loadTopups() {
       card.className = "customer-card";
 
       const title = document.createElement("h3");
-      title.textContent =
-        "سفارش " + (item.tracking_code || item.id);
+      title.textContent = "سفارش " + (item.tracking_code || item.id);
 
       const details = document.createElement("p");
       details.textContent =
@@ -735,15 +743,13 @@ async function loadTopups() {
         " " + (item.currency || "");
 
       const status = document.createElement("p");
-      status.textContent =
-        "وضعیت: " + (item.status || "pending");
+      status.textContent = "وضعیت: " + (item.status || "pending");
 
       const select = document.createElement("select");
 
       ["pending","processing","completed","rejected"].forEach(value => {
         const option = document.createElement("option");
         option.value = value;
-
         option.textContent = {
           pending:"در انتظار",
           processing:"در حال انجام",
@@ -758,26 +764,15 @@ async function loadTopups() {
       const save = document.createElement("button");
       save.className = "btn-green full";
       save.textContent = "ثبت وضعیت سفارش";
-
       save.onclick = () =>
         updateTopupStatus(item.id,select.value);
 
-      card.append(
-        title,
-        details,
-        service,
-        amount,
-        status,
-        select,
-        save
-      );
-
+      card.append(title,details,service,amount,status,select,save);
       list.appendChild(card);
     });
 
   } catch(error) {
-    list.textContent =
-      "خطا در دریافت سفارش‌ها: " + error.message;
+    list.textContent = "خطا در دریافت سفارش‌ها: " + error.message;
   }
 }
 
@@ -796,33 +791,18 @@ async function updateTopupStatus(id,status) {
     loadTopups();
 
   } catch(error) {
-    showMessage(
-      "خطا در تغییر وضعیت سفارش: " + error.message
-    );
+    showMessage("خطا در تغییر وضعیت سفارش: " + error.message);
   }
-}
-
-</script>
-
-<script>
-
-/* =========================
-   مدیریت کیف پول
-========================= */
-
+  }/* مدیریت کیف پول */
 async function adjustWallet() {
   const customerId =
     document.getElementById("walletCustomerId").value.trim();
-
   const currency =
     document.getElementById("walletCurrency").value;
-
   const amount =
     Number(document.getElementById("walletAmount").value);
-
   const direction =
     document.getElementById("walletDirection").value;
-
   const description =
     document.getElementById("walletDescription").value.trim();
 
@@ -857,15 +837,10 @@ async function adjustWallet() {
   }
 }
 
-
-/* =========================
-   تاریخچه تراکنش‌ها
-========================= */
-
+/* تاریخچه تراکنش‌ها */
 async function loadWalletHistory() {
   const customerId =
     document.getElementById("historyCustomerId").value.trim();
-
   const list = document.getElementById("walletHistory");
 
   if (!customerId) {
@@ -931,11 +906,7 @@ async function loadWalletHistory() {
   }
 }
 
-
-/* =========================
-   درخواست‌های واریز
-========================= */
-
+/* درخواست‌های واریز */
 async function loadDeposits() {
   const list = document.getElementById("depositList");
   list.textContent = "در حال دریافت درخواست‌ها...";
@@ -1014,11 +985,7 @@ async function reviewDeposit(id,approve,note) {
   }
 }
 
-
-/* =========================
-   کارت‌های بانکی
-========================= */
-
+/* کارت‌های بانکی */
 async function loadBankCards() {
   const list = document.getElementById("bankList");
   list.textContent = "در حال دریافت کارت‌ها...";
@@ -1131,11 +1098,258 @@ async function toggleBankCard(id,active) {
   }
 }
 
-
 /* =========================
-   شروع برنامه
+   احراز هویت مشتریان
 ========================= */
 
+/* ساخت لینک موقت برای مشاهده عکس خصوصی */
+async function getKycImageUrl(path) {
+  if (!path) return null;
+
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+
+  const {data,error} = await db.storage
+    .from("customer-kyc")
+    .createSignedUrl(path,300);
+
+  if (error) throw error;
+
+  return data.signedUrl;
+}
+
+/* نمایش عکس در کارت درخواست */
+async function addKycImage(container,path,title) {
+  const box = document.createElement("div");
+  box.className = "kyc-image-box";
+
+  const heading = document.createElement("p");
+  heading.textContent = title;
+  box.appendChild(heading);
+
+  try {
+    const url = await getKycImageUrl(path);
+
+    if (!url) {
+      const missing = document.createElement("p");
+      missing.textContent = "عکسی ثبت نشده است.";
+      box.appendChild(missing);
+    } else {
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = title;
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "باز کردن عکس در اندازه کامل";
+
+      box.append(img,link);
+    }
+  } catch(error) {
+    const errorText = document.createElement("p");
+    errorText.textContent = "خطا در بارگذاری عکس: " + error.message;
+    box.appendChild(errorText);
+  }
+
+  container.appendChild(box);
+}
+
+/* دریافت درخواست‌های احراز هویت */
+async function loadKycRequests() {
+  const list = document.getElementById("kycList");
+  list.textContent = "در حال دریافت درخواست‌های احراز هویت...";
+
+  try {
+    if (!currentAdmin) {
+      throw new Error("ابتدا با حساب مدیر وارد شوید.");
+    }
+
+    const {data,error} = await db
+      .from("customer_verification_requests")
+      .select("*")
+      .order("created_at",{ascending:false})
+      .limit(200);
+
+    if (error) throw error;
+
+    list.innerHTML = "";
+
+    if (!data || data.length === 0) {
+      list.textContent = "هنوز درخواست احراز هویت ثبت نشده است.";
+      return;
+    }
+
+    for (const item of data) {
+      const card = document.createElement("div");
+      card.className = "customer-card";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        (item.first_name || "") + " " + (item.last_name || "");
+
+      const phone = document.createElement("p");
+      phone.textContent = "شماره تماس: " + (item.phone || "-");
+
+      const address = document.createElement("p");
+      address.textContent =
+        "آدرس فعلی: " + (item.current_address || "-");
+
+      const accountType = document.createElement("p");
+      accountType.textContent =
+        "نوع حساب: " + (item.account_type || "-");
+
+      const status = document.createElement("p");
+      status.className = "kyc-status";
+      status.textContent =
+        "وضعیت: " + (item.status || "نامشخص");
+
+      const code = document.createElement("p");
+      code.textContent =
+        "کد مشتری: " + (item.customer_code || "هنوز صادر نشده");
+
+      const created = document.createElement("p");
+      created.textContent = "تاریخ درخواست: " +
+        (item.created_at
+          ? new Date(item.created_at).toLocaleString("fa-IR")
+          : "-");
+
+      const images = document.createElement("div");
+      images.className = "kyc-images";
+
+      await addKycImage(images,item.document_path,"عکس مدرک شناسایی");
+      await addKycImage(images,item.face_path,"عکس چهره");
+
+      card.append(
+        title,phone,address,accountType,status,code,created,images
+      );
+
+      if (item.status === "pending") {
+        const approve = document.createElement("button");
+        approve.className = "btn-green full";
+        approve.textContent = "تأیید و صدور کد مشتری";
+        approve.onclick = () => approveKycRequest(item.id);
+
+        const reject = document.createElement("button");
+        reject.className = "btn-red full";
+        reject.textContent = "رد درخواست احراز هویت";
+        reject.onclick = () => rejectKycRequest(item.id);
+
+        card.append(approve,reject);
+      }
+
+      list.appendChild(card);
+    }
+
+  } catch(error) {
+    list.textContent =
+      "خطا در دریافت درخواست‌ها: " + error.message;
+  }
+}
+
+/* تولید کد مشتری */
+function createCustomerCode() {
+  const values = new Uint32Array(1);
+  crypto.getRandomValues(values);
+  return "KB" + String(values[0] % 100000000).padStart(8,"0");
+}
+
+/* بررسی تکراری نبودن کد */
+async function generateUniqueCustomerCode() {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const code = createCustomerCode();
+
+    const {data,error} = await db
+      .from("customer_verification_requests")
+      .select("id")
+      .eq("customer_code",code)
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      return code;
+    }
+  }
+
+  throw new Error("ساخت کد یکتا ممکن نشد. دوباره تلاش کنید.");
+}
+
+/* تأیید درخواست و اختصاص کد */
+async function approveKycRequest(id) {
+  if (!currentAdmin) {
+    showMessage("ابتدا با حساب مدیر وارد شوید.");
+    return;
+  }
+
+  if (!confirm("این مشتری تأیید شود و کد مشتری دریافت کند؟")) return;
+
+  try {
+    const code = await generateUniqueCustomerCode();
+
+    const {data,error} = await db
+      .from("customer_verification_requests")
+      .update({
+        status:"approved",
+        customer_code:code,
+        reviewed_at:new Date().toISOString()
+      })
+      .eq("id",id)
+      .eq("status","pending")
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("درخواست تغییر نکرد؛ ممکن است قبلاً بررسی شده باشد.");
+    }
+
+    showMessage("درخواست تأیید شد. کد مشتری: " + code,true);
+    await loadKycRequests();
+
+  } catch(error) {
+    showMessage("خطا در تأیید احراز هویت: " + error.message);
+  }
+}
+
+/* رد درخواست */
+async function rejectKycRequest(id) {
+  if (!currentAdmin) {
+    showMessage("ابتدا با حساب مدیر وارد شوید.");
+    return;
+  }
+
+  if (!confirm("آیا از رد این درخواست مطمئن هستید؟")) return;
+
+  try {
+    const {data,error} = await db
+      .from("customer_verification_requests")
+      .update({
+        status:"rejected",
+        customer_code:null,
+        reviewed_at:new Date().toISOString()
+      })
+      .eq("id",id)
+      .eq("status","pending")
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("درخواست تغییر نکرد؛ ممکن است قبلاً بررسی شده باشد.");
+    }
+
+    showMessage("درخواست احراز هویت رد شد.",true);
+    await loadKycRequests();
+
+  } catch(error) {
+    showMessage("خطا در رد درخواست: " + error.message);
+  }
+}
+
+/* شروع برنامه */
 checkSession();
 
 </script>
