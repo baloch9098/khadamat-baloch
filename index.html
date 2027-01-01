@@ -25,7 +25,7 @@ header{
 header h1{margin:0 0 10px;font-size:26px}
 header p{margin:0;font-size:14px}
 .container{
-  width: min(94%,600px);
+  width:min(94%,600px);
   margin:20px auto;
 }
 .card{
@@ -108,6 +108,74 @@ button:disabled{opacity:.55}
   font-weight:bold;
 }
 .hidden{display:none!important}
+
+/* پروفایل مشتری */
+.profile-info{
+  background:#f0f6ff;
+  border-radius:10px;
+  padding:14px;
+  line-height:2.2;
+  overflow-wrap:anywhere;
+}
+.profile-info strong{color:#063b78}
+
+/* کارت‌های بانکی */
+.bank-item{
+  border:1px solid #dce7f3;
+  border-radius:12px;
+  padding:14px;
+  margin-top:12px;
+  background:#f9fbff;
+}
+.bank-item h3{
+  color:#063b78;
+  margin:0 0 10px;
+  font-size:17px;
+}
+.bank-item p{
+  margin:7px 0;
+  font-size:14px;
+  overflow-wrap:anywhere;
+}
+.copy-button{
+  margin-top:9px;
+  padding:10px;
+  font-size:13px;
+}
+
+/* تبلیغات */
+.ad-item{
+  border:1px solid #dce7f3;
+  border-radius:12px;
+  overflow:hidden;
+  margin-top:13px;
+  background:#fff;
+}
+.ad-item img{
+  display:block;
+  width:100%;
+  max-height:260px;
+  object-fit:cover;
+}
+.ad-content{padding:13px}
+.ad-content h3{
+  color:#063b78;
+  margin:0 0 8px;
+  font-size:17px;
+}
+.ad-content p{
+  margin:0;
+  font-size:14px;
+  line-height:1.9;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.empty-state{
+  color:#65778a;
+  font-size:13px;
+  line-height:1.8;
+  padding:10px 0;
+}
 footer{
   text-align:center;
   padding:20px;
@@ -169,7 +237,8 @@ footer{
         accept="image/jpeg,image/png,image/webp" required>
 
       <p class="small">
-        فرمت مجاز عکس: JPG، PNG و WEBP. حداکثر حجم هر عکس ۵ مگابایت.
+        فرمت مجاز عکس: JPG، PNG و WEBP.
+        حداکثر حجم هر عکس ۵ مگابایت.
       </p>
 
       <button id="kycSubmitButton" type="submit">
@@ -184,7 +253,8 @@ footer{
   <section class="card" id="loginSection">
     <h2>ورود مشتری تأییدشده</h2>
     <p class="small">
-      اگر مدیر درخواست شما را تأیید کرده است، کد مشتری را وارد کنید.
+      اگر مدیر درخواست شما را تأیید کرده است،
+      کد مشتری را وارد کنید.
     </p>
 
     <form id="loginForm">
@@ -200,23 +270,55 @@ footer{
     </form>
   </section>
 
-  <!-- بخش خدمات -->
-  <section class="card hidden" id="customerArea">
-    <h2 id="welcomeText">خوش آمدید</h2>
-    <div class="services">
-      <div class="service">حواله پول</div>
-      <div class="service">نرخ ارز</div>
-      <div class="service">شارژ و اینترنت</div>
-      <div class="service">خرید یوسی PUBG</div>
-      <div class="service">سفر و ویزا</div>
-      <div class="service">باربری و حمل بار</div>
-      <div class="service">پیگیری سفارش</div>
-      <div class="service">پنل مشتریان</div>
-    </div>
+  <!-- بخش مشتری -->
+  <section class="hidden" id="customerArea">
+
+    <!-- پروفایل مشتری -->
+    <section class="card">
+      <h2>پروفایل مشتری</h2>
+      <div class="profile-info">
+        <div>نام: <strong id="profileFirstName">-</strong></div>
+        <div>نام خانوادگی: <strong id="profileLastName">-</strong></div>
+        <div>کد مشتری: <strong id="profileCustomerCode">-</strong></div>
+      </div>
+    </section>
+
+    <!-- خدمات -->
+    <section class="card">
+      <h2 id="welcomeText">خوش آمدید</h2>
+      <div class="services">
+        <div class="service">حواله پول</div>
+        <div class="service">نرخ ارز</div>
+        <div class="service">شارژ و اینترنت</div>
+        <div class="service">خرید یوسی PUBG</div>
+        <div class="service">سفر و ویزا</div>
+        <div class="service">باربری و حمل بار</div>
+        <div class="service">پیگیری سفارش</div>
+        <div class="service">پنل مشتریان</div>
+      </div>
+    </section>
+
+    <!-- کارت‌های بانکی -->
+    <section class="card">
+      <h2>کارت‌های بانکی</h2>
+      <div id="bankCardsList">
+        <p class="empty-state">در حال دریافت کارت‌های بانکی...</p>
+      </div>
+    </section>
+
+    <!-- تبلیغات -->
+    <section class="card">
+      <h2>تبلیغات و اطلاعیه‌ها</h2>
+      <div id="advertisementsList">
+        <p class="empty-state">در حال دریافت تبلیغات...</p>
+      </div>
+    </section>
+
     <button id="logoutButton" type="button"
-      style="margin-top:18px;background:#a83232">
+      style="margin-bottom:18px;background:#a83232">
       خروج از حساب
     </button>
+
   </section>
 
 </main>
@@ -225,8 +327,7 @@ footer{
   خدمات بلوچ ـ اعتماد شما، اعتبار ماست
 </footer>
 
-<script>
-"use strict";
+<script>"use strict";
 
 /* اتصال به Supabase */
 const SUPABASE_URL =
@@ -241,7 +342,10 @@ const supabaseClient =
     SUPABASE_KEY
   );
 
-/* ابزار نمایش پیام */
+/* اطلاعات مشتری واردشده */
+let currentCustomer = null;
+
+/* نمایش پیام */
 function showMessage(id, text, success) {
   const box = document.getElementById(id);
   box.textContent = text;
@@ -281,7 +385,9 @@ function validateImage(file, label) {
       "حجم " + label + " نباید بیشتر از ۵ مگابایت باشد."
     );
   }
-}/* ثبت درخواست احراز هویت */
+}
+
+/* ثبت درخواست احراز هویت */
 document.getElementById("kycForm")
 .addEventListener("submit", async function(event) {
   event.preventDefault();
@@ -290,11 +396,7 @@ document.getElementById("kycForm")
   const button = document.getElementById("kycSubmitButton");
   const uploadedFiles = [];
 
-  setBusy(
-    button,
-    true,
-    "ارسال درخواست احراز هویت"
-  );
+  setBusy(button, true, "ارسال درخواست احراز هویت");
 
   try {
     showMessage(
@@ -445,8 +547,205 @@ document.getElementById("kycForm")
       "ارسال درخواست احراز هویت"
     );
   }
-});
+});/* ساخت عنصر متنی امن */
+function addText(parent, tag, text, className) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  if (className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
 
+/* دکمه کپی */
+function createCopyButton(value, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "copy-button";
+  button.textContent = label;
+
+  button.addEventListener("click", async function() {
+    try {
+      await navigator.clipboard.writeText(value);
+      button.textContent = "کپی شد";
+    } catch (error) {
+      window.prompt("متن را کپی کنید:", value);
+    }
+  });
+
+  return button;
+}
+
+/* بارگذاری کارت‌های بانکی فعال */
+async function loadBankCards() {
+  const container =
+    document.getElementById("bankCardsList");
+
+  container.replaceChildren();
+
+  const result = await supabaseClient
+    .from("bank_cards")
+    .select("bank_name,account_holder,card_number,iban,image_url")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (result.error) {
+    addText(
+      container,
+      "p",
+      "دریافت کارت‌های بانکی ناموفق بود: " +
+      result.error.message,
+      "empty-state"
+    );
+    return;
+  }
+
+  if (!result.data || result.data.length === 0) {
+    addText(
+      container,
+      "p",
+      "در حال حاضر کارت بانکی فعالی ثبت نشده است.",
+      "empty-state"
+    );
+    return;
+  }
+
+  result.data.forEach(function(card) {
+    const item = document.createElement("div");
+    item.className = "bank-item";
+
+    addText(item, "h3", card.bank_name || "کارت بانکی");
+
+    addText(
+      item,
+      "p",
+      "به نام: " + (card.account_holder || "-")
+    );
+
+    if (card.card_number) {
+      addText(
+        item,
+        "p",
+        "شماره کارت: " + card.card_number
+      );
+
+      item.appendChild(
+        createCopyButton(
+          card.card_number,
+          "کپی شماره کارت"
+        )
+      );
+    }
+
+    if (card.iban) {
+      addText(
+        item,
+        "p",
+        "شماره شبا: " + card.iban
+      );
+
+      item.appendChild(
+        createCopyButton(
+          card.iban,
+          "کپی شماره شبا"
+        )
+      );
+    }
+
+    if (card.image_url) {
+      const image = document.createElement("img");
+      image.src = card.image_url;
+      image.alt = "تصویر کارت بانکی";
+      image.style.width = "100%";
+      image.style.maxHeight = "190px";
+      image.style.objectFit = "contain";
+      image.style.marginTop = "12px";
+
+      image.onerror = function() {
+        image.remove();
+      };
+
+      item.appendChild(image);
+    }
+
+    container.appendChild(item);
+  });
+}
+
+/* بارگذاری تبلیغات فعال */
+async function loadAdvertisements() {
+  const container =
+    document.getElementById("advertisementsList");
+
+  container.replaceChildren();
+
+  const result = await supabaseClient
+    .from("advertisements")
+    .select("title,description,image_url")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (result.error) {
+    addText(
+      container,
+      "p",
+      "دریافت تبلیغات ناموفق بود: " +
+      result.error.message,
+      "empty-state"
+    );
+    return;
+  }
+
+  if (!result.data || result.data.length === 0) {
+    addText(
+      container,
+      "p",
+      "در حال حاضر تبلیغ فعالی ثبت نشده است.",
+      "empty-state"
+    );
+    return;
+  }
+
+  result.data.forEach(function(ad) {
+    const item = document.createElement("div");
+    item.className = "ad-item";
+
+    if (ad.image_url) {
+      const image = document.createElement("img");
+      image.src = ad.image_url;
+      image.alt = ad.title || "تبلیغات خدمات بلوچ";
+
+      image.onerror = function() {
+        image.remove();
+      };
+
+      item.appendChild(image);
+    }
+
+    const content = document.createElement("div");
+    content.className = "ad-content";
+
+    addText(
+      content,
+      "h3",
+      ad.title || "اطلاعیه"
+    );
+
+    if (ad.description) {
+      addText(content, "p", ad.description);
+    }
+
+    item.appendChild(content);
+    container.appendChild(item);
+  });
+}
+
+/* بارگذاری اطلاعات مشتری */
+async function loadCustomerContent() {
+  await Promise.all([
+    loadBankCards(),
+    loadAdvertisements()
+  ]);
+}
 
 /* ورود مشتری تأییدشده */
 document.getElementById("loginForm")
@@ -466,11 +765,6 @@ document.getElementById("loginForm")
       throw new Error("کد مشتری را وارد کنید.");
     }
 
-    /*
-      این قسمت از RPC امن دیتابیس استفاده می‌کند.
-      تابع customer_login_by_code باید طبق SQL
-      جداگانه ساخته شود.
-    */
     const response =
       await supabaseClient.rpc(
         "customer_login_by_code",
@@ -489,6 +783,25 @@ document.getElementById("loginForm")
       );
     }
 
+    currentCustomer = customer;
+
+    document.getElementById("profileFirstName")
+      .textContent = customer.first_name || "-";
+
+    document.getElementById("profileLastName")
+      .textContent = customer.last_name || "-";
+
+    document.getElementById("profileCustomerCode")
+      .textContent = customer.customer_code;
+
+    const fullName = [
+      customer.first_name,
+      customer.last_name
+    ].filter(Boolean).join(" ");
+
+    document.getElementById("welcomeText").textContent =
+      fullName ? "خوش آمدید " + fullName : "خوش آمدید";
+
     document.getElementById("kycSection")
       .classList.add("hidden");
 
@@ -498,8 +811,9 @@ document.getElementById("loginForm")
     document.getElementById("customerArea")
       .classList.remove("hidden");
 
-    document.getElementById("welcomeText").textContent =
-      "خوش آمدید " + (customer.full_name || "");
+    showMessage("loginMessage", "", true);
+
+    await loadCustomerContent();
 
   } catch (error) {
     console.error("Login Error:", error);
@@ -516,10 +830,11 @@ document.getElementById("loginForm")
   }
 });
 
-
-/* خروج */
+/* خروج مشتری */
 document.getElementById("logoutButton")
 .addEventListener("click", function() {
+  currentCustomer = null;
+
   document.getElementById("customerArea")
     .classList.add("hidden");
 
@@ -530,8 +845,19 @@ document.getElementById("logoutButton")
     .classList.remove("hidden");
 
   document.getElementById("customerCode").value = "";
+
+  document.getElementById("bankCardsList").replaceChildren();
+  document.getElementById("advertisementsList").replaceChildren();
+
   showMessage("loginMessage", "", false);
+  showMessage("kycMessage", "", false);
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 });
+
 </script>
 
 </body>
